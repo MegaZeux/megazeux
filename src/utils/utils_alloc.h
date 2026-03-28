@@ -30,6 +30,13 @@
 
 MEGAZEUX_BEGIN_DECLS
 
+#include "../platform/platform_main.h"
+
+/* Hack: maybe one of these days the Amiga toolchains will fix this? */
+#ifdef CONFIG_AMIGA
+#include "../ssp.c"
+#endif
+
 #ifdef CONFIG_CHECK_ALLOC
 
 #include <stdlib.h>

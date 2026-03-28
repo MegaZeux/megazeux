@@ -82,7 +82,7 @@
 #define __STDC_LIMIT_MACROS
 #include <inttypes.h>
 
-#if !defined(_MSC_VER) && !defined(__amigaos__)
+#if !defined(_MSC_VER)
 #include <unistd.h>
 #endif
 
