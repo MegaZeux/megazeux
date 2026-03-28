@@ -557,16 +557,20 @@ BUILD_GDM2S3M=1
 endif
 
 %.debug: %
+ifneq (${NO_OBJCOPY_IN_DEBUGLINK},1)
 	$(if ${V},,@echo "  OBJCOPY " --only-keep-debug $< $@)
 	${OBJCOPY} --only-keep-debug $< $@
 	${PEFIX} $@
 	${CHMOD} a-x $@
+endif
 ifneq (${NO_STRIP_IN_DEBUGLINK},1)
 	$(if ${V},,@echo "  STRIP   " --strip-unneeded $<)
 	${STRIP} --strip-unneeded $<
 endif
+ifneq (${NO_OBJCOPY_IN_DEBUGLINK},1)
 	$(if ${V},,@echo "  OBJCOPY " --add-gnu-debuglink $@ $<)
 	${OBJCOPY} --add-gnu-debuglink=$@ $<
+endif
 	${PEFIX} $<
 	@touch $@
 

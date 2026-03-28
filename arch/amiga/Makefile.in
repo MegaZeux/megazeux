@@ -1,11 +1,9 @@
 #
-# amiga makefile generics
+# Amiga, AmigaOS 4, MorphOS et al. makefile generics
 #
 
-CC      = ppc-amigaos-gcc -mcrt=clib2 -I${PREFIX}/clib2/include
-CXX     = ppc-amigaos-g++ -mcrt=clib2 -I${PREFIX}/clib2/include
-STRIP   = ppc-amigaos-strip
-OBJCOPY = true
+# prefix-cc not provided
+CC      = gcc
 CHMOD   = true
 
 BINEXT  = .exe
@@ -16,14 +14,35 @@ DSOPOST    = .so
 DSORPATH   = -Wl,-rpath,${LIBDIR}
 DSOSONAME  = -Wl,-soname,
 
-# Block --host, which will break things.
-CROSS_COMPILE =
+CLIB_MCRT     = -mcrt=clib2
+NOIXEMUL_MCRT = -noixemul
 
-ifeq (${BUILD_MODULAR},1)
-ARCH_CFLAGS   += -fPIC
-ARCH_CXXFLAGS += -fPIC
-ARCH_LDFLAGS  += -use-dynld -lunix
+#
+# Amiga Workbench 2.04+
+#
+ifeq (${SUBPLATFORM},amiga-m68k)
+# Amiga m68k objcopy is broken.
+NO_OBJCOPY_IN_DEBUGLINK ?= 1
+
+# bebbo amiga-gcc 6.5.0b has a broken -fpeephole2 that causes DEFLATE errors,
+# plus other optimization errors. Use AmigaDev or add -fno-peephole2.
+ARCH_CFLAGS   += -m68030 -fomit-frame-pointer
+ARCH_CXXFLAGS += -m68030 -fomit-frame-pointer
+
+# bebbo sdl-config is broken...
+ifeq (${BUILD_SDL},1)
+SDL_PREFIX  := ${PREFIX}
+SDL_CFLAGS  := -I${PREFIX}/include/SDL
+SDL_LDFLAGS := -L${PREFIX}/lib -lSDL
 endif
+else
+
+#
+# AmigaOS 4
+#
+ifeq (${SUBPLATFORM},amiga-ppc)
+# TODO: compare different CRTs...
+AMIGA_MCRT ?= ${CLIB_MCRT}
 
 # MZX breaks this optimisation on Amiga
 ARCH_CFLAGS   += -fno-strict-aliasing
@@ -31,16 +50,61 @@ ARCH_CXXFLAGS += -fno-strict-aliasing
 
 # Amiga needs PNG to be statically linked (inc. zlib)
 LIBPNG_LDFLAGS = $(shell libpng12-config --static --ldflags)
+else
+
+#
+# MorphOS
+#
+ifeq (${SUBPLATFORM},morphos-ppc)
+# nop
+else
+
+$(warning Unknown AmigaOS variant; please add to arch/amiga/Makefile.in)
+
+endif # MorphOS
+endif # AmigaOS 4
+endif # Workbench
+
+ifeq (${BUILD_MODULAR},1)
+ARCH_CFLAGS   += -fPIC
+ARCH_CXXFLAGS += -fPIC
+ARCH_LDFLAGS  += -use-dynld
+endif
+
+ARCH_LIBS     += -lm
+
+#
+# libnix is the preferred CRT for Amiga m68k and MorphOS.
+# ixemul is supported but is tainted (BSD 4-clause).
+# It's not clear if the stubs are affected, so avoid use.
+#
+AMIGA_MCRT    ?= ${NOIXEMUL_MCRT}
+CC            += ${AMIGA_MCRT}
+CXX           += ${AMIGA_MCRT}
+
+ifeq (${BUILD_NETWORK},1)
+ifeq (${AMIGA_MCRT},${NOIXEMUL_MCRT})
+ARCH_LIBS     += -lsocket
+endif
+ifeq (${AMIGA_MCRT},${CLIB_MCRT})
+ARCH_LIBS     += -lnet
+endif
+endif
 
 #
 # Need to nest Amiga binaries in a subdir
 #
 build := ${build_root}/MegaZeux
 build: ${build}
-	${CP} arch/amiga/MegaZeux.info ${build}
-	${CP} arch/amiga/MegaZeux.info ${build}/MZXRun.info
+	@# TODO: this sucks, these need unique and properly-configured icons.
+	@#${CP} arch/amiga/MegaZeux.info ${build}
+	@#${CP} arch/amiga/MegaZeux.info ${build}/MZXRun.info
 	${CP} arch/amiga/MegaZeux.info ${build_root}
+ifeq (${SUBPLATFORM},amiga-ppc)
+	@# TODO: These scripts appear to be unneeded--is this for modular?
+	@# Getting rid of these would allow the .exe suffix to be dropped.
 	${CP} arch/amiga/MegaZeux arch/amiga/MZXRun ${build}
+endif
 	${RM} ${build}/*.debug
 
 include arch/lha.inc

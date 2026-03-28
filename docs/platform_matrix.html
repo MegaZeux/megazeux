@@ -193,6 +193,41 @@ var archs =
     loadsave_meter:   yes,
   },
 
+  amiga:
+  {
+    platform:         "amiga",
+    description:      "Amiga, AmigaOS&nbsp;4, MorphOS, etc.",
+    architecture:     "M68030 <br> PowerPC <br>" + note_link("Amiga"),
+    format:           "ELF",
+    endian:           "Big",
+    toolchain:        "Various",
+    libc:             "Various",
+    packaged:         LHA,
+    visibility:       yes,
+    stack_protector:  stack_protector_strong,
+    layer_rendering:  yes,
+    module_engine:    xmp,
+    adlib_engine:     rad,
+    ogg_vorbis:       tremor_lowmem,
+    optimization:     "Varies",
+    sdl3:             _FAULTY(),
+    sdl2:             _FAULTY(),
+    sdl:              yes,
+    editor:           yes,
+    helpsys:          yes,
+    audio:            yes,
+    software:         yes,
+    gl:               yes,
+    overlay:          yes,
+    glsl:             yes,
+    network:          yes,
+    updater:          no_updater,
+    modular:          yes,
+    libpng:           subopt("NO", 14),
+    hashtables:       yes,
+    loadsave_meter:   no,
+  },
+
   android:
   {
     platform:         "android",
@@ -665,39 +700,6 @@ var archs =
 
   _0: "spacer",
 
-  amiga:
-  {
-    platform:         defunct("amiga"),
-    description:      "AmigaOS 4.x",
-    architecture:     "PowerPC",
-    format:           "ELF",
-    endian:           "Big",
-    toolchain:        "gcc 4.2.2 <br> binutils&nbsp;2.14",
-    libc:             "clib2",
-    packaged:         LHA,
-    visibility:       yes,
-    stack_protector:  stack_protector_strong,
-    layer_rendering:  yes,
-    module_engine:    xmp,
-    adlib_engine:     rad,
-    ogg_vorbis:       libvorbis,
-    optimization:     speed,
-    sdl:              yes,
-    editor:           yes,
-    helpsys:          yes,
-    audio:            yes,
-    software:         yes,
-    gl:               yes,
-    overlay:          yes,
-    glsl:             yes,
-    network:          yes,
-    updater:          no_updater,
-    modular:          yes,
-    libpng:           yes,
-    hashtables:       yes,
-    loadsave_meter:   no,
-  },
-
   gp2x:
   {
     platform:         defunct("gp2x"),
@@ -1061,7 +1063,7 @@ load icons for some platforms, to load the onscreen keyboard in the 3DS port,
 and for loading PNGs with the utilities <b>ccv</b> and <b>png2smzx</b>.
 MegaZeux has a fallback PNG exporter, so libpng can be disabled to reduce
 executable size if it isn't really needed and/or if the worse PNG output is
-acceptable. Currently, only DJGPP is truly deficient here (utilities).
+acceptable. Currently, only Amiga and DJGPP are truly deficient here (utilities).
 </li>
 
 <li id="note15">There is currently a toolchain conflict between two versions of
@@ -1077,7 +1079,7 @@ in devkitPro. As such, the devkitPro-provided version of libpng fails to link.
   MegaZeux is regularly tested with Linux, BSD, and/or Android on hardware
   (or semi-regularly tested in QEMU) for the following architectures:
 </p>
-<table style="min-width:800px">
+<table style="min-width:920px">
   <tr>
     <th></th>
     <th>Debian GNU/Linux</th>
@@ -1191,7 +1193,7 @@ in devkitPro. As such, the devkitPro-provided version of libpng fails to link.
     <td>&mdash;</td>
     <td>&mdash;</td>
     <td>&mdash;</td>
-    <td>&mdash;</td>
+    <td>Amiga</td>
   </tr>
   <tr>
     <th>PA-RISC</th>
@@ -1207,7 +1209,7 @@ in devkitPro. As such, the devkitPro-provided version of libpng fails to link.
     <td>&mdash;</td>
     <td>&mdash;</td>
     <td>&mdash;</td>
-    <td>Mac OS X<br>Nintendo Wii<br>Nintendo Wii U<br>AmigaOS 4</td>
+    <td>Mac OS X<br>Nintendo Wii<br>Nintendo Wii U<br>AmigaOS 4<br>MorphOS</td>
   </tr>
   <tr>
     <th>PowerPC 64</th>
@@ -1266,7 +1268,7 @@ in devkitPro. As such, the devkitPro-provided version of libpng fails to link.
   The following architectures and SDL versions are currently supported by the macOS builds.
   Listed toolchain/SDK values are the ones used for release builds currently:
 </p>
-<table style="min-width:800px">
+<table style="min-width:920px">
   <tr>
     <th rowspan="2"></th>
     <th colspan="3">Xcode</th>
@@ -1340,6 +1342,60 @@ in devkitPro. As such, the devkitPro-provided version of libpng fails to link.
     <td>11.0</td>
     <td>SDL2 (latest)<br>SDL3 (latest)</td>
     <td class="no2">NO</td>
+  </tr>
+</table>
+
+<hr>
+
+<h2 id="noteAmiga">Supported Amiga Variants</h2>
+<p>
+  These platforms are currently in an experimental state of support.
+  See arch/amiga/README.md in the source package for more information.
+</p>
+<table style="min-width:920px">
+  <tr>
+    <th>Variant</th>
+    <th>Platform Alias</th>
+    <th>Toolchain</th>
+    <th>Compiler</th>
+    <th>Binutils</th>
+    <th>SDK</th>
+    <th>libc</th>
+    <th>Notes</th>
+  </tr>
+  <tr>
+    <th>Amiga M68030</th>
+    <td><code>amigaos3</code></td>
+    <td><a href="https://github.com/AmigaPorts/m68k-amigaos-gcc">AmigaDev 16.2-rc28</a></td>
+    <td>gcc 16.2.1b</td>
+    <td>binutils 2.47</td>
+    <td>NDK 3.2</td>
+    <td>libnix</td>
+    <td>
+      <code>--disable-modular</code><br>
+      <code>--optimize-size</code><br>
+      Needs >8MiB RAM to pass render unit. vio unit fails due to incomplete Amiga path support.
+    </td>
+  </tr>
+  <tr>
+    <th>AmigaOS 4</th>
+    <td><code>amigaos4</code></td>
+    <td><a href="https://github.com/adtools/amigaos-cross-toolchain">adtools/amigaos-cross-toolchain</a></td>
+    <td>gcc 4.2.4</td>
+    <td>binutils 2.18</td>
+    <td>SDK 53.24</td>
+    <td>clib2</td>
+    <td>Partially builds, untested. Newer toolchain pending.</td>
+  </tr>
+  <tr>
+    <th>MorphOS</th>
+    <td><code>morphos</code></td>
+    <td><a href="https://github.com/AmigaPorts/ppc-morphos-gcc">AmigaPorts</a></td>
+    <td>gcc 9.2.0</td>
+    <td>binutils 2.32</td>
+    <td>SDK 2019-10-06</td>
+    <td>libnix</td>
+    <td>Builds and runs; can't run units yet. Modular pending.</td>
   </tr>
 </table>
 

@@ -37,6 +37,7 @@
 #include "vio.h"
 #include "zip.h"
 #include "zip_stream.h"
+#include "../algorithm/arch.h"
 #include "../algorithm/string_compare.h"
 
 // Data descriptors are short areas after the compressed file containing the
@@ -57,7 +58,8 @@
 
 // Similarly, some platforms are slow and need faster compression.
 // TODO: these should probably be runtime configurable instead.
-#if defined(CONFIG_NDS) || defined(CONFIG_PSP) || defined(CONFIG_DJGPP)
+#if defined(CONFIG_NDS) || defined(CONFIG_PSP) || defined(CONFIG_DJGPP) || \
+ (defined(CONFIG_AMIGA) && defined(ARCHITECTURE_IS_M68K))
 #define ZIP_WRITE_DEFLATE_FAST
 #endif
 
