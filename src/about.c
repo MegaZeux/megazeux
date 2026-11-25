@@ -371,6 +371,38 @@ static boolean about_info_label(struct about_label *txt)
    RESET_COLOR "LICENSEDIR: ~7" LICENSEDIR "\n"))
     return false;
 
+  // Report available SIMD/vector software renderers.
+  // FIXME: availability may have other runtime requirements!
+  // This should be done by calling into the renderer somehow.
+  {
+    boolean has_sse2 = mzx_architecture_has_sse2();
+    boolean has_avx = mzx_architecture_has_avx();
+    boolean has_neon = mzx_architecture_has_neon();
+    boolean has_sve = mzx_architecture_has_sve();
+    boolean has_rvv = mzx_architecture_has_rvv();
+    boolean has_altivec = mzx_architecture_has_altivec();
+    boolean has_vsx = mzx_architecture_has_altivec_vsx();
+
+    if(has_sse2 || has_avx || has_neon || has_sve || has_rvv ||
+     has_altivec || has_vsx)
+    {
+#ifdef __aarch64__
+#define NEON_STRING "Neon(A64 32x4) "
+#else
+#define NEON_STRING "Neon(32x4) "
+#endif
+      about_label_append(txt,
+        RESET_COLOR "\nExtra software renderers: %s%s%s%s%s%s\n",
+        has_sse2 ? "SSE2(32x4) " : "",
+        has_avx ? "AVX(32x8) " : "",
+        has_neon ? NEON_STRING : "",
+        has_sve ? "SVE(32x8) " : "",
+        has_rvv ? "RVV(32x8) " : "",
+        has_altivec ? has_vsx ? "VSX(32x4)" : "VMX(32x4)" : ""
+      );
+    }
+  }
+
   about_label_shrink(txt);
   return true;
 }

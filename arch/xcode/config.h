@@ -24,6 +24,7 @@
 #define CONFIG_CHECK_ALLOC
 #define CONFIG_COUNTER_HASH_TABLES
 #define CONFIG_GAMECONTROLLERDB
+#define CONFIG_NO_VECTOR_RENDERING
 
 /* TODO: do this from Xcode? */
 #if defined(__x86_64h__)
