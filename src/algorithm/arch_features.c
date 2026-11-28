@@ -75,8 +75,8 @@ boolean mzx_architecture_has_sse2(void)
 #ifdef HAS_GNU_INLINE_ASM
       __asm__(
         "cpuid"
-        : "=d"(edx)
-        : "a"(eax)
+        : "=d"(edx), "+a"(eax)
+        :
         : "ebx", "ecx"
       );
       if((edx & (3 << 25)) == 3 << 25) /* SSE + SSE2 */
@@ -104,20 +104,21 @@ boolean mzx_architecture_has_avx(void)
 #ifdef HAS_GNU_INLINE_ASM
 #define CPUID_1_AVX_XGETBV ((1 << 28) | (1 << 27))
 #define XGETBV_XMM_YMM_ENABLED ((1 << 2) | (1 << 1))
-      int eax;
+      int eax = 1;
       int ecx;
       __asm__(
         "cpuid"
-        : "=c"(ecx)
-        : "a"(1)
+        : "=c"(ecx), "+a"(eax)
+        :
         : "ebx", "edx"
       );
       if((ecx & CPUID_1_AVX_XGETBV) == CPUID_1_AVX_XGETBV)
       {
+        ecx = 0;
         __asm__(
           "xgetbv"
-          : "=a"(eax)
-          : "c" (0)
+          : "=a"(eax), "+c"(ecx)
+          :
           : "edx"
         );
         if((eax & XGETBV_XMM_YMM_ENABLED) == XGETBV_XMM_YMM_ENABLED)
@@ -145,11 +146,13 @@ boolean mzx_architecture_has_avx2(void)
     if(mzx_architecture_has_avx())
     {
 #ifdef HAS_GNU_INLINE_ASM
+      int eax = 7;
+      int ecx = 0;
       int ebx;
       __asm__(
         "cpuid"
-        : "=b"(ebx)
-        : "a"(7), "c"(0)
+        : "=b"(ebx), "+a"(eax), "+c"(ecx)
+        :
         : "edx"
       );
       if(ebx & (1 << 5)) /* AVX2 */
