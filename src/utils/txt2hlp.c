@@ -33,6 +33,14 @@
 
 // Cleaned up/revised txt2hlp.cpp for compiling outside of DOS
 
+static void fputd(unsigned long src, FILE *fp)
+{
+  fputc(src & 0xFF, fp);
+  fputc((src >> 8) & 0xFF, fp);
+  fputc((src >> 16) & 0xFF, fp);
+  fputc((src >> 24) & 0xFF, fp);
+}
+
 static void fputw(int src, FILE *fp)
 {
   fputc(src & 0xFF, fp);
@@ -413,20 +421,19 @@ int main(int argc, char *argv[])
         tlong = ftell(dest);
         fseek(dest, curr_file_storage, SEEK_SET);
         fwrite(curr_file, 1, 13, dest);
-        fwrite(&file_offset, 1, 4, dest);
-        fwrite(&file_len, 1, 4, dest);
+        fputd(file_offset, dest);
+        fputd(file_len, dest);
 
         if(file_len > 65535)
-          printf("Warning- File %s over 64k bytes in length.\n",
-                 curr_file);
+          printf("Warning- File %s over 64k bytes in length.\n", curr_file);
 
         //Write in links info
         for(i = 0; i < curr_link_ref; i++)
         {
           fseek(dest, 4 + num_files * 21 + link_numbers[i] * 12, SEEK_SET);
-          fwrite(&file_offset, 1, 4, dest);
-          fwrite(&file_len, 1, 4, dest);
-          fwrite(&link_offsets[i], 1, 4, dest);
+          fputd(file_offset, dest);
+          fputd(file_len, dest);
+          fputd(link_offsets[i], dest);
         }
 
         if(end_of_file)
