@@ -31,6 +31,7 @@ unit_objs := \
   ${unit_obj}/UnitIO.o                 \
   ${unit_obj}/align.o                  \
   ${unit_obj}/expr.o                   \
+  ${unit_obj}/helpsys.o                \
   ${unit_obj}/render.o                 \
   ${unit_obj_algo}/arch.o              \
   ${unit_obj_algo}/bitmath.o           \

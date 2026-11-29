@@ -33,10 +33,8 @@ MEGAZEUX_BEGIN_DECLS
 MZX_LIBCORE void scroll_edit(struct world *mzx_world, struct scroll *scroll,
  int type);
 
-// type == 0 scroll, 1 sign, 2 scroll edit
+// type == 0 scroll, 1 sign, 2 scroll edit, 3 help system, 4 robot message window
 void scroll_edging_ext(struct world *mzx_world, int type, boolean mask);
-void help_display(struct world *mzx_world, char *help, int offs,
- char *file, char *label);
 
 MEGAZEUX_END_DECLS
 

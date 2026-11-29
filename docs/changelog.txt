@@ -92,6 +92,7 @@ USERS
   with an unterminated sample name.
 + Fixed bugs/performance issues in string wildcard comparison.
 + Fixed PIXEL counter performance regression added in 2.82b.
++ Fixed help system crashes caused by malformed help files.
 
 DEVELOPERS
 
