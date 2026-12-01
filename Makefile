@@ -675,14 +675,14 @@ ifneq (${SUPPRESS_HOST_TARGETS},1)
 
 assets/help.fil: ${txt2hlp} docs/WIPHelp.txt
 	$(if ${V},,@echo "  txt2hlp " $@)
-	@src/utils/txt2hlp docs/WIPHelp.txt $@
+	@./${txt2hlp} docs/WIPHelp.txt $@
 
 docs/mzxhelp.html: ${hlp2html} docs/WIPHelp.txt
 	$(if ${V},,@echo "  hlp2html" $@)
-	@src/utils/hlp2html docs/WIPHelp.txt docs/mzxhelp.html
+	@./${hlp2html} docs/WIPHelp.txt docs/mzxhelp.html
 
 help_check: ${hlp2txt} assets/help.fil
-	@src/utils/hlp2txt assets/help.fil help.txt
+	@./${hlp2txt} assets/help.fil help.txt
 	@echo @ >> help.txt
 	@diff --strip-trailing-cr -q docs/WIPHelp.txt help.txt
 	@rm -f help.txt

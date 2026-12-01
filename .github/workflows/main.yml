@@ -30,6 +30,10 @@ jobs:
         run: $MZX_MAKE
       - name: Run tests
         run: $MZX_MAKE test
+      - name: Help file and help check
+        run: $MZX_MAKE help_check
+      - name: mzxhelp.html
+        run: $MZX_MAKE docs/mzxhelp.html
       - name: Install
         run: sudo $MZX_MAKE install V=1
       - name: Check install
