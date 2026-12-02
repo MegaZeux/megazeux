@@ -38,7 +38,6 @@
 #include "../data.h"
 #include "../algorithm/bitmath.h"
 #include "../algorithm/string_compare.h"
-#include "../io/fsafeopen.h"
 #include "../platform/platform.h"
 
 // May be used by audio plugins
@@ -504,28 +503,15 @@ void quit_audio(void)
 /* If the mod was successfully changed, return 1.  This value is used
 *  to determine whether to change real_mod_playing.
 */
-int audio_play_module(const char *filename, boolean safely, int volume)
+boolean audio_play_module(const char *filename, int volume)
 {
-  char translated_filename[MAX_PATH];
   struct audio_stream *a_src;
   int real_volume;
 
   if(!filename || !filename[0])
   {
     debug("audio_play_module received empty filename!\n");
-    return 0;
-  }
-
-  if(safely)
-  {
-    if(fsafetranslate(filename, translated_filename, MAX_PATH) != FSAFE_SUCCESS &&
-     audio_legacy_translate(filename, translated_filename, MAX_PATH) != FSAFE_SUCCESS)
-    {
-      debug("Module filename '%s' failed safety checks\n", filename);
-      return 0;
-    }
-
-    filename = translated_filename;
+    return false;
   }
 
   audio_end_module();
@@ -538,7 +524,7 @@ int audio_play_module(const char *filename, boolean safely, int volume)
   audio.primary_stream = a_src;
 
   UNLOCK();
-  return 1;
+  return true;
 }
 
 void audio_end_module(void)
@@ -636,22 +622,9 @@ static void limit_samples(int max)
   audio_stream_list_destruct(&local);
 }
 
-void audio_play_sample(const char *filename, boolean safely, int period)
+void audio_play_sample(const char *filename, int period)
 {
   unsigned int vol = volume_function(255, audio.sound_volume);
-  char translated_filename[MAX_PATH];
-
-  if(safely)
-  {
-    if(fsafetranslate(filename, translated_filename, MAX_PATH) != FSAFE_SUCCESS &&
-     audio_legacy_translate(filename, translated_filename, MAX_PATH) != FSAFE_SUCCESS)
-    {
-      debug("Sample filename '%s' failed safety checks\n", filename);
-      return;
-    }
-
-    filename = translated_filename;
-  }
 
   /**
    * NOTE: the period is doubled here to compensate for a SAM to WAV
@@ -981,43 +954,4 @@ void audio_set_pcs_volume(int volume)
     audio.pcs_stream->player->set_volume(audio.pcs_stream, real_volume);
 
   UNLOCK();
-}
-
-/**
- * Wrapper for fsafetranslate. Prior to 2.83, the audio code would apply
- * special translations to certain filenames BEFORE the fsafetranslate step
- * that is now in audio_play_module and audio_play_sample; due to this change,
- * certain quirks of the old engine relied on by some games stopped working:
- *
- * + Requests to play files with the .SAM extension would first try to play a
- *   .WAV with the same name even if the .SAM didn't exist at all.
- * + Requests to play files with the .GDM extension would first try to play an
- *   .S3M with the same name even if the .GDM didn't exist at all.
- *
- * This function provides a compatibility layer for this old behavior; use
- * after the initial fsafetranslate fails.
- */
-int audio_legacy_translate(const char *path, char *newpath, size_t buffer_len)
-{
-  char temp[MAX_PATH];
-  ssize_t ext_pos = strlen(path) - 4;
-
-  if(ext_pos >= 0 && (size_t)(ext_pos + 4) < buffer_len)
-  {
-    if(!strcasecmp(path + ext_pos, ".SAM"))
-    {
-      strcpy(temp, path);
-      strcpy(temp + ext_pos, ".WAV");
-      return fsafetranslate(temp, newpath, buffer_len);
-    }
-    else
-
-    if(!strcasecmp(path + ext_pos, ".GDM"))
-    {
-      strcpy(temp, path);
-      strcpy(temp + ext_pos, ".S3M");
-      return fsafetranslate(temp, newpath, buffer_len);
-    }
-  }
-  return -FSAFE_MATCH_FAILED;
 }

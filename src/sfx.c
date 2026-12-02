@@ -28,6 +28,7 @@
 #include <stdlib.h>
 
 #include "data.h"
+#include "game.h"
 #include "sfx.h"
 #include "world.h"
 #include "world_format.h"
@@ -256,7 +257,7 @@ void sfx_play_string(const char *str, boolean sfx_play)
           memcpy(sample, str + digi_st, len);
           sample[len] = '\0';
 
-          audio_play_sample(sample, true, sam_freq[note - 1] >> oct);
+          game_play_sample(sample, sam_freq[note - 1] >> oct);
 
           digi_played = 1;
           continue;
@@ -366,7 +367,7 @@ void sfx_play_string(const char *str, boolean sfx_play)
     memcpy(sample, str + digi_st, len);
     sample[len] = '\0';
 
-    audio_play_sample(sample, true, 0);
+    game_play_sample(sample, 0);
   }
 }
 

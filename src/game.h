@@ -38,6 +38,7 @@ MZX_LIBCORE boolean load_game_module(struct world *mzx_world, char *filename,
 
 void clear_intro_mesg(void);
 void draw_intro_mesg(struct world *mzx_world);
+void game_play_sample(char *filename, int period);
 
 #ifdef CONFIG_EDITOR
 MZX_LIBCORE void play_game(context *parent, boolean *_fade_in);

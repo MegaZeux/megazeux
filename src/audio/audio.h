@@ -39,9 +39,9 @@ struct audio_stream;
 
 MZX_LIBAUDIO void init_audio(struct config_info *conf);
 MZX_LIBAUDIO void quit_audio(void);
-MZX_LIBAUDIO int audio_play_module(const char *filename, boolean safely, int volume);
+MZX_LIBAUDIO boolean audio_play_module(const char *filename, int volume);
 MZX_LIBAUDIO void audio_end_module(void);
-MZX_LIBAUDIO void audio_play_sample(const char *filename, boolean safely, int period);
+MZX_LIBAUDIO void audio_play_sample(const char *filename, int period);
 MZX_LIBAUDIO void audio_spot_sample(int period, int which);
 
 MZX_LIBAUDIO void audio_set_module_volume(int volume);
@@ -72,8 +72,6 @@ void audio_set_music_volume(int volume);
 void audio_set_sound_volume(int volume);
 void audio_set_pcs_volume(int volume);
 
-int audio_legacy_translate(const char *path, char *newpath, size_t buffer_len);
-
 // Internal functions
 void destruct_audio_stream(struct audio_stream *a_src);
 void initialize_audio_stream(struct audio_stream *a_src,
@@ -96,11 +94,10 @@ static inline uint32_t audio_get_real_frequency(int period)
 
 static inline void init_audio(struct config_info *conf) {}
 static inline void quit_audio(void) {}
-static inline int audio_play_module(const char *filename, boolean safely, int volume)
- { return 1; }
+static inline boolean audio_play_module(const char *filename, int volume)
+ { return true; }
 static inline void audio_end_module(void) {}
-static inline void audio_play_sample(const char *filename, boolean safely, int period)
- {}
+static inline void audio_play_sample(const char *filename, int period) {}
 static inline void audio_spot_sample(int period, int which) {}
 
 static inline void audio_set_module_volume(int vol) {}
@@ -130,9 +127,6 @@ static inline void audio_set_pcs_on(int val) {}
 static inline void audio_set_music_volume(int volume) {}
 static inline void audio_set_sound_volume(int volume) {}
 static inline void audio_set_pcs_volume(int volume) {}
-
-static inline int audio_legacy_translate(const char *path,
- char *newpath, size_t buffer_len) { return -1; }
 
 #endif // CONFIG_AUDIO
 
