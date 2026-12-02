@@ -623,22 +623,9 @@ static void limit_samples(int max)
   audio_stream_list_destruct(&local);
 }
 
-void audio_play_sample(const char *filename, boolean safely, int period)
+void audio_play_sample(const char *filename, int period)
 {
   unsigned int vol = volume_function(255, audio.sound_volume);
-  char translated_filename[MAX_PATH];
-
-  if(safely)
-  {
-    if(fsafetranslate(filename, translated_filename, MAX_PATH) != FSAFE_SUCCESS &&
-     audio_legacy_translate(filename, translated_filename, MAX_PATH) != FSAFE_SUCCESS)
-    {
-      debug("Sample filename '%s' failed safety checks\n", filename);
-      return;
-    }
-
-    filename = translated_filename;
-  }
 
   /**
    * NOTE: the period is doubled here to compensate for a SAM to WAV

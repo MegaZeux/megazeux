@@ -370,11 +370,10 @@ void audio_spot_sample(int period, int which)
 
 // Sample playback code
 
-void audio_play_sample(const char *filename, boolean safely, int period)
+void audio_play_sample(const char *filename, int period)
 {
   char mas_filename[MAX_PATH];
-  char translated_filename[MAX_PATH];
-  char *mas_ext_pos;
+  ssize_t ext_pos;
   u8 *mas_buffer;
   mm_sound_effect sfx;
   uint32_t freq_desired, freq_real;
@@ -383,24 +382,14 @@ void audio_play_sample(const char *filename, boolean safely, int period)
   if(!audio_get_music_on())
     return;
 
-  // we can only play pre-converted .SAM files
-  strcpy(mas_filename, filename);
-  mas_ext_pos = strrchr(mas_filename, '.');
-  if(mas_ext_pos == NULL)
-  {
+  /* TODO: could support .WAV here pretty easily, including ADPCM. */
+  ext_pos = path_get_ext_offset(filename);
+  if(ext_pos < 0 || (size_t)ext_pos > sizeof(mas_filename) - 5)
     return;
-  }
-  strcpy(mas_ext_pos, ".sam");
 
-  if(safely)
-  {
-    if(fsafetranslate(mas_filename, translated_filename, MAX_PATH) != FSAFE_SUCCESS)
-    {
-      return;
-    }
-
-    strcpy(mas_filename, translated_filename);
-  }
+  /* NDS filesystem is case-insensitive, no case matching is required. */
+  memcpy(mas_filename, filename, ext_pos);
+  strcpy(mas_filename + ext_pos, ".sam");
 
   sample_id = 0;
   for(sample_id = 0; sample_id < maxmod_conf.samp_count; sample_id++)

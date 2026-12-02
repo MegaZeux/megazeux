@@ -113,7 +113,8 @@ void draw_intro_mesg(struct world *mzx_world)
 }
 
 /**
- * Load a module for gameplay.
+ * Play a module for gameplay, with safety checks and compatibility translation.
+ * This call may temporarily (but not permanently) modify the input string.
  */
 boolean load_game_module(struct world *mzx_world, char *filename,
  boolean fail_if_same)
@@ -176,6 +177,23 @@ boolean load_game_module(struct world *mzx_world, char *filename,
 void load_board_module(struct world *mzx_world)
 {
   load_game_module(mzx_world, mzx_world->current_board->mod_playing, false);
+}
+
+/**
+ * Play a sample for gameplay, with safety checks and compatibility translation.
+ * This call may temporarily (but not permanently) modify the input string.
+ */
+void game_play_sample(char *filename, int period)
+{
+  char translated_name[MAX_PATH];
+  int n_result;
+
+  n_result = fsafetranslate(filename, translated_name, MAX_PATH);
+  if(n_result != FSAFE_SUCCESS)
+    n_result = audio_legacy_translate(filename, translated_name, MAX_PATH);
+
+  if(n_result == FSAFE_SUCCESS)
+    audio_play_sample(translated_name, period);
 }
 
 /**

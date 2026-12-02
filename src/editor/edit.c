@@ -3074,7 +3074,7 @@ static boolean editor_key(context *ctx, int *key)
         if(!choose_file(mzx_world, sam_ext, test_wav,
          "Choose a wav file", ALLOW_ALL_DIRS))
         {
-          audio_play_sample(test_wav, false, 0);
+          audio_play_sample(test_wav, 0);
         }
       }
       else

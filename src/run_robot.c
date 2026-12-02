@@ -2698,15 +2698,14 @@ void run_robot(context *ctx, int id, int x, int y)
       case ROBOTIC_CMD_SAM: // sam
       {
         char sam_name_buffer[ROBOT_MAX_TR];
-        int frequency = parse_param(mzx_world, cmd_ptr + 1, id);
+        int period = parse_param(mzx_world, cmd_ptr + 1, id);
         char *p2 = next_param_pos(cmd_ptr + 1);
         tr_msg(mzx_world, p2 + 1, id, sam_name_buffer);
 
-        if(frequency < 0)
-          frequency = 0;
+        if(period < 0)
+          period = 0;
 
-        audio_play_sample(sam_name_buffer, true, frequency);
-
+        game_play_sample(sam_name_buffer, period);
         break;
       }
 
