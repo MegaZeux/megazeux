@@ -95,6 +95,7 @@ USERS
 + Fixed PIXEL counter performance regression added in 2.82b.
 + Fixed help system crashes caused by malformed help files.
 + Fixed MOD SAM 0 # crash.
++ .cnf/.editor.cnf/.cne files are now loaded case-insensitively.
 
 DEVELOPERS
 

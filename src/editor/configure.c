@@ -23,6 +23,8 @@
 #include "../counter.h"
 #include "../configure.h"
 #include "../const.h"
+#include "../io/fsafeopen.h"
+#include "../io/path.h"
 #include "../io/vio.h"
 #include "../platform/log.h"
 
@@ -883,59 +885,55 @@ void free_editor_config(void)
 }
 
 static size_t editor_config_full_name(char *dest, size_t dest_len,
- const char *path, size_t path_len)
+ const char *path)
 {
-  size_t ret = snprintf(dest, dest_len, "%.*s.editor.cnf",
-   (int)path_len - 4, path);
-  dest[dest_len - 1] = '\0';
-  return ret;
+  if(path_get_filename(dest, dest_len, path) < 0)
+    return false;
+  if(path_replace_ext(dest, dest_len, ".editor.cnf") < 0)
+    return false;
+
+  return true;
 }
 
 static size_t editor_config_dos_name(char *dest, size_t dest_len,
- const char *path, size_t path_len)
+ const char *path)
 {
-  size_t ret = snprintf(dest, dest_len, "%.*s.cne",
-   (int)path_len - 4, path);
-  dest[dest_len - 1] = '\0';
-  return ret;
+  if(path_get_filename(dest, dest_len, path) < 0)
+    return false;
+  if(path_replace_ext(dest, dest_len, ".cne") < 0)
+    return false;
+
+  return true;
 }
 
 /* Get the existing world file editor config name, if present. It may have
  * the extension .editor.cnf (usual) or the extension .cne (DOS). */
-size_t get_local_editor_config_name(char *dest, size_t dest_len,
+boolean get_local_editor_config_name(char *dest, size_t dest_len,
  const char *mzx_file_path)
 {
-  struct stat file_info;
-  size_t path_len = strlen(mzx_file_path);
-  size_t ret;
+  char conf[MAX_PATH];
 
-  if(path_len < 4)
-    return 0;
-
-  ret = editor_config_full_name(dest, dest_len, mzx_file_path, path_len);
-  if(ret < dest_len &&
-   vstat(dest, &file_info) >= 0 && S_ISREG(file_info.st_mode))
+  if(editor_config_full_name(conf, sizeof(conf), mzx_file_path) &&
+   fsafetranslate(conf, dest, dest_len) == FSAFE_SUCCESS)
   {
     debug("found editor config: %s\n", dest);
-    return ret;
+    return true;
   }
 
-  ret = editor_config_dos_name(dest, dest_len, mzx_file_path, path_len);
-  if(ret < dest_len &&
-   vstat(dest, &file_info) >= 0 && S_ISREG(file_info.st_mode))
+  if(editor_config_dos_name(conf, sizeof(conf), mzx_file_path) &&
+   fsafetranslate(conf, dest, dest_len) == FSAFE_SUCCESS)
   {
     debug("found editor config: %s\n", dest);
-    return ret;
+    return true;
   }
 
-  return 0;
+  return false;
 }
 
 // TODO: update this function once there's a good config rewriting routine.
 void save_local_editor_config(struct editor_config_info *conf,
  const char *mzx_file_path)
 {
-  size_t mzx_file_len = strlen(mzx_file_path);
   char config_file_name[MAX_PATH];
 
   const char comment[]   = "\n############################################################";
@@ -945,9 +943,6 @@ void save_local_editor_config(struct editor_config_info *conf,
   vfile *vf = NULL;
   boolean exists = false;
   int i;
-
-  if(mzx_file_len < 4)
-    return;
 
   // Does it exist?
   if(get_local_editor_config_name(config_file_name, MAX_PATH, mzx_file_path) > 0)
@@ -1021,8 +1016,7 @@ void save_local_editor_config(struct editor_config_info *conf,
   if(!exists)
   {
     // Try creating a file with the normal name first. This may fail in DOS.
-    editor_config_full_name(config_file_name, MAX_PATH,
-     mzx_file_path, mzx_file_len);
+    editor_config_full_name(config_file_name, MAX_PATH, mzx_file_path);
   }
 
   vf = vfopen_unsafe(config_file_name, "a");
@@ -1030,8 +1024,7 @@ void save_local_editor_config(struct editor_config_info *conf,
   {
     if(!exists)
     {
-      editor_config_dos_name(config_file_name, MAX_PATH,
-       mzx_file_path, mzx_file_len);
+      editor_config_dos_name(config_file_name, MAX_PATH, mzx_file_path);
       vf = vfopen_unsafe(config_file_name, "a");
     }
     if(!vf)

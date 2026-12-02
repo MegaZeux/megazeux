@@ -260,6 +260,19 @@ UNITTEST(path_force_ext)
       u8"/home/\u00C8śŚ/megazeux/DE/saved.svaśŚ.sav",
     },
   };
+  static const path_ext_result small_data[] =
+  {
+    {
+      "/should/just/barely/fit.in",
+      ".here",
+      "/should/just/barely/fit.in.here",
+    },
+    {
+      "/woah/pretty/dang/long_name.mzx",
+      ".mzx",
+      "/woah/pretty/dang/long_name.mzx",
+    },
+  };
   // These should result in failures in the second section.
   // All of them assume a buffer size of 32.
   static const path_ext_result bad_data[] =
@@ -274,33 +287,155 @@ UNITTEST(path_force_ext)
       ".lol",
       "/some/really/long/path/i.guess"
     },
+    {
+      "very_close_to_fitting,_but",
+      ".nothx",
+      "very_close_to_fitting,_but",
+    },
   };
-  char buffer[MAX_PATH];
-  boolean result;
+
+  const auto &fn =
+   [](const path_ext_result &d, boolean expected, size_t buffer_len)
+  {
+    char buffer[MAX_PATH];
+    snprintf(buffer, buffer_len, "%s", d.path);
+
+    boolean result = path_force_ext(buffer, buffer_len, d.ext);
+    ASSERTEQ(result, expected, "%s", d.path);
+    ASSERTCMP(buffer, d.result, "%s", d.path);
+  };
 
   SECTION(NormalCases)
-  {
-    for(const path_ext_result &d : data)
-    {
-      snprintf(buffer, MAX_PATH, "%s", d.path);
-      result = path_force_ext(buffer, MAX_PATH, d.ext);
+    test_data_set(fn, data, true, MAX_PATH);
 
-      ASSERT(result, "%s", d.path);
-      ASSERTCMP(buffer, d.result, "%s", d.path);
-    }
-  }
+  SECTION(SmallCases)
+    test_data_set(fn, small_data, true, 32);
 
   SECTION(FailureCases)
-  {
-    for(const path_ext_result &d : bad_data)
-    {
-      snprintf(buffer, MAX_PATH, "%s", d.path);
-      result = path_force_ext(buffer, 32, d.ext);
+    test_data_set(fn, bad_data, false, 32);
+}
 
-      ASSERT(!result, "%s", d.path);
-      ASSERTCMP(buffer, d.result, "%s", d.path);
-    }
-  }
+
+UNITTEST(path_replace_ext)
+{
+  static constexpr path_ext_result data[] =
+  {
+    {
+      "/here/is/a/path.chr",
+      ".chr",
+      "/here/is/a/path.chr"
+    },
+    {
+      "/dont/modify/this/one/either/a.palidx",
+      ".palidx",
+      "/dont/modify/this/one/either/a.palidx"
+    },
+    {
+      "/Ext/Should/Be/Case/Insensitive.EXT",
+      ".ext",
+      "/Ext/Should/Be/Case/Insensitive.ext"
+    },
+    {
+      "/Ext/Should/Be/Case/Insensitive.ext",
+      ".EXT",
+      "/Ext/Should/Be/Case/Insensitive.EXT"
+    },
+    {
+      "/replace/mah/ext/one.pal",
+      ".chr",
+      "/replace/mah/ext/one.chr"
+    },
+    {
+      "/lol.mxz",
+      ".mzx",
+      "/lol.mzx"
+    },
+    {
+      "/hellowwolrd",
+      ".sav",
+      "/hellowwolrd.sav"
+    },
+    {
+      u8"/home/\u00C8śŚ/megazeux/DE/saved.sav",
+      ".sav",
+      u8"/home/\u00C8śŚ/megazeux/DE/saved.sav",
+    },
+    {
+      u8"/home/\u00C8śŚ/megazeux/DE/saved.svaśŚ",
+      ".sav",
+      u8"/home/\u00C8śŚ/megazeux/DE/saved.sav",
+    },
+    {
+      "awwaawwawawa.mzx",
+      ".editor.cnf",
+      "awwaawwawawa.editor.cnf",
+    },
+    {
+      "loooool.editor.cnf",
+      ".editor.cnf",
+      "loooool.editor.editor.cnf",
+    },
+  };
+  static const path_ext_result small_data[] =
+  {
+    {
+      "/should/just/barely/fit/it.in",
+      ".here",
+      "/should/just/barely/fit/it.here",
+    },
+    {
+      "woah/that/a/quite/long.filename",
+      ".bark",
+      "woah/that/a/quite/long.bark",
+    },
+  };
+  static constexpr path_ext_result bad_data[] =
+  {
+    {
+      "/an/input/path",
+      ".verylongextensionwtfwhydidyoudothis",
+      "/an/input/path"
+    },
+    {
+      "/some/really/too/long/path/i.guess",
+      ".lol",
+      "/some/really/too/long/path/i.gu"
+    },
+    {
+      "very_close_to_fitting,_but",
+      ".nothx",
+      "very_close_to_fitting,_but",
+    },
+    {
+      "no_this_doesnt_work.editor.cnf",
+      ".editor.cnf",
+      "no_this_doesnt_work.editor.cnf",
+    },
+  };
+
+  const auto &fn =
+   [](const path_ext_result &d, boolean expected, size_t buffer_len)
+  {
+    char buffer[MAX_PATH];
+    snprintf(buffer, buffer_len, "%s", d.path);
+
+    ssize_t result = path_replace_ext(buffer, buffer_len, d.ext);
+    if(expected)
+      ASSERTEQ((size_t)result, strlen(d.result), "%s", d.path);
+    else
+      ASSERTEQ(result, -1, "%s", d.path);
+
+    ASSERTCMP(buffer, d.result, "%s", d.path);
+  };
+
+  SECTION(NormalCases)
+    test_data_set(fn, data, true, MAX_PATH);
+
+  SECTION(SmallCases)
+    test_data_set(fn, small_data, true, 32);
+
+  SECTION(FailureCases)
+    test_data_set(fn, bad_data, false, 32);
 }
 
 

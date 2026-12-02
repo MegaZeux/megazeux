@@ -2834,27 +2834,26 @@ static void load_world(struct world *mzx_world, struct zip_archive *zp,
  vfile *vf, const char *file, boolean savegame, int file_version, char *name,
  boolean *faded)
 {
-  int file_name_len = strlen(file) - 4;
   char config_file_name[MAX_PATH];
-  char current_dir[MAX_PATH];
   char file_path[MAX_PATH];
-  struct stat file_info;
+
+  path_get_directory_and_filename(file_path, sizeof(file_path),
+   config_file_name, sizeof(config_file_name), file);
 
   // Change to the game (or save) directory.
-  if(path_get_directory(file_path, MAX_PATH, file) > 0)
+  if(file_path[0])
   {
+    char current_dir[MAX_PATH];
     vgetcwd(current_dir, MAX_PATH);
 
     if(strcmp(current_dir, file_path))
       vchdir(file_path);
   }
 
-  // load world config file
-  snprintf(config_file_name, MAX_PATH, "%.*s.cnf", file_name_len, file);
-  config_file_name[MAX_PATH - 1] = '\0';
-
-  if(vstat(config_file_name, &file_info) >= 0)
-    set_config_from_file(GAME_CNF, config_file_name);
+  // (Probably) now in game directory; load world config file.
+  if(path_replace_ext(config_file_name, MAX_PATH, ".cnf") > 0 &&
+   fsafetranslate(config_file_name, file_path, MAX_PATH) == FSAFE_SUCCESS)
+    set_config_from_file(GAME_CNF, file_path);
 
   // Some initial setting(s)
   sfx_free(&mzx_world->custom_sfx);

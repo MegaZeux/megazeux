@@ -117,6 +117,7 @@ char *path_reverse_tokenize(char **_base, size_t *_base_len)
 /**
  * Force a given filename path to use the provided file extension. If the
  * filename already has the given extension, the string will not be modified.
+ * If it does not, the new extension will be appended to the end.
  *
  * @param  path         Path to force the extension of.
  * @param  buffer_len   Size of the buffer of the path.
@@ -134,10 +135,44 @@ boolean path_force_ext(char *path, size_t buffer_len, const char *ext)
     if(path_len + ext_len >= buffer_len)
       return false;
 
-    snprintf(path + path_len, MAX_PATH - path_len, "%s", ext);
+    memcpy(path + path_len, ext, ext_len + 1);
     path[buffer_len - 1] = '\0';
   }
   return true;
+}
+
+/**
+ * Replace the original file extension of a filename path with the provided
+ * extension. Unlike path_force_ext, this replaces part of the original string.
+ * If the extension contains multiple components e.g. .editor.cnf, only the
+ * final component is replaced. This function does NOT preserve the case of the
+ * original extension if the replacement extension is the same.
+ *
+ * @param  path         path to replace the extension of.
+ * @param  buffer_len   size of the destination buffer.
+ * @param  ext          extension to replace the old one with.
+ * @return              the length of the new path on success, otherwise -1.
+ */
+ssize_t path_replace_ext(char *path, size_t buffer_len, const char *ext)
+{
+  size_t ext_len = strlen(ext);
+  size_t path_len;
+  ssize_t ext_pos;
+
+  if(ext_len + 1 > buffer_len)
+    return -1;
+
+  ext_pos = path_get_ext_offset(path);
+  if(ext_pos >= 0)
+    path_len = ext_pos;
+  else
+    path_len = strlen(path);
+
+  if(path_len > buffer_len - ext_len - 1)
+    return -1;
+
+  memcpy(path + path_len, ext, ext_len + 1);
+  return path_len + ext_len;
 }
 
 /**

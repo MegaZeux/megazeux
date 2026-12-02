@@ -42,7 +42,7 @@ enum
   FSAFE_DOS_DEVICE_NAME_ERROR
 };
 
-int fsafetranslate(const char *path, char *newpath, size_t buffer_len);
+MZX_LIBIO int fsafetranslate(const char *path, char *newpath, size_t buffer_len);
 vfile *fsafeopen(const char *path, const char *mode);
 
 MEGAZEUX_END_DECLS

@@ -229,7 +229,7 @@ static boolean editor_reload_world(struct editor_context *editor,
   load_editor_config_backup();
 
   // Part 2: Now load the new world.editor.cnf.
-  if(get_local_editor_config_name(config_file_name, MAX_PATH, file) > 0)
+  if(get_local_editor_config_name(config_file_name, MAX_PATH, file))
     set_config_from_file(GAME_EDITOR_CNF, config_file_name);
 
   edit_menu_show_board_mod(editor->edit_menu);
