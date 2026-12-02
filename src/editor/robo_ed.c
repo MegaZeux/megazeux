@@ -44,7 +44,6 @@
 #include "../world.h"
 #include "../algorithm/string_compare.h"
 #include "../algorithm/string_search.h"
-#include "../io/fsafeopen.h"
 #include "../io/path.h"
 #include "../io/vio.h"
 

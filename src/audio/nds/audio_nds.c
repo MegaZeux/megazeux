@@ -23,7 +23,6 @@
 #include "../audio_sfx.h"
 #include "../audio_struct.h"
 
-#include "../../io/fsafeopen.h"
 #include "../../io/path.h"
 #include "../../platform/platform.h"
 #include "../../platform/nds/platform_nds.h"
