@@ -480,10 +480,7 @@ static int match(char *path, size_t buffer_len)
             default:
               // try brute force
               if(case5(path, buffer_len, token, true) < 0)
-              {
-                trace("file matches for %s failed.\n", path);
                 return -FSAFE_MATCH_FAILED;
-              }
           }
         }
         break;
@@ -514,10 +511,7 @@ static int match(char *path, size_t buffer_len)
           default:
             // try brute force
             if(case5(path, buffer_len, token, false) < 0)
-            {
-              trace("directory matches for %s failed.\n", path);
               return -FSAFE_MATCH_FAILED;
-            }
         }
       }
 
@@ -599,10 +593,16 @@ int fsafetranslate(const char *path, char *newpath, size_t buffer_len)
       {
         // ..and update the stat information for the new path
         if(vstat(newpath, &file_info) != 0)
+        {
+          trace("failed to translate '%s' (unexpected stat error)\n", path);
           ret = -FSAFE_MATCH_FAILED;
+        }
       }
       else
       {
+        trace("failed to translate '%s' (err %d) at token '%s'\n",
+         path, ret, newpath);
+
         // Replace the failed match with the original user-supplied path
         fsafetest(path, newpath, buffer_len, false);
       }
@@ -619,16 +619,14 @@ int fsafetranslate(const char *path, char *newpath, size_t buffer_len)
         ret = -FSAFE_MATCHED_DIRECTORY;
     }
   }
+  else
+    trace("failed to translate '%s' (err %d).\n", path, ret);
 
 #ifdef ENABLE_DOS_COMPAT_TRANSLATIONS
   if(ret == -FSAFE_SUCCESS || ret == -FSAFE_MATCHED_DIRECTORY)
   {
     trace("translated %s to %s%s.\n", path, newpath,
      (ret == -FSAFE_MATCHED_DIRECTORY) ? "/" : "");
-  }
-  else
-  {
-    trace("failed to translate %s (err %d).\n", path, ret);
   }
 #endif
 
