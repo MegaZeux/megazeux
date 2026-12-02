@@ -1,0 +1,3 @@
+Title: MOD SAM 0 Test
+Author: Alice Rowan
+Desc: MOD SAM should not crash when provided a period of 0.

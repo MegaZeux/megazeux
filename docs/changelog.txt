@@ -94,6 +94,7 @@ USERS
 + Fixed bugs/performance issues in string wildcard comparison.
 + Fixed PIXEL counter performance regression added in 2.82b.
 + Fixed help system crashes caused by malformed help files.
++ Fixed MOD SAM 0 # crash.
 
 DEVELOPERS
 
