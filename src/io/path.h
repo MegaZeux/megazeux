@@ -127,6 +127,7 @@ MZX_LIBIO char *path_tokenize(char **next);
 MZX_LIBIO char *path_reverse_tokenize(char **base, size_t *base_len);
 
 MZX_LIBIO boolean path_force_ext(char *path, size_t buffer_len, const char *ext);
+MZX_LIBIO ssize_t path_replace_ext(char *path, size_t buffer_len, const char *ext);
 MZX_LIBIO ssize_t path_get_ext_offset(const char *path);
 
 MZX_LIBIO ssize_t path_is_absolute(const char *path);
