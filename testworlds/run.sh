@@ -153,6 +153,8 @@ done
 
 rm -f next
 rm -f "test"
+rm -f CV_BOSS.MOD
+rm -f PAIN.SAM
 rm -f saved.sav
 rm -f saved2.sav
 rm -f LOCKED.MZX

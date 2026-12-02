@@ -4798,11 +4798,16 @@ void run_robot(context *ctx, int id, int x, int y)
 
         if((mzx_world->version < VERSION_PORT) && audio_get_music_on())
         {
-          int frequency = parse_param(mzx_world, cmd_ptr + 1, id);
+          int period = parse_param(mzx_world, cmd_ptr + 1, id);
           char *p2 = next_param_pos(cmd_ptr + 1);
           int sam_num = parse_param(mzx_world, p2, id);
 
-          audio_spot_sample(frequency, sam_num);
+          // If newer versions get support for this, period 0 should be passed
+          // through to allow playing at natural frequency?
+          // DOS versions supported negative periods which were converted
+          // to unsigned and clamped to 65535.
+          if(period > 0)
+            audio_spot_sample(period, sam_num);
         }
         break;
       }
