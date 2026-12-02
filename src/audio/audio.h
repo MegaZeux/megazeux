@@ -72,8 +72,6 @@ void audio_set_music_volume(int volume);
 void audio_set_sound_volume(int volume);
 void audio_set_pcs_volume(int volume);
 
-int audio_legacy_translate(const char *path, char *newpath, size_t buffer_len);
-
 // Internal functions
 void destruct_audio_stream(struct audio_stream *a_src);
 void initialize_audio_stream(struct audio_stream *a_src,
@@ -129,9 +127,6 @@ static inline void audio_set_pcs_on(int val) {}
 static inline void audio_set_music_volume(int volume) {}
 static inline void audio_set_sound_volume(int volume) {}
 static inline void audio_set_pcs_volume(int volume) {}
-
-static inline int audio_legacy_translate(const char *path,
- char *newpath, size_t buffer_len) { return -1; }
 
 #endif // CONFIG_AUDIO
 

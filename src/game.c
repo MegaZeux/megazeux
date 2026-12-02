@@ -3,7 +3,7 @@
  * Copyright (C) 1996 Alexis Janson
  * Copyright (C) 1999 Charles Goetzman
  * Copyright (C) 2004 Gilead Kutnick <exophase@adelphia.net>
- * Copyright (C) 2018-2025 Alice Rowan <petrifiedrowan@gmail.com>
+ * Copyright (C) 2018-2026 Alice Rowan <petrifiedrowan@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as
@@ -113,6 +113,50 @@ void draw_intro_mesg(struct world *mzx_world)
 }
 
 /**
+ * Wrapper for fsafetranslate. Prior to 2.83, the audio code would apply
+ * special translations to certain filenames BEFORE the fsafetranslate step;
+ * due to this change, certain quirks of the old engine relied on by some games
+ * stopped working:
+ *
+ * + Requests to play files with the .SAM extension would first try to play a
+ *   .WAV with the same name even if the .SAM didn't exist at all.
+ * + Requests to play files with the .GDM extension would first try to play an
+ *   .S3M with the same name even if the .GDM didn't exist at all.
+ *
+ * This function provides a compatibility layer for this old behavior; use
+ * after the initial fsafetranslate fails. This function temporarily modifies
+ * the input path.
+ */
+static int legacy_gdm_sam_translate_compat(char *src_path, char *dest_path,
+ size_t dest_len)
+{
+  ssize_t ext_pos = (ssize_t)strlen(src_path) - 4;
+  const char *replace = NULL;
+  char old_ext[5];
+  int ret = -FSAFE_MATCH_FAILED;
+
+  if(ext_pos < 0)
+    return ret;
+
+  if(!strcasecmp(src_path + ext_pos, ".SAM"))
+    replace = ".WAV";
+  else
+
+  if(!strcasecmp(src_path + ext_pos, ".GDM"))
+    replace = ".S3M";
+  else
+    return ret;
+
+  strcpy(old_ext, src_path + ext_pos);
+  strcpy(src_path + ext_pos, replace);
+
+  ret = fsafetranslate(src_path, dest_path, dest_len);
+
+  strcpy(src_path + ext_pos, old_ext);
+  return ret;
+}
+
+/**
  * Play a module for gameplay, with safety checks and compatibility translation.
  * This call may temporarily (but not permanently) modify the input string.
  */
@@ -146,8 +190,8 @@ boolean load_game_module(struct world *mzx_world, char *filename,
 
   // Get the translated name (the one we want to compare against later)
   n_result = fsafetranslate(filename, translated_name, MAX_PATH);
-  if(n_result != FSAFE_SUCCESS)
-    n_result = audio_legacy_translate(filename, translated_name, MAX_PATH);
+  if(n_result != FSAFE_SUCCESS) /* TODO: 2.94: version lock from 2.80 until 2.83 */
+    n_result = legacy_gdm_sam_translate_compat(filename, translated_name, MAX_PATH);
 
   // Add * back
   if(mod_star)
@@ -161,7 +205,6 @@ boolean load_game_module(struct world *mzx_world, char *filename,
       return false;
 
     // If the mod actually changes, update real mod playing.
-    // The safety check has already been done, so don't do it again ('false').
     if(audio_play_module(translated_name, cur_board->volume))
     {
       strcpy(mzx_world->real_mod_playing, translated_name);
@@ -189,8 +232,8 @@ void game_play_sample(char *filename, int period)
   int n_result;
 
   n_result = fsafetranslate(filename, translated_name, MAX_PATH);
-  if(n_result != FSAFE_SUCCESS)
-    n_result = audio_legacy_translate(filename, translated_name, MAX_PATH);
+  if(n_result != FSAFE_SUCCESS) /* TODO: 2.94: version lock from 2.80 until 2.83 */
+    n_result = legacy_gdm_sam_translate_compat(filename, translated_name, MAX_PATH);
 
   if(n_result == FSAFE_SUCCESS)
     audio_play_sample(translated_name, period);

@@ -5,6 +5,7 @@ FIXES
 + TODO: 2.94 enables board message clipping bugfixes from 2.93b.
 + TODO: 2.94 fixes tiger self destruct behavior by default (2.93d).
 + TODO: 2.94 should allow configuration of tiger behavior per-board.
++ TODO: 2.94 version lock legacy GDM/SAM translate compat 2.80-2.82b.
 
 
 GIT - MZX 2.93e
