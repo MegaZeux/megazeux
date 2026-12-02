@@ -39,7 +39,7 @@ struct audio_stream;
 
 MZX_LIBAUDIO void init_audio(struct config_info *conf);
 MZX_LIBAUDIO void quit_audio(void);
-MZX_LIBAUDIO int audio_play_module(const char *filename, boolean safely, int volume);
+MZX_LIBAUDIO boolean audio_play_module(const char *filename, int volume);
 MZX_LIBAUDIO void audio_end_module(void);
 MZX_LIBAUDIO void audio_play_sample(const char *filename, boolean safely, int period);
 MZX_LIBAUDIO void audio_spot_sample(int period, int which);
@@ -96,8 +96,8 @@ static inline uint32_t audio_get_real_frequency(int period)
 
 static inline void init_audio(struct config_info *conf) {}
 static inline void quit_audio(void) {}
-static inline int audio_play_module(const char *filename, boolean safely, int volume)
- { return 1; }
+static inline boolean audio_play_module(const char *filename, int volume)
+ { return true; }
 static inline void audio_end_module(void) {}
 static inline void audio_play_sample(const char *filename, boolean safely, int period)
  {}

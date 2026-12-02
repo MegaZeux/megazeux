@@ -75,7 +75,6 @@ static unsigned int intro_mesg_timer = MESG_TIMEOUT;
 /**
  * Activate the title screen intro message.
  */
-
 static void enable_intro_mesg(void)
 {
   intro_mesg_timer = MESG_TIMEOUT;
@@ -84,7 +83,6 @@ static void enable_intro_mesg(void)
 /**
  * Disable the title screen intro message.
  */
-
 void clear_intro_mesg(void)
 {
   intro_mesg_timer = 0;
@@ -93,7 +91,6 @@ void clear_intro_mesg(void)
 /**
  * Draw the title screen intro message.
  */
-
 void draw_intro_mesg(struct world *mzx_world)
 {
   static const char mesg1[] = "F1: Help   ";
@@ -118,7 +115,6 @@ void draw_intro_mesg(struct world *mzx_world)
 /**
  * Load a module for gameplay.
  */
-
 boolean load_game_module(struct world *mzx_world, char *filename,
  boolean fail_if_same)
 {
@@ -165,7 +161,7 @@ boolean load_game_module(struct world *mzx_world, char *filename,
 
     // If the mod actually changes, update real mod playing.
     // The safety check has already been done, so don't do it again ('false').
-    if(audio_play_module(translated_name, false, cur_board->volume))
+    if(audio_play_module(translated_name, cur_board->volume))
     {
       strcpy(mzx_world->real_mod_playing, translated_name);
       return true;
@@ -177,7 +173,6 @@ boolean load_game_module(struct world *mzx_world, char *filename,
 /**
  * Load the current board's module, even if it's already playing.
  */
-
 void load_board_module(struct world *mzx_world)
 {
   load_game_module(mzx_world, mzx_world->current_board->mod_playing, false);

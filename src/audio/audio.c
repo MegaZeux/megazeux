@@ -504,28 +504,15 @@ void quit_audio(void)
 /* If the mod was successfully changed, return 1.  This value is used
 *  to determine whether to change real_mod_playing.
 */
-int audio_play_module(const char *filename, boolean safely, int volume)
+boolean audio_play_module(const char *filename, int volume)
 {
-  char translated_filename[MAX_PATH];
   struct audio_stream *a_src;
   int real_volume;
 
   if(!filename || !filename[0])
   {
     debug("audio_play_module received empty filename!\n");
-    return 0;
-  }
-
-  if(safely)
-  {
-    if(fsafetranslate(filename, translated_filename, MAX_PATH) != FSAFE_SUCCESS &&
-     audio_legacy_translate(filename, translated_filename, MAX_PATH) != FSAFE_SUCCESS)
-    {
-      debug("Module filename '%s' failed safety checks\n", filename);
-      return 0;
-    }
-
-    filename = translated_filename;
+    return false;
   }
 
   audio_end_module();
@@ -538,7 +525,7 @@ int audio_play_module(const char *filename, boolean safely, int volume)
   audio.primary_stream = a_src;
 
   UNLOCK();
-  return 1;
+  return true;
 }
 
 void audio_end_module(void)

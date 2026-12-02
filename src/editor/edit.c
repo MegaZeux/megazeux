@@ -529,7 +529,6 @@ static void fix_mod(struct editor_context *editor)
       mzx_world->real_mod_playing[0] = '\0';
       audio_end_module();
     }
-
     else
     {
       load_board_module(mzx_world);
@@ -3232,7 +3231,7 @@ static boolean editor_key(context *ctx, int *key)
             if(!choose_file(mzx_world, mod_ext, new_mod,
              "Choose a module file (listening only)", ALLOW_ALL_DIRS))
             {
-              audio_play_module(new_mod, false, 255);
+              audio_play_module(new_mod, 255);
               strcpy(editor->current_listening_mod, new_mod);
               path_get_directory(editor->current_listening_dir, MAX_PATH,
                new_mod);
@@ -3823,7 +3822,7 @@ static void editor_resume(context *ctx)
 
     if(editor->listening_mod_active)
     {
-      audio_play_module(editor->current_listening_mod, false, 255);
+      audio_play_module(editor->current_listening_mod, 255);
     }
     else
     {

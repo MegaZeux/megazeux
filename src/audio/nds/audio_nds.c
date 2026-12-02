@@ -24,6 +24,7 @@
 #include "../audio_struct.h"
 
 #include "../../io/fsafeopen.h"
+#include "../../io/path.h"
 #include "../../platform/platform.h"
 #include "../../platform/nds/platform_nds.h"
 
@@ -303,41 +304,35 @@ static u8 *audio_load_sam_file(const char *filename)
   return mas_buffer;
 }
 
-int audio_play_module(const char *filename, boolean safely, int volume)
+boolean audio_play_module(const char *filename, int volume)
 {
   char mas_filename[MAX_PATH];
-  char translated_filename[MAX_PATH];
-  char *mas_ext_pos;
   u8 *mas_buffer;
+  ssize_t ext_pos;
+
+  if(!filename || !filename[0])
+  {
+    debug("audio_play_module received empty filename!\n");
+    return false;
+  }
+  audio_end_module();
 
   if(!audio_get_music_on())
-    return 1;
+    return true;
 
-  // we can only play pre-converted .MAS files
-  strcpy(mas_filename, filename);
-  mas_ext_pos = strrchr(mas_filename, '.');
-  if(mas_ext_pos == NULL)
-  {
-    return 0;
-  }
-  strcpy(mas_ext_pos, ".mas");
+  /* TODO: The above is equivalent to the real audio_play_module +
+   * audio_construct_stream. The following should go in the player function. */
+  ext_pos = path_get_ext_offset(filename);
+  if(ext_pos < 0 || (size_t)ext_pos > sizeof(mas_filename) - 5)
+    return true;
 
-  if(safely)
-  {
-    if(fsafetranslate(mas_filename, translated_filename, MAX_PATH) != FSAFE_SUCCESS)
-    {
-      return 0;
-    }
-
-    strcpy(mas_filename, translated_filename);
-  }
+  /* NDS filesystem is case-insensitive, no case matching is required. */
+  memcpy(mas_filename, filename, ext_pos);
+  strcpy(mas_filename + ext_pos, ".mas");
 
   mas_buffer = audio_load_mas_file(mas_filename);
   if(mas_buffer == NULL)
-  {
-    return 0;
-  }
-  audio_end_module();
+    return true;
 
   maxmod_conf.mem_bank[0] = (mm_word) mas_buffer;
   DC_FlushAll();
@@ -348,7 +343,7 @@ int audio_play_module(const char *filename, boolean safely, int volume)
   audio_set_module_volume(volume);
   audio_set_module_frequency(0);
 
-  return 1;
+  return true;
 }
 
 void audio_end_module(void)
