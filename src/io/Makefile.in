@@ -32,5 +32,8 @@ ${io_objs}: $(filter-out $(wildcard ${io_obj}), ${io_obj})
 -include ${io_utils_objs:.o=.d}
 ${io_utils_objs}: $(filter-out $(wildcard ${io_obj}), ${io_obj})
 
+# TODO: these don't use compat.h yet.
+${io_obj}/image_file.o ${io_obj}/image_gif.o ${io_obj}/image_png.o: ${core_src}/config.h
+
 build_dirs   += ${io_obj}
 core_cobjs   += ${io_objs}
