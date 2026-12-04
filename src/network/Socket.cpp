@@ -1,7 +1,7 @@
 /* MegaZeux
  *
  * Copyright (C) 2008 Alistair John Strachan <alistair@devzero.co.uk>
- * Copyright (C) 2018-2024 Alice Rowan <petrifiedrowan@gmail.com>
+ * Copyright (C) 2018-2026 Alice Rowan <petrifiedrowan@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as
@@ -663,6 +663,44 @@ void Socket::platform_exit()
 }
 
 #endif /* CONFIG_3DS */
+
+
+#ifdef CONFIG_WII
+
+#include <network.h>
+
+static boolean socket_wii_init = false;
+
+boolean Socket::platform_init(struct config_info *conf)
+{
+  return true;
+}
+
+boolean Socket::platform_init_late()
+{
+  if(!socket_wii_init)
+  {
+    char ip[16];
+    char netmask[16];
+    char gateway[16];
+    int ret = if_config(ip, netmask, gateway, true, 10);
+    if(ret < 0)
+    {
+      warn("--SOCKET-- ifconfig failed with code %d\n", ret);
+      return false;
+    }
+    debug("--SOCKET-- ip:%s mask:%s gateway:%s\n", ip, netmask, gateway);
+  }
+  socket_wii_init = true;
+  return true;
+}
+
+void Socket::platform_exit()
+{
+  /* nop */
+}
+
+#endif /* CONFIG_WII */
 
 
 #ifdef CONFIG_SWITCH

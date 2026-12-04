@@ -20,11 +20,6 @@ ifeq (${BUILD_UPDATER},1)
 mzx_objs        += ${core_obj}/updater.o
 endif
 
-# TODO: it should be possible to use standard Berkeley sockets with libogc 3
-ifeq (${BUILD_WII},1)
-network_cxxobjs += ${network_obj}/Socket_wii.o
-endif
-
 ifeq (${PLATFORM},amiga)
 core_ldflags += -lnet
 endif

@@ -52,29 +52,7 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 
-#elif defined(CONFIG_WII)
-
-// See Socket_wii.cpp.
-#include <network.h>
-#include <fcntl.h>
-#define UNIX_INLINE(x)
-
-/* libogc moved the poll defines to poll.h with no replacement net_poll
- * defines. poll.h declares a pollfd incompatible with network.h pollsd.
- * Interrim compile-time workaround: */
-#ifdef CONFIG_POLL
-#include <poll.h>
-#define pollfd net_pollfd
-
-struct net_pollfd
-{
-  s32 fd;
-  u32 events;
-  u32 revents;
-};
-#endif
-
-#else // !_WIN32 && !CONFIG_WII
+#else // !_WIN32
 
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -90,6 +68,30 @@ struct net_pollfd
 // Not clear what the intent of including this was but it's not present for PSP.
 // Commenting out for now until it's needed (if at all).
 //#include <net/if.h>
+
+#ifdef CONFIG_WII
+/* libogc doesn't implement this despite defining SO_NOSIGPIPE;
+ * setsockopt returns E2BIG for unknown reasons. */
+#undef SO_NOSIGPIPE
+
+/* net_getsockopt is "not yet implemented", always returns -EINVAL. */
+#define getsockopt wii_getsockopt
+static inline int wii_getsockopt(int sockfd, int level, int optname,
+ void *optval, socklen_t *optlen)
+{
+  warn("--SOCKET-- getsockopt() is not implemented by libogc.\n");
+  if(level == SOL_SOCKET && optname == SO_ERROR && optval && optlen &&
+   *optlen == sizeof(int))
+  {
+    // Just pretend everything is ok since there's no way to get the error ;-(
+    int *optval_i = reinterpret_cast<int *>(optval);
+    *optval_i = 0;
+    return 0;
+  }
+  errno = EINVAL;
+  return -1;
+}
+#endif /* CONFIG_WII */
 
 #endif // _WIN32
 
@@ -259,7 +261,12 @@ public:
 
   static void perror(const char *message) UNIX_INLINE
   ({
-    ::perror(message);
+    char buf[256];
+    buf[0] = '\0';
+
+    // NOTE: return value not portable.
+    strerror_r(errno, buf, MZX_ARRAY_SIZE(buf));
+    warn("%s (code %d): %s\n", message, errno, buf);
   });
 
   static int accept(int sockfd, struct sockaddr *addr, socklen_t *addrlen) UNIX_INLINE
