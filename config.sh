@@ -54,13 +54,15 @@ usage() {
 	echo "  --as-needed-hack          Pass --as-needed through to GNU ld."
 	echo "  --enable-release          Optimize and remove debugging code."
 	echo "  --enable-verbose          Build system is always verbose (V=1)."
-	echo "  --optimize-speed          Perform speed optimizations (-O3, default)."
+	echo "  --optimize-speed          Perform speed optimizations (-O3, release default)."
 	echo "  --optimize-size           Perform size optimizations (-Os)."
+	echo "  --optimize-partial        Perform some optimizations (-Og)."
+	echo "  --optimize-none           Disable optimizations (-O0, debug default)."
 	echo "  --enable-lto              Perform link-time optimizations (-flto)."
-	echo "  --enable-asan             Enable AddressSanitizer for debug builds."
-	echo "  --enable-msan             Enable MemorySanitizer for debug builds."
-	echo "  --enable-tsan             Enable ThreadSanitizer for debug builds."
-	echo "  --enable-ubsan            Enable UndefinedBehaviorSanitizer for debug builds."
+	echo "  --enable-asan             Enable AddressSanitizer."
+	echo "  --enable-msan             Enable MemorySanitizer (requires clang)."
+	echo "  --enable-tsan             Enable ThreadSanitizer."
+	echo "  --enable-ubsan            Enable UndefinedBehaviorSanitizer."
 	echo "  --enable-analyzer         Enable -fanalyzer (requires GCC 10+)."
 	echo "  --enable-trace            Enable trace logging for debug builds."
 	echo "  --enable-stdio-redirect   Redirect console logging to stdout.txt/stderr.txt."
@@ -165,7 +167,7 @@ USERCONFFILE=""
 DATE_STAMP="true"
 AS_NEEDED="false"
 RELEASE="false"
-OPT_SIZE="false"
+OPTIMIZE="default"
 LTO="false"
 SANITIZER="false"
 ANALYZER="false"
@@ -297,8 +299,10 @@ while [ "$1" != "" ]; do
 	[ "$1" = "--enable-release" ]  && RELEASE="true"
 	[ "$1" = "--disable-release" ] && RELEASE="false"
 
-	[ "$1" = "--optimize-size" ]  && OPT_SIZE="true"
-	[ "$1" = "--optimize-speed" ] && OPT_SIZE="false"
+	[ "$1" = "--optimize-speed" ]   && OPTIMIZE="speed"
+	[ "$1" = "--optimize-size" ]    && OPTIMIZE="size"
+	[ "$1" = "--optimize-partial" ] && OPTIMIZE="partial"
+	[ "$1" = "--optimize-none" ]    && OPTIMIZE="none"
 
 	[ "$1" = "--enable-lto" ]  && LTO="true"
 	[ "$1" = "--disable-lto" ] && LTO="false"
@@ -1010,6 +1014,12 @@ case "$PLATFORM" in
 	echo "Force-disabling getaddrinfo and IPv6 on Wii."
 	GETADDRINFO="false"
 	IPV6="false"
+
+	# libogc headers are broken for -O0.
+	if [ "$RELEASE" = "false" ] && [ "$OPTIMIZE" = "default" ] || \
+	   [ "$OPTIMIZE" = "none" ]; then
+		OPTIMIZE="partial"
+	fi
 	;;
 
 "wiiu")
@@ -1421,25 +1431,11 @@ fi
 #
 if [ "$RELEASE" = "true" ]; then
 	#
-	# Users may want size optimizations
+	# Nop; non-default optimization modes are handled below.
 	#
-	if [ "$OPT_SIZE" = "true" ]; then
-		echo "Optimizing for size."
-		echo "OPTIMIZE_FLAGS=-Os" >> platform.inc
-	else
-		echo "Optimizing for speed."
-	fi
-	#
-	# Enable link-time optimizations.
-	#
-	if [ "$LTO" = "true" ]; then
-		echo "Link-time optimizations enabled."
-		echo "LTO=1" >> platform.inc
-	else
-		echo "Link-time optimizations disabled."
-	fi
+	true
 else
-	echo "Disabling optimization, debug enabled."
+	echo "Debug enabled."
 	echo "DEBUG=1" >> platform.inc
 	#
 	# Trace logging for debug builds, if enabled.
@@ -1448,6 +1444,41 @@ else
 		echo "Enabling trace logging."
 		echo "#define DEBUG_TRACE" >> src/config.h
 	fi
+fi
+
+#
+# Override default release/debug optimization, if requested.
+#
+if [ "$OPTIMIZE" = "speed" ]; then
+	echo "Optimizing for speed."
+	echo "OPTIMIZE_FLAGS=-O3" >> platform.inc
+
+elif [ "$OPTIMIZE" = "size" ]; then
+	echo "Optimizing for size."
+	echo "OPTIMIZE_FLAGS=-Os" >> platform.inc
+
+elif [ "$OPTIMIZE" = "partial" ]; then
+	echo "Enabling partial optimizations."
+	echo "OPTIMIZE_FLAGS=-Og" >> platform.inc
+
+elif [ "$OPTIMIZE" = "none" ]; then
+	echo "Disabling optimizations."
+	echo "OPTIMIZE_FLAGS=-O0" >> platform.inc
+
+elif [ "$RELEASE" = "true" ]; then
+	echo "Optimizing for speed."
+else
+	echo "Disabling optimizations."
+fi
+
+#
+# Enable link-time optimizations.
+#
+if [ "$LTO" = "true" ]; then
+	echo "Link-time optimizations enabled."
+	echo "LTO=1" >> platform.inc
+else
+	echo "Link-time optimizations disabled."
 fi
 
 #
