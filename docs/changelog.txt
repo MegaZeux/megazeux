@@ -108,6 +108,10 @@ DEVELOPERS
   the src/ tree. (Some parts of the NDS port remain in arch/.)
 * Reorganized platform misc. code to src/platform/.
 + Reorganized renderers to src/render/.
++ Added --optimize-none (-O0) and --optimize-partial (-Og). If
+  any --optimize option is provided, it overrides the default
+  for both release and debug builds. --enable-lto now also works
+  for debug builds.
 + Renamed enum thing __TEXT to TEXT_ID to fix conflicts with
   libnix BSD sockets headers.
 + Fixed vfwrite return value for size 0 on DragonFly BSD.
