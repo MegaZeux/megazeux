@@ -426,15 +426,3 @@ const char *mzx_res_get_by_id(enum resource_id id)
 #endif /* USERCONFFILE */
   return mzx_res[id].path;
 }
-
-#if defined(__amigaos__)
-
-long __stack_chk_guard[8];
-
-void __stack_chk_fail(void)
-{
-  warn("Stack overflow detected; terminated");
-  exit(0);
-}
-
-#endif // __amigaos__

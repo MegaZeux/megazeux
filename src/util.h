@@ -70,11 +70,6 @@ MZX_LIBCORE int mzx_res_init(const char *argv0, boolean editor);
 MZX_LIBCORE void mzx_res_free(void);
 MZX_LIBCORE const char *mzx_res_get_by_id(enum resource_id id);
 
-#if defined(__amigaos__)
-MZX_LIBCORE extern long __stack_chk_guard[8];
-MZX_LIBCORE void __stack_chk_fail(void);
-#endif
-
 MEGAZEUX_END_DECLS
 
 #endif /* MEGAZEUX_UTIL_H */
