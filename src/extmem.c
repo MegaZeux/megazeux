@@ -31,11 +31,6 @@
 #ifdef CONFIG_NDS
 #include "platform/nds/extmem_nds.h"
 #define USE_PLATFORM_EXTRAM_ALLOC
-#define EXTRAM_BUFFER_SIZE
-#define EXTRAM_BUFFER_DECL
-// Use a static buffer in fast RAM instead of the default stack buffer.
-// The benefits of this are questionable but at least it isn't on the stack.
-DTCM_BSS static uint32_t extram_deflate_buffer[4096 / sizeof(uint32_t)];
 #endif
 
 /**
