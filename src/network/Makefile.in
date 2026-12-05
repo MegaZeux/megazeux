@@ -21,7 +21,9 @@ mzx_objs        += ${core_obj}/updater.o
 endif
 
 ifeq (${PLATFORM},amiga)
-core_ldflags += -lnet
+# FIXME:
+#core_ldflags += -lnet
+core_ldflags += -lsocket
 endif
 
 network_objs  = ${network_cobjs} ${network_cxxobjs}

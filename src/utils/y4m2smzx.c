@@ -20,6 +20,7 @@
 
 #include <stdio.h>
 
+#include "utils_alloc.h"
 #include "smzxconv.h"
 #include "y4m.h"
 
