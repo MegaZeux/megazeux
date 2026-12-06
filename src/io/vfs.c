@@ -50,6 +50,7 @@
 
 #define VFS_IDX_SELF   0
 #define VFS_IDX_PARENT 1
+#define VFS_IDX_NONE   UINT32_MAX
 
 #define VFS_INODE_TYPE(n) ((n)->flags & VFS_INODE_TYPEMASK)
 #define VFS_IS_CACHED(n) ((n)->timestamp != 0)
@@ -730,13 +731,25 @@ static const char *vfs_get_special_inode_name(const char *name,
   return name;
 }
 
+struct vfs_index_inode
+{
+  uint32_t index;
+  uint32_t inode;
+};
+
+static inline struct vfs_index_inode vfs_index_inode(uint32_t idx, uint32_t ino)
+{
+  struct vfs_index_inode ret = { idx, ino };
+  return ret;
+}
+
 /**
  * Returns the inode of a given name within parent. This name should not include
  * path separators. The value of `index` will be set to the index of the inode
  * if it exists, otherwise the index where that inode should be placed.
  */
-static uint32_t vfs_get_inode_in_parent_by_name(vfilesystem *vfs,
- struct vfs_inode *parent, const char *name, uint32_t *index)
+static struct vfs_index_inode vfs_get_inode_in_parent_by_name(vfilesystem *vfs,
+ struct vfs_inode *parent, const char *name)
 {
   uint32_t a = 2;
   uint32_t b = parent->length - 1;
@@ -747,21 +760,13 @@ static uint32_t vfs_get_inode_in_parent_by_name(vfilesystem *vfs,
   assert(parent->length >= 2);
 
   if(!name[0])
-    return VFS_NO_INODE;
+    return vfs_index_inode(VFS_IDX_NONE, VFS_NO_INODE);
 
   if(name == vfs_special_current_dir)
-  {
-    if(index)
-      *index = VFS_IDX_SELF;
-    return parent->contents.inodes[VFS_IDX_SELF];
-  }
+    return vfs_index_inode(VFS_IDX_SELF, parent->contents.inodes[VFS_IDX_SELF]);
 
   if(name == vfs_special_parent_dir)
-  {
-    if(index)
-      *index = VFS_IDX_PARENT;
-    return parent->contents.inodes[VFS_IDX_PARENT];
-  }
+    return vfs_index_inode(VFS_IDX_PARENT, parent->contents.inodes[VFS_IDX_PARENT]);
 
   while(a <= b)
   {
@@ -780,16 +785,10 @@ static uint32_t vfs_get_inode_in_parent_by_name(vfilesystem *vfs,
       b = current - 1;
     }
     else
-    {
-      if(index)
-        *index = current;
-      return inode;
-    }
+      return vfs_index_inode(current, inode);
   }
 
-  if(index)
-    *index = a;
-  return VFS_NO_INODE;
+  return vfs_index_inode(a, VFS_NO_INODE);
 }
 
 /**
@@ -832,7 +831,7 @@ static uint32_t vfs_get_path_base_inode(vfilesystem *vfs, const char **path)
 
     path_clean_root(buffer, sizeof(buffer));
 
-    inode = vfs_get_inode_in_parent_by_name(vfs, roots, buffer, NULL);
+    inode = vfs_get_inode_in_parent_by_name(vfs, roots, buffer).inode;
     if(inode == VFS_NO_INODE)
     {
 #ifdef VIRTUAL_FILESYSTEM_DOS_DRIVE
@@ -877,7 +876,7 @@ static uint32_t vfs_get_inode_by_relative_path(vfilesystem *vfs, uint32_t inode,
     if(VFS_INODE_TYPE(parent) != VFS_INODE_DIR)
       return vfs_seterror(vfs, VFS_ENOTDIR);
 
-    inode = vfs_get_inode_in_parent_by_name(vfs, parent, current, NULL);
+    inode = vfs_get_inode_in_parent_by_name(vfs, parent, current).inode;
     if(!inode)
       return vfs_seterror(vfs, VFS_ENOENT);
   }
@@ -957,7 +956,7 @@ static boolean vfs_get_inode_and_parent_by_path(vfilesystem *vfs, const char *pa
         vfs_seterror(vfs, VFS_ENOTDIR);
         return false;
       }
-      inode = vfs_get_inode_in_parent_by_name(vfs, p, tmp, NULL);
+      inode = vfs_get_inode_in_parent_by_name(vfs, p, tmp).inode;
     }
   }
 
@@ -1050,8 +1049,8 @@ static uint32_t vfs_make_inode(vfilesystem *vfs, uint32_t parent,
 {
   struct vfs_inode *p;
   struct vfs_inode *n;
+  struct vfs_index_inode pos_in_parent;
   uint32_t pos;
-  uint32_t pos_in_parent;
   boolean is_real;
 
   p = vfs_get_inode_ptr(vfs, parent);
@@ -1062,8 +1061,8 @@ static uint32_t vfs_make_inode(vfilesystem *vfs, uint32_t parent,
   if(!name[0])
     return vfs_seterror(vfs, VFS_ENOENT);
 
-  pos = vfs_get_inode_in_parent_by_name(vfs, p, name, &pos_in_parent);
-  if(pos != VFS_NO_INODE)
+  pos_in_parent = vfs_get_inode_in_parent_by_name(vfs, p, name);
+  if(pos_in_parent.inode != VFS_NO_INODE)
     return vfs_seterror(vfs, VFS_EEXIST);
 
   pos = vfs_get_next_free_inode(vfs);
@@ -1098,7 +1097,7 @@ static uint32_t vfs_make_inode(vfilesystem *vfs, uint32_t parent,
   if(is_real && !vfs->disable_timestamp)
     n->timestamp = vfs_get_timestamp();
 
-  vfs_inode_insert_directory(p, pos, pos_in_parent);
+  vfs_inode_insert_directory(p, pos, pos_in_parent.index);
   n->parent = parent;
   return pos;
 }
@@ -1113,8 +1112,7 @@ static boolean vfs_delete_inode(vfilesystem *vfs, uint32_t inode)
 {
   struct vfs_inode *p;
   struct vfs_inode *n;
-  uint32_t pos_in_parent;
-  uint32_t pos;
+  struct vfs_index_inode pos_in_parent;
 
   if(inode == VFS_NO_INODE)
     return vfs_seterror(vfs, VFS_ENOENT);
@@ -1130,13 +1128,12 @@ static boolean vfs_delete_inode(vfilesystem *vfs, uint32_t inode)
     assert(VFS_INODE_TYPE(p) == VFS_INODE_DIR);
 
     // Find in parent.
-    pos = vfs_get_inode_in_parent_by_name(vfs, p, vfs_inode_name(n),
-     &pos_in_parent);
-    if(pos != inode)
+    pos_in_parent = vfs_get_inode_in_parent_by_name(vfs, p, vfs_inode_name(n));
+    if(pos_in_parent.inode != inode)
       return vfs_seterror(vfs, VFS_ENOENT);
 
     // Remove from parent.
-    vfs_inode_delete_directory(p, pos_in_parent);
+    vfs_inode_delete_directory(p, pos_in_parent.index);
     n->parent = VFS_NO_INODE;
   }
 
@@ -1167,9 +1164,8 @@ static boolean vfs_move_inode(vfilesystem *vfs, uint32_t old_parent,
   struct vfs_inode *old_p;
   struct vfs_inode *new_p;
   struct vfs_inode *n;
-  uint32_t old_pos_in_parent;
-  uint32_t new_pos_in_parent = 0;
-  uint32_t pos;
+  struct vfs_index_inode old_pos;
+  struct vfs_index_inode new_pos;
 
   if(inode == VFS_NO_INODE)
     return vfs_seterror(vfs, VFS_ENOENT);
@@ -1184,12 +1180,12 @@ static boolean vfs_move_inode(vfilesystem *vfs, uint32_t old_parent,
     return vfs_seterror(vfs, VFS_ENOSPC);
 
   // Find in parents.
-  pos = vfs_get_inode_in_parent_by_name(vfs, old_p, old_name, &old_pos_in_parent);
-  if(pos != inode)
+  old_pos = vfs_get_inode_in_parent_by_name(vfs, old_p, old_name);
+  if(old_pos.inode != inode)
     return vfs_seterror(vfs, VFS_ENOENT);
 
-  pos = vfs_get_inode_in_parent_by_name(vfs, new_p, new_name, &new_pos_in_parent);
-  if(pos != VFS_NO_INODE)
+  new_pos = vfs_get_inode_in_parent_by_name(vfs, new_p, new_name);
+  if(new_pos.inode != VFS_NO_INODE)
     return vfs_seterror(vfs, VFS_EEXIST);
 
   // Rename.
@@ -1199,17 +1195,17 @@ static boolean vfs_move_inode(vfilesystem *vfs, uint32_t old_parent,
   // Move from old position to new position.
   if(old_p != new_p)
   {
-    vfs_inode_delete_directory(old_p, old_pos_in_parent);
-    vfs_inode_insert_directory(new_p, inode, new_pos_in_parent);
+    vfs_inode_delete_directory(old_p, old_pos.index);
+    vfs_inode_insert_directory(new_p, inode, new_pos.index);
   }
   else
   {
     // The position determined above assumes this will keep its old position,
     // so adjust it to account for its own removal.
-    if(new_pos_in_parent > old_pos_in_parent)
-      new_pos_in_parent--;
+    if(new_pos.index > old_pos.index)
+      new_pos.index--;
 
-    vfs_inode_move_directory(old_p, old_pos_in_parent, new_pos_in_parent);
+    vfs_inode_move_directory(old_p, old_pos.index, new_pos.index);
   }
 
   n->parent = new_parent;
