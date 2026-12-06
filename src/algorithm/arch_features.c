@@ -22,18 +22,20 @@
 
 /* TODO: MSVC and Watcom ASM */
 #ifdef ARCHITECTURE_IS_X86
-#if defined(__GNUC__) || defined(__clang__)
-#define HAS_GNU_INLINE_ASM
-#endif
 
+/* Note: old versions of GCC (encountered in GCC 4.1) can't clobber ebx
+ * when PIC is enabled, so save and restore ebx in the cpuid and SSE2 tests.
+ * This doesn't affect compiler versions that support AVX.
+ */
 static inline boolean has_cpuid(void)
 {
 #ifdef ARCHITECTURE_IS_X86_64
   return true;
 
-#elif defined(HAS_GNU_INLINE_ASM)
+#elif defined(__GNUC__) || defined(__clang__)
   unsigned tmp;
   __asm__(
+    "push %%ebx"            "\n\t" // see PIC+ebx note
     "pushf"                 "\n\t" // save eflags
     "pop %%eax"             "\n\t" // load eflags
     "xor $0x200000, %%eax"  "\n\t" // invert ID bit in eflags
@@ -43,9 +45,8 @@ static inline boolean has_cpuid(void)
     "pushf"                 "\n\t"
     "pop %%eax"             "\n\t" // reload modified(?) eflags
     "xor %%ebx, %%eax"      "\n\t" // should be 0
+    "pop %%ebx"             "\n\t"
     : "=a"(tmp)
-    :
-    : "ebx"
   );
   if(tmp)
     return false;
@@ -72,12 +73,14 @@ boolean mzx_architecture_has_sse2(void)
 
     if(has_cpuid())
     {
-#ifdef HAS_GNU_INLINE_ASM
+#if defined(__GNUC__) || defined(__clang__)
       __asm__(
-        "cpuid"
+        "push %%ebx"  "\n\t" // see PIC+ebx note
+        "cpuid"       "\n\t"
+        "pop %%ebx"   "\n\t"
         : "=d"(edx), "+a"(eax)
         :
-        : "ebx", "ecx"
+        : "ecx"
       );
       if((edx & (3 << 25)) == 3 << 25) /* SSE + SSE2 */
         has_sse2 = true;
@@ -94,14 +97,14 @@ boolean mzx_architecture_has_sse2(void)
 
 boolean mzx_architecture_has_avx(void)
 {
-#ifdef ARCHITECTURE_IS_X86
+#if defined(ARCHITECTURE_IS_X86) && defined(ARCHITECTURE_HAS_AVX_ASSEMBLER)
   static boolean checked = false;
   static boolean has_avx = false;
   if(!checked)
   {
     if(has_cpuid())
     {
-#ifdef HAS_GNU_INLINE_ASM
+#if defined(__GNUC__) || defined(__clang__)
 #define CPUID_1_AVX_XGETBV ((1 << 28) | (1 << 27))
 #define XGETBV_XMM_YMM_ENABLED ((1 << 2) | (1 << 1))
       int eax = 1;
@@ -137,7 +140,7 @@ boolean mzx_architecture_has_avx(void)
 
 boolean mzx_architecture_has_avx2(void)
 {
-#ifdef ARCHITECTURE_IS_X86
+#if defined(ARCHITECTURE_IS_X86) && defined(ARCHITECTURE_HAS_AVX_ASSEMBLER)
   static boolean checked = false;
   static boolean has_avx2 = false;
 
@@ -145,7 +148,7 @@ boolean mzx_architecture_has_avx2(void)
   {
     if(mzx_architecture_has_avx())
     {
-#ifdef HAS_GNU_INLINE_ASM
+#if defined(__GNUC__) || defined(__clang__)
       int eax = 7;
       int ecx = 0;
       int ebx;

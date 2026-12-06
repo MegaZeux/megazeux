@@ -518,7 +518,7 @@ UNITTEST(Features)
   {
     ret = mzx_architecture_has_avx();
 
-#if ARCHITECTURE_IS_X86
+#if ARCHITECTURE_IS_X86 && defined(ARCHITECTURE_HAS_AVX_ASSEMBLER)
     if(ret)
       ASSERTEQ(mzx_architecture_has_sse2(), true, "");
     else
@@ -534,7 +534,7 @@ UNITTEST(Features)
   {
     ret = mzx_architecture_has_avx2();
 
-#if ARCHITECTURE_IS_X86
+#if ARCHITECTURE_IS_X86 && defined(ARCHITECTURE_HAS_AVX_ASSEMBLER)
     if(ret)
     {
       ASSERTEQ(mzx_architecture_has_sse2(), true, "");

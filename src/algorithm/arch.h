@@ -52,6 +52,15 @@
     /* MinGW */  defined(_X86_) || \
     defined(ARCHITECTURE_IS_X86_64)
 #define ARCHITECTURE_IS_X86 1
+/* AVX assembler support added in GCC 4.4(?), LLVM 3.0.
+ * This does not imply working intrinsics support, which came later. */
+#if /* GNU */   (defined(__GNUC__) && \
+                 ((__GNUC__ >= 4 && __GNUC_MINOR__ >= 4) || __GNUC__ >= 5)) || \
+    /* clang */ (defined(__clang__) && defined(__clang_major__) && \
+                 __clang_major__ >= 3) || \
+    /* MSVC */  (defined(_MSC_VER) && defined(__AVX__))
+#define ARCHITECTURE_HAS_AVX_ASSEMBLER
+#endif
 #endif
 
 #if /* GNU */ defined(__alpha__) || /* MSVC */ defined(_M_ALPHA)

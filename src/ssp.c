@@ -42,3 +42,9 @@ void __stack_chk_fail(void)
 {
   abort();
 }
+
+__attribute__((used))
+void __stack_chk_fail_local(void)
+{
+  __stack_chk_fail();
+}
