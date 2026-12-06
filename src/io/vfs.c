@@ -398,7 +398,7 @@ static uint32_t vfs_seterror(vfilesystem *vfs, enum vfs_error e)
 
 static enum vfs_error vfs_geterror(vfilesystem *vfs)
 {
-  int error = vfs->error;
+  enum vfs_error error = vfs->error;
   vfs->error = VFS_ERR_UNKNOWN;
   return error;
 }
@@ -1258,7 +1258,7 @@ static boolean vfs_invalidate_inode(vfilesystem *vfs, uint32_t inode)
   if(!n)
     return true;
 
-  vfs_seterror(vfs, 0);
+  vfs_seterror(vfs, VFS_OK);
   if(VFS_INODE_TYPE(n) == VFS_INODE_DIR)
   {
     for(i = 2; i < n->length; i++)
@@ -1418,7 +1418,7 @@ enum vfs_error vfs_make_root(vfilesystem *vfs, const char *name)
   n->contents.inodes[VFS_IDX_PARENT] = inode;
 
   vfs_write_unlock(vfs);
-  return 0;
+  return VFS_OK;
 }
 
 /**
@@ -1438,7 +1438,7 @@ enum vfs_error vfs_create_file_at_path(vfilesystem *vfs, const char *path)
   uint32_t parent;
   uint32_t inode;
   boolean need_unlink = false;
-  enum vfs_error code = 0;
+  enum vfs_error code = VFS_OK;
 
   if(!vfs_read_lock(vfs))
     return vfs_geterror(vfs);
@@ -1526,7 +1526,7 @@ enum vfs_error vfs_open_if_exists(vfilesystem *vfs,
 {
   struct vfs_inode *n;
   uint32_t inode;
-  enum vfs_error code = 0;
+  enum vfs_error code = VFS_OK;
 
   if(!vfs_read_lock(vfs))
     return vfs_geterror(vfs);
@@ -1590,7 +1590,7 @@ enum vfs_error vfs_close(vfilesystem *vfs, uint32_t inode)
       {
         vfs_delete_inode(vfs, inode);
         vfs_write_unlock(vfs);
-        return 0;
+        return VFS_OK;
       }
     }
     if(!vfs->disable_timestamp)
@@ -1598,7 +1598,7 @@ enum vfs_error vfs_close(vfilesystem *vfs, uint32_t inode)
   }
 
   vfs_read_unlock(vfs);
-  return 0;
+  return VFS_OK;
 }
 
 /**
@@ -1644,7 +1644,7 @@ enum vfs_error vfs_truncate(vfilesystem *vfs, uint32_t inode)
   n->length = 0;
 
   vfs_write_unlock(vfs);
-  return 0;
+  return VFS_OK;
 }
 
 /**
@@ -1714,7 +1714,7 @@ enum vfs_error vfs_lock_file_read(vfilesystem *vfs, uint32_t inode,
 
     *data = n->contents.data;
     *data_length = n->length;
-    return 0;
+    return VFS_OK;
   }
   return VFS_EBADF;
 }
@@ -1736,7 +1736,7 @@ enum vfs_error vfs_unlock_file_read(vfilesystem *vfs, uint32_t inode)
       return VFS_EBADF;
 
     if(vfs_read_unlock(vfs))
-      return 0;
+      return VFS_OK;
   }
   return VFS_EBADF;
 }
@@ -1781,7 +1781,7 @@ enum vfs_error vfs_lock_file_write(vfilesystem *vfs, uint32_t inode,
     *data = &(n->contents.data);
     *data_length = &(n->length);
     *data_alloc = &(n->length_alloc);
-    return 0;
+    return VFS_OK;
   }
   return VFS_EBADF;
 }
@@ -1807,7 +1807,7 @@ enum vfs_error vfs_unlock_file_write(vfilesystem *vfs, uint32_t inode)
       vfs->cache_total += n->length_alloc;
 
     if(vfs_write_unlock(vfs))
-      return 0;
+      return VFS_OK;
   }
   return VFS_EBADF;
 }
@@ -1830,7 +1830,7 @@ enum vfs_error vfs_chdir(vfilesystem *vfs, const char *path)
   uint32_t root;
   char buffer[MAX_PATH * 2];
   size_t len;
-  enum vfs_error code = 0;
+  enum vfs_error code = VFS_OK;
 
   if(!vfs_read_lock(vfs))
     return vfs_geterror(vfs);
@@ -1928,7 +1928,7 @@ err:
 enum vfs_error vfs_getcwd(vfilesystem *vfs, char *dest, size_t dest_len)
 {
   struct vfs_inode *n;
-  enum vfs_error code = 0;
+  enum vfs_error code = VFS_OK;
 
   if(!dest || !dest_len)
     return VFS_EINVAL;
@@ -1969,7 +1969,7 @@ enum vfs_error vfs_mkdir(vfilesystem *vfs, const char *path, int mode)
   char buffer[MAX_PATH];
   uint32_t parent;
   uint32_t inode;
-  enum vfs_error code = 0;
+  enum vfs_error code = VFS_OK;
 
   if(!vfs_read_lock(vfs))
     return vfs_geterror(vfs);
@@ -2038,7 +2038,7 @@ enum vfs_error vfs_rename(vfilesystem *vfs, const char *oldpath, const char *new
   uint32_t new_parent;
   uint32_t old_inode;
   uint32_t new_inode;
-  enum vfs_error code = 0;
+  enum vfs_error code = VFS_OK;
 
   if(!vfs_read_lock(vfs))
     return vfs_geterror(vfs);
@@ -2186,7 +2186,7 @@ enum vfs_error vfs_unlink(vfilesystem *vfs, const char *path)
   struct vfs_inode *n;
   uint32_t parent;
   uint32_t inode;
-  enum vfs_error code = 0;
+  enum vfs_error code = VFS_OK;
 
   if(!vfs_read_lock(vfs))
     return vfs_geterror(vfs);
@@ -2270,7 +2270,7 @@ enum vfs_error vfs_rmdir(vfilesystem *vfs, const char *path)
   struct vfs_inode *n;
   uint32_t parent;
   uint32_t inode;
-  enum vfs_error code = 0;
+  enum vfs_error code = VFS_OK;
 
   if(!vfs_read_lock(vfs))
     return vfs_geterror(vfs);
@@ -2387,7 +2387,7 @@ enum vfs_error vfs_access(vfilesystem *vfs, const char *path, int mode)
 
   // All operations are allowed for virtual files.
   vfs_read_unlock(vfs);
-  return 0;
+  return VFS_OK;
 
 err:
   code = vfs_geterror(vfs);
@@ -2446,7 +2446,7 @@ enum vfs_error vfs_stat(vfilesystem *vfs, const char *path, struct stat *st)
   st->st_atime = n->create_time;
   st->st_mtime = n->modify_time;
   st->st_ctime = n->modify_time;
-  code = VFS_IS_CACHED(n) ? VFS_ERR_IS_CACHED : 0;
+  code = VFS_IS_CACHED(n) ? VFS_ERR_IS_CACHED : VFS_OK;
   vfs_read_unlock(vfs);
   return code;
 
@@ -2568,7 +2568,7 @@ enum vfs_error vfs_readdir(vfilesystem *vfs, const char *path, struct vfs_dir *d
   d->num_files = num_files;
 
   vfs_read_unlock(vfs);
-  return 0;
+  return VFS_OK;
 
 err_free:
   if(files)
@@ -2600,7 +2600,7 @@ enum vfs_error vfs_readdir_free(struct vfs_dir *d)
     free(d->files);
     d->files = NULL;
   }
-  return 0;
+  return VFS_OK;
 }
 
 /**
@@ -2616,7 +2616,7 @@ enum vfs_error vfs_readdir_free(struct vfs_dir *d)
 enum vfs_error vfs_invalidate_at_path(vfilesystem *vfs, const char *path)
 {
   uint32_t inode;
-  enum vfs_error code = 0;
+  enum vfs_error code = VFS_OK;
 
   if(!vfs_read_lock(vfs))
     return vfs_geterror(vfs);
@@ -2688,12 +2688,12 @@ enum vfs_error vfs_invalidate_at_least(vfilesystem *vfs, size_t *_amount_to_free
   size_t total_free;
   size_t max_targets;
   size_t num_targets;
-  size_t i;
+  uint32_t i;
 
   if(!_amount_to_free)
     return VFS_EINVAL;
   if(*_amount_to_free == 0)
-    return 0;
+    return VFS_OK;
 
   amount_to_free = *_amount_to_free;
 
@@ -2734,7 +2734,7 @@ enum vfs_error vfs_invalidate_at_least(vfilesystem *vfs, size_t *_amount_to_free
     vfs_read_unlock(vfs);
     if(targets != fallback)
       free(targets);
-    return 0;
+    return VFS_OK;
   }
 
   // If there is an oldest accessed file of at least the requested size and no
@@ -2766,7 +2766,7 @@ success:
   *_amount_to_free = amount_to_free;
   if(targets != fallback)
     free(targets);
-  return 0;
+  return VFS_OK;
 }
 
 /**
@@ -2786,7 +2786,7 @@ enum vfs_error vfs_invalidate_all(vfilesystem *vfs)
   vfs_invalidate_inode(vfs, VFS_NO_INODE);
 
   vfs_write_unlock(vfs);
-  return 0;
+  return VFS_OK;
 }
 
 /**
@@ -2805,7 +2805,7 @@ enum vfs_error vfs_cache_directory(vfilesystem *vfs, const char *path, const str
   char buffer[MAX_PATH];
   uint32_t parent;
   uint32_t inode;
-  enum vfs_error code = 0;
+  enum vfs_error code = VFS_OK;
 
   if(!vfs_read_lock(vfs))
     return vfs_geterror(vfs);
@@ -2878,7 +2878,7 @@ enum vfs_error vfs_cache_file_callback(vfilesystem *vfs, const char *path,
   char buffer[MAX_PATH];
   uint32_t parent;
   uint32_t inode;
-  enum vfs_error code = 0;
+  enum vfs_error code = VFS_OK;
 
   if(!vfs_read_lock(vfs))
     return vfs_geterror(vfs);
@@ -3059,6 +3059,7 @@ int vfs_error_to_errno(enum vfs_error err)
 {
   switch(err)
   {
+    case VFS_OK:            return 0;
     case VFS_EPERM:         return EPERM;
     case VFS_ENOENT:        return ENOENT;
     case VFS_EBADF:         return EBADF;
@@ -3076,9 +3077,6 @@ int vfs_error_to_errno(enum vfs_error err)
     case VFS_ERR_UNKNOWN:   return 0;
     case VFS_ERR_IS_CACHED: return 0;
   }
-  if(err == 0)
-    return 0;
-
   return EINVAL;
 }
 
