@@ -65,6 +65,7 @@ LN      ?= ln
 MKDIR   ?= mkdir
 MV      ?= mv
 RM      ?= rm
+TAR     ?= tar
 
 ifneq (${CROSS_COMPILE},)
 ifeq (${CC},cc)
@@ -500,13 +501,14 @@ LN      := @${LN}
 MKDIR   := @${MKDIR}
 MV      := @${MV}
 RM      := @${RM}
+TAR     := @${TAR}
 endif
 
 build_clean:
 	$(if ${V},,@echo "  RM      " build)
 	${RM} -r build
 
-source: build/${TARGET}src
+source: build/dist/source/${TARGET}src.tar.xz build/dist/source/${TARGET}src.tar.gz
 
 #
 # Build source target
@@ -514,12 +516,20 @@ source: build/${TARGET}src
 #
 build/${TARGET}src:
 	${RM} -r build/${TARGET}
-	${MKDIR} -p build/dist/source
 	@git -c "core.autocrlf=false" checkout-index -a --prefix build/${TARGET}/
-	${RM} -r build/${TARGET}/scripts
+	${RM} -r build/${TARGET}/scripts build/${TARGET}/.github
 	${RM} build/${TARGET}/.gitignore build/${TARGET}/.gitattributes
 	@cd build/${TARGET} && ${MAKE} distclean
-	@tar -C build -Jcf build/dist/source/${TARGET}src.tar.xz ${TARGET}
+
+build/dist/source/${TARGET}src.tar.xz: build/${TARGET}src
+	$(if ${V},,@echo "  tar     " $@)
+	${MKDIR} -p build/dist/source
+	${TAR} -C build -Jcf build/dist/source/${TARGET}src.tar.xz ${TARGET}
+
+build/dist/source/${TARGET}src.tar.gz: build/${TARGET}src
+	$(if ${V},,@echo "  tar     " $@)
+	${MKDIR} -p build/dist/source
+	${TAR} -C build -zcf build/dist/source/${TARGET}src.tar.gz ${TARGET}
 
 #
 # The SUPPRESS_ALL_TARGETS hack is required to allow the placebo "dist"
