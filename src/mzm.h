@@ -49,9 +49,9 @@ enum mzm_storage_mode
 
 struct mzm_header
 {
-  int width;
-  int height;
-  int robots_location;
+  uint16_t width;
+  uint16_t height;
+  uint32_t robots_location;
   int num_robots;
   enum mzm_storage_mode storage_mode;
   int savegame_mode;
