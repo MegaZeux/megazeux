@@ -303,27 +303,31 @@ static size_t save_mzm_common(struct world *mzx_world,
 void save_mzm(struct world *mzx_world, char *name, int start_x, int start_y,
  int width, int height, int mode, int savegame)
 {
-  vfile *output_file = vfopen_unsafe(name, "wb");
+  vfile *output_file;
   enum mzm_storage_mode storage_mode;
   struct memfile mf;
   void *buffer;
   size_t mzm_size;
 
-  if(output_file)
-  {
-    mzm_size = save_mzm_calculate_size(mzx_world, start_x, start_y, width,
-     height, mode, savegame, &storage_mode);
+  output_file = vfopen_unsafe(name, "wb");
+  if(!output_file)
+    return;
 
-    buffer = cmalloc(mzm_size);
-    mfopen_wr(buffer, mzm_size, &mf);
+  mzm_size = save_mzm_calculate_size(mzx_world, start_x, start_y, width,
+   height, mode, savegame, &storage_mode);
 
-    mzm_size = save_mzm_common(mzx_world, start_x, start_y, width, height, mode,
-     savegame, storage_mode, &mf);
+  buffer = cmalloc(mzm_size);
+  if(!buffer)
+    return;
 
-    vfwrite(buffer, mzm_size, 1, output_file);
-    free(buffer);
-    vfclose(output_file);
-  }
+  mfopen_wr(buffer, mzm_size, &mf);
+
+  mzm_size = save_mzm_common(mzx_world, start_x, start_y, width, height, mode,
+   savegame, storage_mode, &mf);
+
+  vfwrite(buffer, 1, mzm_size, output_file);
+  vfclose(output_file);
+  free(buffer);
 }
 
 void save_mzm_string(struct world *mzx_world, const char *name, int start_x,
@@ -338,34 +342,31 @@ void save_mzm_string(struct world *mzx_world, const char *name, int start_x,
    height, mode, savegame, &storage_mode);
 
   str = new_string(mzx_world, name, mzm_size, id);
-  if(str)
-  {
-    mfopen_wr(str->value, mzm_size, &mf);
+  if(!str)
+    return;
 
-    mzm_size = save_mzm_common(mzx_world, start_x, start_y, width, height, mode,
-     savegame, storage_mode, &mf);
+  mfopen_wr(str->value, mzm_size, &mf);
 
-    // Shrink the string length to the final size of the MZM.
-    str->length = mzm_size;
-  }
+  mzm_size = save_mzm_common(mzx_world, start_x, start_y, width, height, mode,
+   savegame, storage_mode, &mf);
+
+  // Shrink the string length to the final size of the MZM.
+  str->length = mzm_size;
 }
 
 static boolean read_mzm_header(struct memfile *mf, size_t file_length,
  struct mzm_header *mzm_header)
 {
-  char magic_string[5];
+  char magic_string[4];
 
-  if(file_length < 16)
+  if(file_length < 16 || mfread(magic_string, 1, 4, mf) < 4)
     return false;
 
   // MegaZeux 2.83 is the last version that won't save the ver,
   // so if we don't have a ver, just act like it's 2.83
   mzm_header->world_version = V283;
 
-  mfread(magic_string, 4, 1, mf);
-  magic_string[4] = 0;
-
-  if(!strncmp(magic_string, "MZMX", 4))
+  if(!memcmp(magic_string, "MZMX", 4))
   {
     // An MZM1 file is always storage mode 0
     mzm_header->storage_mode = MZM_STORAGE_MODE_BOARD;
@@ -378,7 +379,7 @@ static boolean read_mzm_header(struct memfile *mf, size_t file_length,
   }
   else
 
-  if(!strncmp(magic_string, "MZM2", 4))
+  if(!memcmp(magic_string, "MZM2", 4))
   {
     mzm_header->width = mfgetw(mf);
     mzm_header->height = mfgetw(mf);
@@ -390,7 +391,7 @@ static boolean read_mzm_header(struct memfile *mf, size_t file_length,
   }
   else
 
-  if(!strncmp(magic_string, "MZM3", 4))
+  if(!memcmp(magic_string, "MZM3", 4))
   {
     if(file_length < 20)
       return false;
@@ -428,13 +429,13 @@ static boolean read_mzm_header(struct memfile *mf, size_t file_length,
 // This will clip.
 
 static int load_mzm_common(struct world *mzx_world, struct memfile *mf,
- int file_length, int start_x, int start_y, int mode, int savegame,
+ size_t file_length, int start_x, int start_y, int mode, int savegame,
  enum thing layer_convert_id, char *name)
 {
   struct mzm_header mzm;
 
-  int data_start;
-  int expected_data_size;
+  size_t data_start;
+  size_t expected_data_size;
 
   if(!is_storageless(layer_convert_id))
     layer_convert_id = CUSTOM_BLOCK;
@@ -594,13 +595,11 @@ static int load_mzm_common(struct world *mzx_world, struct memfile *mf,
             unsigned int robot_id;
             int result;
 
-            struct robot *cur_robot;
-            int current_x, current_y;
             int offset;
             int new_param;
-            int robot_calculated_size = 0;
-            int robot_partial_size = 0;
-            int current_position;
+            size_t robot_calculated_size = 0;
+            size_t robot_partial_size = 0;
+            size_t current_position;
             int dummy = 0;
 
             // We suppress the errors that will generally occur here and barely
@@ -643,10 +642,21 @@ static int load_mzm_common(struct world *mzx_world, struct memfile *mf,
 
             for(i = 0; i < mzm.num_robots; i++)
             {
-              cur_robot = cmalloc(sizeof(struct robot));
+              int current_x = robot_x_locations[i];
+              int current_y = robot_y_locations[i];
 
-              current_x = robot_x_locations[i];
-              current_y = robot_y_locations[i];
+              struct robot *cur_robot = (struct robot *)cmalloc(sizeof(struct robot));
+              if(!cur_robot)
+              {
+                if(current_x >= 0)
+                {
+                  offset = current_x + (current_y * board_width);
+                  level_id[offset] = 0;
+                  level_param[offset] = 0;
+                  level_color[offset] = 7;
+                }
+                continue;
+              }
 
               // TODO: Skipped legacy robots aren't checked for, so the loaded
               // chars for dummy robots on clipped MZMs might be off. This
@@ -970,36 +980,40 @@ int load_mzm(struct world *mzx_world, char *name, int start_x, int start_y,
  int mode, int savegame, enum thing layer_convert_id)
 {
   vfile *input_file;
-  size_t file_size;
   void *buffer;
+  int64_t file_size;
+  size_t count;
   int success;
-  int count;
   struct memfile mf;
+
   input_file = vfopen_unsafe(name, "rb");
-  if(input_file)
-  {
-    file_size = vfilelength(input_file, false);
-    buffer = cmalloc(file_size);
-    count = vfread(buffer, file_size, 1, input_file);
-    vfclose(input_file);
-
-    if(!count)
-    {
-      free(buffer);
-      return -1;
-    }
-
-    mfopen(buffer, file_size, &mf);
-    success = load_mzm_common(mzx_world, &mf, (int)file_size, start_x,
-     start_y, mode, savegame, layer_convert_id, name);
-    free(buffer);
-    return success;
-  }
-  else
+  if(!input_file)
   {
     error_message(E_MZM_DOES_NOT_EXIST, 0, name);
     return -1;
   }
+
+  file_size = vfilelength(input_file, false);
+  if(file_size < 0 || (uint64_t)file_size >= SIZE_MAX)
+    return -1;
+
+  buffer = cmalloc(file_size);
+  if(!buffer)
+    return -1;
+
+  count = vfread(buffer, 1, file_size, input_file);
+  vfclose(input_file);
+  if(count < (size_t)file_size)
+  {
+    free(buffer);
+    return -1;
+  }
+
+  mfopen(buffer, count, &mf);
+  success = load_mzm_common(mzx_world, &mf, count, start_x,
+   start_y, mode, savegame, layer_convert_id, name);
+  free(buffer);
+  return success;
 }
 
 int load_mzm_memory(struct world *mzx_world, char *name, int start_x,
@@ -1008,7 +1022,7 @@ int load_mzm_memory(struct world *mzx_world, char *name, int start_x,
 {
   struct memfile mf;
   mfopen(buffer, length, &mf);
-  return load_mzm_common(mzx_world, &mf, (int)length, start_x, start_y,
+  return load_mzm_common(mzx_world, &mf, length, start_x, start_y,
    mode, savegame, layer_convert_id, name);
 }
 
@@ -1017,22 +1031,19 @@ boolean load_mzm_header(char *name, struct mzm_header *mzm_header)
   vfile *input_file;
   struct memfile mf;
   char buffer[20];
-  int read_length;
-
-  mzm_header->width = -1;
-  mzm_header->height = -1;
+  size_t read_length;
 
   input_file = vfopen_unsafe(name, "rb");
-  if(input_file)
-  {
-    read_length = vfread(buffer, 1, 20, input_file);
-    vfclose(input_file);
+  if(!input_file)
+    return false;
 
-    mfopen(buffer, read_length, &mf);
-    if(read_mzm_header(&mf, read_length, mzm_header))
-      return true;
+  read_length = vfread(buffer, 1, 20, input_file);
+  vfclose(input_file);
 
-    error_message(E_MZM_FILE_INVALID, 0, name);
-  }
+  mfopen(buffer, read_length, &mf);
+  if(read_mzm_header(&mf, read_length, mzm_header))
+    return true;
+
+  error_message(E_MZM_FILE_INVALID, 0, name);
   return false;
 }

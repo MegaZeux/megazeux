@@ -59,6 +59,7 @@ MEGAZEUX_BEGIN_DECLS
  */
 enum vfs_error
 {
+  VFS_OK            = 0,
   VFS_EPERM         = 1,
   VFS_ENOENT        = 2,
   VFS_EBADF         = 9,
