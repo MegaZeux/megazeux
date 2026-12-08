@@ -97,7 +97,7 @@ boolean mzx_architecture_has_sse2(void)
 
 boolean mzx_architecture_has_avx(void)
 {
-#if defined(ARCHITECTURE_IS_X86) && defined(ARCHITECTURE_HAS_AVX_ASSEMBLER)
+#if defined(ARCHITECTURE_IS_X86) && defined(MZX_COMPILER_HAS_AVX_SUPPORT)
   static boolean checked = false;
   static boolean has_avx = false;
   if(!checked)
@@ -140,7 +140,7 @@ boolean mzx_architecture_has_avx(void)
 
 boolean mzx_architecture_has_avx2(void)
 {
-#if defined(ARCHITECTURE_IS_X86) && defined(ARCHITECTURE_HAS_AVX_ASSEMBLER)
+#if defined(ARCHITECTURE_IS_X86) && defined(MZX_COMPILER_HAS_AVX_SUPPORT)
   static boolean checked = false;
   static boolean has_avx2 = false;
 
