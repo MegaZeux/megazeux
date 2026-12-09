@@ -28,7 +28,7 @@ most recent versions available.
   - (**BSD** `sha256` or **Perl** `shasum -a256` also works.)
 - GNU-compatible C and C++ compilers:
   - **GCC**: 3.4 or newer
-  - **clang/LLVM**
+  - **clang/LLVM**: 3.0 or newer
 - **GNU binutils** or **LLVM** or equivalent
 - **GNU Make**: <=3.79 or newer
 - **pkgconf** or **pkg-config** (SDL 3 builds only)
@@ -224,10 +224,13 @@ for some reason you actually need this. The oldest tested is CentOS 3:
   - 3.3: `-Wdeclaration-after-statement` added in 3.4
   - 3.3: requires `--disable-stack-protector`
   - 3.3: requires `--disable-modular`
-    (`CORE_LIBSPEC export struct graphics graphics_data` doesn't work)
+    (`MZX_LIBCORE export struct graphics graphics_data` doesn't work)
   - 3.2: `-std=gnu++98` added in 3.3
   - 3.2: `-Wunused-macros` added in 3.3
   - 3.2: `__attribute__(visibility("default"))` also doesn't work
+- Partial triage has been done on clang 1.1/LLVM 2.7, but this is low priority:
+  - This version of clang has broken handling for nostdc++.cpp.
+  - Requires ssp.c or `--disable-stack-protector`.
 - **zlib** <1.2.0 requires replacing/disabling `deflateBound` and `infback9`
   - The numeric version macros didn't exist at this point; `ZLIB_VERNUM` was
     added in 1.2.0.2 and the rest later.

@@ -64,7 +64,8 @@ MEGAZEUX_BEGIN_DECLS
 #include "algorithm/string_compare.h"
 
 #ifndef klib_unused
-#if (defined __clang__ && __clang_major__ >= 3) || (defined __GNUC__ && __GNUC__ >= 3)
+#if (defined(__clang__) && defined(__clang_major__) && __clang_major__ >= 3) || \
+    (defined(__GNUC__) && __GNUC__ >= 3)
 #define klib_unused __attribute__ ((__unused__))
 #else
 #define klib_unused
