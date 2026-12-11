@@ -22,42 +22,11 @@ build_dirs   += ${core_obj}
 
 core_flags   += -ffast-math -funsigned-char
 core_flags   += -Wmissing-format-attribute
-core_cflags  += ${CFLAGS}
-core_cxxflags = ${CXXFLAGS}
 
 ifneq (${BUILD_MODULAR},)
 main_spec    := -DMZX_MODULAR -DMZX_MODULE_MAIN
 core_spec    := -DMZX_MODULAR -DMZX_MODULE_CORE
 endif
-
-${core_obj}/main.o: ${core_src}/main.c
-	$(if ${V},,@echo "  CC      " $<)
-	${CC} -MD ${core_cflags} ${core_flags} ${main_spec} -c $< -o $@
-
-${core_obj}/run_stubs.o: ${core_src}/run_stubs.c
-	$(if ${V},,@echo "  CC      " $<)
-	${CC} -MD ${core_cflags} ${core_flags} ${main_spec} -c $< -o $@
-
-${core_obj}/updater.o: ${core_src}/updater.cpp
-	$(if ${V},,@echo "  CXX     " $<)
-	${CC} -MD ${core_cxxflags} ${core_flags} ${main_spec} -c $< -o $@
-
-${core_obj}/%.o: ${core_src}/%.c
-	$(if ${V},,@echo "  CC      " $<)
-	${CC} -MD ${core_cflags} ${core_flags} ${core_spec} -c $< -o $@
-
-${core_obj}/%.o: ${core_src}/%.cpp
-	$(if ${V},,@echo "  CXX     " $<)
-	${CXX} -MD ${core_cxxflags} ${core_flags} ${core_spec} -c $< -o $@
-
-${core_obj}/%.o: ${core_src}/%.m
-	$(if ${V},,@echo "  OBJC    " $<)
-	${CC} -MD ${core_cflags} ${core_flags} ${core_spec} -c $< -o $@
-
-# Compile with CC instead of AS for preprocessor
-${core_obj}/%.o: ${core_src}/%.S
-	$(if ${V},,@echo "  AS      " $<)
-	${CC} -MD -c $< -o $@
 
 #
 # Lists mandatory C language sources (mangled to object names) required
@@ -114,6 +83,10 @@ ifeq (${BUILD_DEBYTECODE},1)
 core_cobjs += ${core_obj}/rasm.o
 endif
 
+ifeq (${BUILD_STACK_PROTECTOR_FUNCS},1)
+core_cobjs += ${core_obj}/ssp.o
+endif
+
 #
 # Lists mandatory C++ language sources (mangled to object names) required
 # to build the main binary. Currently there are only optional sources.
@@ -131,6 +104,9 @@ include src/event/Makefile.in
 include src/platform/Makefile.in
 include src/network/Makefile.in
 include src/render/Makefile.in
+
+include src/editor/Makefile.in
+include src/utils/Makefile.in
 
 #
 # Library flags
@@ -172,7 +148,7 @@ endif
 #
 # Append mandatory libraries last.
 #
-core_cflags := ${core_cflags} ${ZLIB_CFLAGS}
+core_flags := ${core_flags} ${ZLIB_CFLAGS}
 core_ldflags := ${core_ldflags} ${ZLIB_LDFLAGS} -lm
 
 #
@@ -200,6 +176,42 @@ core_objs := ${core_cobjs} ${core_cxxobjs}
 -include ${core_objs:.o=.d}
 ${core_objs}: $(filter-out $(wildcard ${core_obj}), ${core_obj})
 
+#
+# MegaZeux base compilation rules.
+#
+# These need to be specified after all other src/ includes for GNU Make 3.x;
+# otherwise, it will apply the core pattern rule before other pattern rules.
+#
+
+${core_obj}/main.o: ${core_src}/main.c
+	$(if ${V},,@echo "  CC      " $<)
+	${CC} -MD ${CFLAGS} ${core_flags} ${main_spec} -c $< -o $@
+
+${core_obj}/run_stubs.o: ${core_src}/run_stubs.c
+	$(if ${V},,@echo "  CC      " $<)
+	${CC} -MD ${CFLAGS} ${core_flags} ${main_spec} -c $< -o $@
+
+${core_obj}/updater.o: ${core_src}/updater.cpp
+	$(if ${V},,@echo "  CXX     " $<)
+	${CC} -MD ${CXXFLAGS} ${core_flags} ${main_spec} -c $< -o $@
+
+${core_obj}/%.o: ${core_src}/%.c
+	$(if ${V},,@echo "  CC      " $<)
+	${CC} -MD ${CFLAGS} ${core_flags} ${core_spec} -c $< -o $@
+
+${core_obj}/%.o: ${core_src}/%.cpp
+	$(if ${V},,@echo "  CXX     " $<)
+	${CXX} -MD ${CXXFLAGS} ${core_flags} ${core_spec} -c $< -o $@
+
+${core_obj}/%.o: ${core_src}/%.m
+	$(if ${V},,@echo "  OBJC    " $<)
+	${CC} -MD ${CFLAGS} ${core_flags} ${core_spec} -c $< -o $@
+
+# Compile with CC instead of AS for preprocessor
+${core_obj}/%.o: ${core_src}/%.S
+	$(if ${V},,@echo "  AS      " $<)
+	${CC} -MD -c $< -o $@
+
 ifeq (${BUILD_MODULAR},1)
 
 core_target := ${bin_base}${DSOPRE}core${DSOPOST}
@@ -223,8 +235,6 @@ endif
 
 ifeq (${BUILD_EDITOR},1)
 
-include src/editor/Makefile.in
-
 mzx_objs += ${core_obj}/main.o
 
 -include ${mzx_objs:.o=.d}
@@ -235,6 +245,9 @@ mzx_objs += ${icons}
 endif
 
 ifeq (${BUILD_MODULAR},1)
+# TODO: hack so the editor Makefile can be included earlier.
+${editor_target}: ${core_target}
+
 ${mzx}.debug: ${core_target}.debug ${editor_target}.debug
 endif
 

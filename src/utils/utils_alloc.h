@@ -34,6 +34,10 @@ MEGAZEUX_BEGIN_DECLS
 
 #include <stdlib.h>
 
+#ifdef MZX_UTILS_SSP_HACK
+#include "../ssp.c"
+#endif
+
 static void out_of_memory_check(void *p, const char *file, int line)
 {
   if(!p)

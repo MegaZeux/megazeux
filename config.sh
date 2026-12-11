@@ -172,6 +172,7 @@ LTO="false"
 SANITIZER="false"
 ANALYZER="false"
 STACK_PROTECTOR="true"
+STACK_PROTECTOR_FUNCS="false"
 PLEDGE="false"
 PLEDGE_UTILS="true"
 EDITOR="true"
@@ -853,6 +854,9 @@ case "$PLATFORM" in
 	GETADDRINFO="false"
 	POLL="false"
 	IPV6="false"
+
+	# Amiga doesn't provide its own SSP functions.
+	STACK_PROTECTOR_FUNCS="true"
 	;;
 
 "android")
@@ -1495,6 +1499,10 @@ fi
 if [ "$STACK_PROTECTOR" = "true" ]; then
 	echo "Stack protector enabled."
 	echo "BUILD_STACK_PROTECTOR=1" >> platform.inc
+
+	if [ "$STACK_PROTECTOR_FUNCS" = "true" ]; then
+		echo "BUILD_STACK_PROTECTOR_FUNCS=1" >> platform.inc
+	fi
 else
 	echo "Stack protector disabled."
 fi

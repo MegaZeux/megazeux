@@ -579,7 +579,6 @@ all: mzx
 debuglink: all mzx.debug
 endif
 
-include src/utils/Makefile.in
 ifeq (${BUILD_UTILS},1)
 clean: utils_clean
 ifneq (${SUPPRESS_CC_TARGETS},1)

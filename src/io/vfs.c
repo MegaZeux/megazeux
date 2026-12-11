@@ -30,7 +30,7 @@
 #ifdef VIRTUAL_FILESYSTEM
 
 #ifdef VIRTUAL_FILESYSTEM_PARALLEL
-#include "../platform/platform.h"
+#include "../platform/platform_thread.h"
 #endif
 
 #include "../algorithm/string_compare.h"
