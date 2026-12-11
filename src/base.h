@@ -165,6 +165,15 @@ typedef unsigned char mzx_bool;
 #endif
 
 /**
+ * Mark symbols as used to prevent them from being optimized out.
+ */
+#if (defined(__GNUC__) && (__GNUC__ * 100 + __GNUC_MINOR__ >= 301))
+#define MZX_ATTRIBUTE_USED __attribute__((used))
+#else
+#define MZX_ATTRIBUTE_USED
+#endif
+
+/**
  * Turn off sanitizer instrumentation for a particular location.
  */
 #if (defined(__GNUC__) && __GNUC__ >= 9) || \

@@ -34,16 +34,16 @@
 #endif
 
 /* This should be initialized by libc, but set a default value just in case. */
-__attribute__((used))
+MZX_ATTRIBUTE_USED
 uintptr_t __stack_chk_guard = DEFAULT_GUARD;
 
-__attribute__((used))
+MZX_ATTRIBUTE_USED
 void __stack_chk_fail(void)
 {
   abort();
 }
 
-__attribute__((used))
+MZX_ATTRIBUTE_USED
 void __stack_chk_fail_local(void)
 {
   __stack_chk_fail();
