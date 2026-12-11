@@ -30,13 +30,15 @@
 
 MEGAZEUX_BEGIN_DECLS
 
-#ifdef CONFIG_CHECK_ALLOC
-
-#include <stdlib.h>
+#include "../platform/platform_main.h"
 
 #ifdef MZX_UTILS_SSP_HACK
 #include "../ssp.c"
 #endif
+
+#ifdef CONFIG_CHECK_ALLOC
+
+#include <stdlib.h>
 
 static void out_of_memory_check(void *p, const char *file, int line)
 {

@@ -117,6 +117,12 @@ unit_extra_objs += \
 
 endif
 
+# Patch in a main replacement if the platform added it to main_objs.
+ifneq (${main_objs},)
+unit_extra_objs += ${main_objs}
+unit_cflags += -DCONFIG_REPLACE_MAIN
+endif
+
 #
 # These objects contain external non-exported functions that need to be
 # tested directly. In particular, render_layer.cpp is expensive to compile,
