@@ -26,7 +26,7 @@
 
 #ifdef _WIN32
 #include <windows.h>
-#else
+#elif !defined(CONFIG_AMIGA)
 #define HAS_UTSNAME
 #include <sys/utsname.h>
 #endif
