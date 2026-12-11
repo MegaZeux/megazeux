@@ -24,11 +24,13 @@
 
 MEGAZEUX_BEGIN_DECLS
 
+/* platform_thread.h directly includes things like SDL headers;
+ * translation units that require it must include it manually. */
+
 #include "log.h"
 #include "platform_clipboard.h"
 #include "platform_dso.h"
 #include "platform_main.h"
-#include "platform_thread.h"
 #include "platform_time.h"
 
 MZX_LIBPLATFORM boolean platform_init(void);

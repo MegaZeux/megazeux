@@ -18,7 +18,7 @@ ${platform_x11_objs}: \
 
 build_dirs    += ${platform_x11_obj}
 platform_objs += ${platform_x11_objs}
-core_cflags   += ${X11_CFLAGS}
+core_flags    += ${X11_CFLAGS}
 core_ldflags  += ${X11_LDFLAGS} ${SDL_LDFLAGS}
 
 has_clipboard = 1

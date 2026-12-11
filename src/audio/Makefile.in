@@ -41,13 +41,13 @@ audio_cobjs   += ${audio_obj}/audio_mikmod.o
 endif
 
 ifeq (${BUILD_XMP},1)
-core_cflags   += ${XMP_CFLAGS} ${libxmp_include}
+core_flags    += ${XMP_CFLAGS} ${libxmp_include}
 core_ldflags  += ${XMP_LDFLAGS}
 audio_cobjs   += ${audio_obj}/audio_xmp.o ${libxmp_objs}
 endif
 
 ifeq (${BUILD_OPENMPT},1)
-core_cflags   += ${OPENMPT_CFLAGS}
+core_flags    += ${OPENMPT_CFLAGS}
 core_ldflags  += ${OPENMPT_LDFLAGS}
 audio_cobjs   += ${audio_obj}/audio_openmpt.o
 endif

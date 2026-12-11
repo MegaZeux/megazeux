@@ -26,7 +26,7 @@
 
 ${network_obj}/server.o: ${network_src}/server.cpp
         $(if ${V},,@echo "  CXX     " $<)
-        ${CXX} -MD ${core_cxxflags} ${core_flags} -c $< -o $@
+        ${CXX} -MD ${CXXFLAGS} ${core_flags} -c $< -o $@
 
  * then include "${network_obj}/server.o" in ${mzx_objs} instead of main.o.
  *

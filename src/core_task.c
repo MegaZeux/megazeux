@@ -26,6 +26,7 @@
 #include "window.h"
 #include "event/event.h"
 #include "platform/platform.h"
+#include "platform/platform_thread.h"
 
 #ifndef PLATFORM_NO_THREADING
 #define TASK_THREADED

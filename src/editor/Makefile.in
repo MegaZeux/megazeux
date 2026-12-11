@@ -2,22 +2,17 @@
 # MegaZeux Editor Makefile fragment
 ##
 
+ifeq (${BUILD_EDITOR},1)
+
 .PHONY: editor_clean editor_target_clean
 
 editor_src = ${core_src}/editor
 editor_obj = ${build_base}/${editor_src}
 build_dirs += ${editor_obj}
 
-editor_flags := ${core_flags}
-editor_ldflags += ${ZLIB_LDFLAGS}
-
 ifneq (${BUILD_MODULAR},)
 editor_spec := -DMZX_MODULAR -DMZX_MODULE_EDITOR
 endif
-
-${editor_obj}/%.o: ${editor_src}/%.c
-	$(if ${V},,@echo "  CC      " $<)
-	${CC} -MD ${core_cflags} ${editor_flags} ${editor_spec} -c $< -o $@
 
 editor_objs := \
   ${editor_obj}/ansi.o          \
@@ -49,11 +44,15 @@ editor_objs := \
 
 ${editor_objs}: $(filter-out $(wildcard ${editor_obj}), ${editor_obj})
 
+${editor_obj}/%.o: ${editor_src}/%.c
+	$(if ${V},,@echo "  CC      " $<)
+	${CC} -MD ${CFLAGS} ${core_flags} ${editor_spec} -c $< -o $@
+
 ifeq (${BUILD_MODULAR},1)
 
 editor_target := ${bin_base}${DSOPRE}editor${DSOPOST}
 
-${editor_target}: ${editor_objs} ${core_target}
+${editor_target}: ${editor_objs}
 	$(if ${V},,@echo "  LINK    " $@)
 	${CC} ${DSOLDFLAGS} -o $@ ${editor_objs} ${editor_ldflags} \
 	  ${LDFLAGS} ${DSOSONAME}$@ ${DSORPATH} $(LINK_DYNAMIC_IF_MIXED) -L. -lcore ${ARCH_LIBS}
@@ -73,3 +72,5 @@ endif
 editor_clean: editor_target_clean
 	$(if ${V},,@echo "  RM      " ${editor_obj})
 	${RM} -r ${editor_obj}
+
+endif # BUILD_EDITOR == 1

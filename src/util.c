@@ -44,6 +44,7 @@
 #include "io/path.h"
 #include "io/vio.h"
 #include "platform/platform.h"
+#include "platform/platform_thread.h"
 
 struct mzx_resource
 {

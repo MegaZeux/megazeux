@@ -108,11 +108,11 @@ libxmp_objs += $(addprefix $(LOADERS_OBJ)/,$(LOADERS_OBJS))
 
 ${SRC_OBJ}/%.o: ${SRC_PATH}/%.c src/config.h
 	$(if ${V},,@echo "  CC      " $<)
-	${CC} -MD ${core_cflags} ${libxmp_cflags} -c $< -o $@
+	${CC} -MD ${CFLAGS} ${libxmp_cflags} -c $< -o $@
 
 ${LOADERS_OBJ}/%.o: ${LOADERS_PATH}/%.c src/config.h
 	$(if ${V},,@echo "  CC      " $<)
-	${CC} -MD ${core_cflags} ${libxmp_cflags} -c $< -o $@
+	${CC} -MD ${CFLAGS} ${libxmp_cflags} -c $< -o $@
 
 
 -include $(libxmp_objs:.o=.d)
