@@ -7,11 +7,6 @@ ifeq (${PLATFORM},amiga)
 platform_amiga_obj  := ${platform_obj}/amiga
 platform_amiga_objs +=
 
-ifeq ($(and ${BUILD_STACK_PROTECTOR},${HAS_F_STACK_PROTECTOR}),1)
-# Amiga/MorphOS/etc. libcs do not provide their own __stack_chk_guard.
-core_cobjs += ${core_obj}/ssp.o
-endif
-
 -include ${platform_amiga_objs:.o=.d}
 ${platform_amiga_objs}: \
  $(filter-out $(wildcard ${platform_amiga_obj}), ${platform_amiga_obj})

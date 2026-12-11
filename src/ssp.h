@@ -27,8 +27,8 @@ MEGAZEUX_BEGIN_DECLS
 #include <stdint.h>
 
 MZX_LIBCORE extern uintptr_t __stack_chk_guard;
-MZX_LIBCORE extern void __stack_chk_fail(void);
-MZX_LIBCORE extern void __stack_chk_fail_local(void);
+MZX_LIBCORE void __stack_chk_fail(void);
+MZX_LIBCORE void __stack_chk_fail_local(void);
 
 MEGAZEUX_END_DECLS
 

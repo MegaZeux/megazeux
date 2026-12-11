@@ -23,6 +23,8 @@
 #include "smzxconv.h"
 #include "y4m.h"
 
+#include "utils_alloc.h"
+
 #define SKIP_SDL
 #ifdef SKIP_SDL
 // Shut Up GCC

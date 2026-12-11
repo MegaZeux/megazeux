@@ -10,6 +10,11 @@ build_dirs += ${utils_obj}
 
 utils_cflags := ${PTHREAD_CFLAGS}
 
+ifneq (${BUILD_STACK_PROTECTOR_FUNCS},)
+# Hack for platforms where SSP functions are not automatically provided.
+utils_cflags += -DMZX_UTILS_SSP_HACK
+endif
+
 ifneq (${BUILD_MODULAR},)
 # Do not define modular symbols for utils even for modular builds; this allows
 # statically linking the required objects.

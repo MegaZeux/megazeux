@@ -114,6 +114,10 @@ ifeq (${BUILD_DEBYTECODE},1)
 core_cobjs += ${core_obj}/rasm.o
 endif
 
+ifeq (${BUILD_STACK_PROTECTOR_FUNCS},1)
+core_cobjs += ${core_obj}/ssp.o
+endif
+
 #
 # Lists mandatory C++ language sources (mangled to object names) required
 # to build the main binary. Currently there are only optional sources.
