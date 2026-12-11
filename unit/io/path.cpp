@@ -1404,7 +1404,7 @@ UNITTEST(path_split_functions)
       if(!strcmp(d.path, PATH_DIR_EXISTS_2))
       {
         result = path_get_parent(dir_buffer, MAX_PATH, PATH_DIR_EXISTS_2);
-        ASSERTEQ(result, strlen(PATH_DIR_EXISTS), "%s", PATH_DIR_EXISTS_2);
+        ASSERTEQ(result, (ssize_t)strlen(PATH_DIR_EXISTS), "%s", PATH_DIR_EXISTS_2);
         ASSERTCMP(dir_buffer, PATH_DIR_EXISTS, "%s", PATH_DIR_EXISTS_2);
         continue;
       }
