@@ -35,7 +35,7 @@ void mzx_memxorchr(void *dest, uint8_t xor_chr, size_t dest_len)
   uint8_t *pos = (uint8_t *)dest;
   uint8_t *end = pos + dest_len;
 
-  while(pos < end && ARCH_PTR_MODULO(pos, ARCH_UINT_MODULO))
+  while(pos < end && ARCH_PTR_MODULO(pos, sizeof(arch_uint)))
     *(pos++) ^= xor_chr;
 
   if(pos < end)

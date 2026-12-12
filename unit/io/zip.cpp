@@ -25,6 +25,8 @@
 #include "../../src/io/zip.h"
 #include "../../src/io/zip_stream.h"
 
+#include <memory>
+
 static const size_t BUFFER_SIZE = (1 << 17);
 static const char DATA_DIR[] = "unit/io/data";
 
@@ -1170,14 +1172,17 @@ UNITTEST(Zip64)
     result = zip_get_next_uncompressed_size(zp, &sz);
     ASSERTEQ(result, ZIP_SUCCESS, "");
 
-    std::vector<uint8_t> buffer(sz);
-    result = zip_read_file(zp, buffer.data(), sz, &sz);
+    std::unique_ptr<uint8_t[]> buffer(new(std::nothrow) uint8_t[sz]);
+    if(buffer == nullptr)
+      SKIP();
+
+    result = zip_read_file(zp, buffer.get(), sz, &sz);
     ASSERTEQ(result, ZIP_SUCCESS, "");
 
     zip_close(zp, NULL);
 
     // Open and verify inner archive.
-    zp = zip_open_mem_read(buffer.data(), sz);
+    zp = zip_open_mem_read(buffer.get(), sz);
     ASSERT(zp, "");
     for(size_t i = 0; i < zp->num_files; i++)
     {
@@ -1204,13 +1209,16 @@ UNITTEST(Zip64)
     result = zip_get_next_uncompressed_size(zp, &sz);
     ASSERTEQ(result, ZIP_SUCCESS, "");
 
-    std::vector<uint8_t> buffer(sz);
-    result = zip_read_file(zp, buffer.data(), sz, &sz);
+    std::unique_ptr<uint8_t[]> buffer(new(std::nothrow) uint8_t[sz]);
+    if(buffer == nullptr)
+      SKIP();
+
+    result = zip_read_file(zp, buffer.get(), sz, &sz);
     ASSERTEQ(result, ZIP_SUCCESS, "");
 
     zip_close(zp, NULL);
 
-    zp = zip_open_mem_read(buffer.data(), sz);
+    zp = zip_open_mem_read(buffer.get(), sz);
     ASSERT(zp, "");
 
     // Verifying the CRC of the internal file is too slow, just check the header.
