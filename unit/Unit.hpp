@@ -191,7 +191,7 @@ static inline void test_data_set(
 #define UNIMPLEMENTED() \
   do\
   {\
-    throw Unit::exception(__LINE__, "Test is not yet implemented"); \
+    Unit::throw_wrapper(Unit::exception(__LINE__, "Test is not yet implemented")); \
   } while(0)
 
 #define ASSERT(test, ...) \
@@ -199,7 +199,7 @@ static inline void test_data_set(
   {\
     if(!(test)) \
     { \
-      throw Unit::exception(__LINE__, #test, "~" __VA_ARGS__); \
+      Unit::throw_wrapper(Unit::exception(__LINE__, #test, "~" __VA_ARGS__)); \
     } \
   } while(0)
 
@@ -208,8 +208,8 @@ static inline void test_data_set(
   {\
     if(!((a) == (b)))\
     { \
-      throw Unit::exception(__LINE__, #a " == " #b, \
-       Unit::arg(a), Unit::arg(b), "~" __VA_ARGS__); \
+      Unit::throw_wrapper(Unit::exception(__LINE__, #a " == " #b, \
+       Unit::arg(a), Unit::arg(b), "~" __VA_ARGS__)); \
     } \
   } while(0)
 
@@ -218,8 +218,8 @@ static inline void test_data_set(
   {\
     if(strcmp(a,b)) \
     {\
-      throw Unit::exception(__LINE__, "strcmp(" #a ", " #b ")", \
-       Unit::arg(a), Unit::arg(b), "~" __VA_ARGS__); \
+      Unit::throw_wrapper(Unit::exception(__LINE__, "strcmp(" #a ", " #b ")", \
+       Unit::arg(a), Unit::arg(b), "~" __VA_ARGS__)); \
     }\
   } while(0)
 
@@ -228,8 +228,9 @@ static inline void test_data_set(
   {\
     if(strncmp(a,b,n)) \
     {\
-      throw Unit::exception(__LINE__, "strncmp(" #a ", " #b ", " #n ")", \
-       Unit::arg(a), Unit::arg(b), "~" __VA_ARGS__); \
+      Unit::throw_wrapper( \
+       Unit::exception(__LINE__, "strncmp(" #a ", " #b ", " #n ")", \
+        Unit::arg(a), Unit::arg(b), "~" __VA_ARGS__)); \
     }\
   } while(0)
 
@@ -238,21 +239,22 @@ static inline void test_data_set(
   {\
     if(memcmp(a,b,l)) \
     {\
-      throw Unit::exception(__LINE__, "memcmp(" #a ", " #b ", " #l ")", \
-       Unit::arg(a, l), Unit::arg(b, l), "~" __VA_ARGS__); \
+      Unit::throw_wrapper( \
+       Unit::exception(__LINE__, "memcmp(" #a ", " #b ", " #l ")", \
+        Unit::arg(a, l), Unit::arg(b, l), "~" __VA_ARGS__)); \
     }\
   } while(0)
 
 #define FAIL(...) \
   do\
   {\
-    throw Unit::exception(__LINE__, nullptr, "" __VA_ARGS__); \
+    Unit::throw_wrapper(Unit::exception(__LINE__, nullptr, "" __VA_ARGS__)); \
   } while(0)
 
 #define SKIP() \
   do\
   {\
-    throw Unit::skip(); \
+    Unit::throw_wrapper(Unit::skip()); \
   } while(0)
 
 #define SECTION(sectionname) \
@@ -370,6 +372,7 @@ namespace Unit
 
     /* A copy constructor is required to be throwable. */
     exception(const exception &e);
+    exception &operator=(const exception &e);
 
     exception(int _line, const char *_test);
     MZX_ATTRIBUTE_PRINTF(4, 5)
@@ -378,6 +381,12 @@ namespace Unit
     exception(int _line, const char *_test, Unit::arg &&_left, Unit::arg &&_right,
      const char *_reason_fmt, ...);
   };
+
+  /**
+   * Wrapper for throw to partially support platforms without working exceptions.
+   */
+  void throw_wrapper(const skip &e);
+  void throw_wrapper(const exception &e);
 
   /**
    * Class for running all unit tests in the current set of unit tests.

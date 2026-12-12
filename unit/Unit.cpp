@@ -44,6 +44,13 @@
 #define PRINT_EXCEPTION_DIAGNOSTICS
 #endif
 
+#ifdef PRINT_EXCEPTION_DIAGNOSTICS
+/* Attempt to get the tests working properly with setjmp. This is limited,
+ * e.g. it can't be extended to support std::bad_alloc in the future. */
+#define USE_LONGJMP_INSTEAD_OF_THROW
+#include <setjmp.h>
+#endif
+
 /* Utility functions that inlined MegaZeux source expects to exist. */
 #include "../src/utils/utils_alloc.h"
 
@@ -318,7 +325,8 @@ namespace Unit
    */
 
   template<size_t N>
-  static void set_reason_fmt(Unit::exception *e, char (&reasonbuf)[N], const char *_reason_fmt, va_list vl)
+  static void set_reason_fmt(Unit::exception *e, char (&reasonbuf)[N],
+   const char *_reason_fmt, va_list vl)
   {
     /**
      * The reason format may be prefixed with a ~. This is so the format string
@@ -369,6 +377,19 @@ namespace Unit
     has_values = e.has_values;
   }
 
+  exception &exception::operator=(const exception &e)
+  {
+    memcpy(reasonbuf, e.reasonbuf, sizeof(reasonbuf));
+    line = e.line;
+    test = e.test;
+    reason = e.reason;
+    has_reason = e.has_reason;
+    left = e.left;
+    right = e.right;
+    has_values = e.has_values;
+    return *this;
+  }
+
   exception::exception(int _line, const char *_test):
    line(_line), test(coalesce(_test)), reason("")
   {
@@ -408,6 +429,31 @@ namespace Unit
     diagnostics();
   }
 
+#ifdef USE_LONGJMP_INSTEAD_OF_THROW
+  static jmp_buf stored_jmp;
+  static exception stored_exception(0, "");
+
+  void throw_wrapper(const skip &e)
+  {
+    longjmp(stored_jmp, 1);
+  }
+
+  void throw_wrapper(const exception &e)
+  {
+    stored_exception = e;
+    longjmp(stored_jmp, 2);
+  }
+#else
+  void throw_wrapper(const skip &e)
+  {
+    throw e;
+  }
+
+  void throw_wrapper(const exception &e)
+  {
+    throw e;
+  }
+#endif
 
   /************************************************************************
    * Unit::unittest functions.
@@ -421,6 +467,23 @@ namespace Unit
 
   void unittest::run_section(void)
   {
+#ifdef USE_LONGJMP_INSTEAD_OF_THROW
+    int ret = setjmp(stored_jmp);
+    if(ret == 0)
+    {
+      run_impl();
+    }
+    else
+
+    if(ret == 1)
+    {
+      this->skip();
+    }
+    else
+    {
+      this->print_exception(stored_exception);
+    }
+#else
     try
     {
       run_impl();
@@ -433,6 +496,7 @@ namespace Unit
     {
       this->print_exception(e);
     }
+#endif
   }
 
   bool unittest::run()
