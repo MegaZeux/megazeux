@@ -29,6 +29,8 @@
 #include "../src/render/render_layer_reference.h" /* reference_renderer */
 #include "../src/render/yuv.h"
 
+#include <memory>
+
 typedef void (*render_layer_fp)(void * RESTRICT pixels,
  size_t width_px, size_t height_px, size_t pitch, int bpp,
  const struct graphics_data *graphics, const struct video_layer *layer);
@@ -377,11 +379,33 @@ static void init_layer(struct video_layer &layer, int w, int h,
   layer.data = data;
 }
 
-template<smzx_type MODE, flat_bpp FLAT>
-struct render_graph_init
+class render_init
 {
-  render_graph_init(struct graphics_data &graphics)
+private:
+  /* Large struct, do not attempt to stack initialize it. */
+  std::unique_ptr<struct graphics_data> graphics_alloc;
+
+public:
+  render_init():
+   graphics_alloc(new(std::nothrow) struct graphics_data)
   {
+    ASSERT(graphics_alloc, "");
+    memset(graphics_alloc.get(), 0, sizeof(struct graphics_data));
+  }
+
+  struct graphics_data &get_graphics()
+  {
+    return *graphics_alloc;
+  }
+};
+
+template<smzx_type MODE, flat_bpp FLAT>
+struct render_graph_init: public render_init
+{
+  render_graph_init(): render_init()
+  {
+    struct graphics_data &graphics = this->get_graphics();
+
     init_graphics_base(graphics);
     if(MODE == SMZX)
       init_graphics_smzx<FLAT>(graphics);
@@ -406,9 +430,11 @@ struct render_layer_init : public render_graph_init<MODE, FLAT>
   struct char_element small_data[w * h];
   struct char_element ui_data[w * h];
 
-  render_layer_init(struct graphics_data &graphics):
-   render_graph_init<MODE, FLAT>(graphics), big_data{}, small_data{}, ui_data{}
+  render_layer_init():
+   render_graph_init<MODE, FLAT>(), big_data{}, small_data{}, ui_data{}
   {
+    struct graphics_data &graphics = this->get_graphics();
+
     init_layer(layer_screen, SCREEN_W, SCREEN_H,
      graphics.screen_mode, big_data);
     init_layer(layer_small, w, h, graphics.screen_mode, small_data);
@@ -423,7 +449,6 @@ struct render_layer_init : public render_graph_init<MODE, FLAT>
 /* pix=8-bit align=32-bit */
 UNITTEST(render_graph8)
 {
-  struct graphics_data graphics{};
   render_frame<uint8_t> frame(SCREEN_PIX_W, SCREEN_PIX_H);
 
   uint8_t *pixels = frame.pixels();
@@ -431,7 +456,8 @@ UNITTEST(render_graph8)
 
   SECTION(MZX)
   {
-    render_graph_init<MZX, FLAT32> d(graphics);
+    render_graph_init<MZX, FLAT32> d;
+    struct graphics_data &graphics = d.get_graphics();
     init_layer_data(graphics.text_video, SCREEN_W, SCREEN_H, 0, 0, 0x1f);
 
     render_graph8(pixels, pitch, &graphics, set_colors8[0]);
@@ -440,7 +466,8 @@ UNITTEST(render_graph8)
 
   SECTION(MZXProtected)
   {
-    render_graph_init<MZX, FLAT32> d(graphics);
+    render_graph_init<MZX, FLAT32> d;
+    struct graphics_data &graphics = d.get_graphics();
     init_layer_data(graphics.text_video, SCREEN_W, SCREEN_H, PRO_CH, 16, 0x2f);
 
     render_graph8(pixels, pitch, &graphics, set_colors8[0]);
@@ -449,7 +476,8 @@ UNITTEST(render_graph8)
 
   SECTION(SMZX)
   {
-    render_graph_init<SMZX, FLAT32> d(graphics);
+    render_graph_init<SMZX, FLAT32> d;
+    struct graphics_data &graphics = d.get_graphics();
     init_layer_data(graphics.text_video, SCREEN_W, SCREEN_H, 0, 0, 0x1f);
 
     render_graph8(pixels, pitch, &graphics, set_colors8[1]);
@@ -460,7 +488,6 @@ UNITTEST(render_graph8)
 /* pix=16-bit align=32-bit */
 UNITTEST(render_graph16)
 {
-  struct graphics_data graphics{};
   render_frame<uint16_t> frame(SCREEN_PIX_W, SCREEN_PIX_H);
 
   uint16_t *pixels = frame.pixels();
@@ -468,7 +495,8 @@ UNITTEST(render_graph16)
 
   SECTION(MZX)
   {
-    render_graph_init<MZX, FLAT16> d(graphics);
+    render_graph_init<MZX, FLAT16> d;
+    struct graphics_data &graphics = d.get_graphics();
     init_layer_data(graphics.text_video, SCREEN_W, SCREEN_H, 0, 0, 0x1f);
 
     render_graph16(pixels, pitch, &graphics, set_colors16[0]);
@@ -477,7 +505,8 @@ UNITTEST(render_graph16)
 
   SECTION(MZXProtected)
   {
-    render_graph_init<MZX, FLAT16> d(graphics);
+    render_graph_init<MZX, FLAT16> d;
+    struct graphics_data &graphics = d.get_graphics();
     init_layer_data(graphics.text_video, SCREEN_W, SCREEN_H, PRO_CH, 16, 0x2f);
 
     render_graph16(pixels, pitch, &graphics, set_colors16[0]);
@@ -486,7 +515,8 @@ UNITTEST(render_graph16)
 
   SECTION(SMZX)
   {
-    render_graph_init<SMZX, FLAT16> d(graphics);
+    render_graph_init<SMZX, FLAT16> d;
+    struct graphics_data &graphics = d.get_graphics();
     init_layer_data(graphics.text_video, SCREEN_W, SCREEN_H, 0, 0, 0x1f);
 
     render_graph16(pixels, pitch, &graphics, set_colors16[1]);
@@ -496,7 +526,6 @@ UNITTEST(render_graph16)
 
 UNITTEST(render_graph16_yuv)
 {
-  struct graphics_data graphics{};
   render_frame<uint32_t> frame(SCREEN_PIX_W / 2, SCREEN_PIX_H);
 
   uint16_t *pixels = reinterpret_cast<uint16_t *>(frame.pixels());
@@ -504,7 +533,8 @@ UNITTEST(render_graph16_yuv)
 
   SECTION(YUY2)
   {
-    render_graph_init<MZX, FLAT_YUY2> d(graphics);
+    render_graph_init<MZX, FLAT_YUY2> d;
+    struct graphics_data &graphics = d.get_graphics();
     init_layer_data(graphics.text_video, SCREEN_W, SCREEN_H, 0, 0, 0x1f);
 
     render_graph16(pixels, pitch, &graphics, yuy2_subsample_set_colors_mzx);
@@ -513,7 +543,8 @@ UNITTEST(render_graph16_yuv)
 
   SECTION(UYVY)
   {
-    render_graph_init<MZX, FLAT_UYVY> d(graphics);
+    render_graph_init<MZX, FLAT_UYVY> d;
+    struct graphics_data &graphics = d.get_graphics();
     init_layer_data(graphics.text_video, SCREEN_W, SCREEN_H, 0, 0, 0x1f);
 
     render_graph16(pixels, pitch, &graphics, uyvy_subsample_set_colors_mzx);
@@ -522,7 +553,8 @@ UNITTEST(render_graph16_yuv)
 
   SECTION(YVYU)
   {
-    render_graph_init<MZX, FLAT_YVYU> d(graphics);
+    render_graph_init<MZX, FLAT_YVYU> d;
+    struct graphics_data &graphics = d.get_graphics();
     init_layer_data(graphics.text_video, SCREEN_W, SCREEN_H, 0, 0, 0x1f);
 
     render_graph16(pixels, pitch, &graphics, yvyu_subsample_set_colors_mzx);
@@ -533,7 +565,6 @@ UNITTEST(render_graph16_yuv)
 /* pix=32-bit align=32-bit */
 UNITTEST(render_graph32)
 {
-  struct graphics_data graphics{};
   render_frame<uint32_t> frame(SCREEN_PIX_W, SCREEN_PIX_H);
 
   uint32_t *pixels = frame.pixels();
@@ -541,7 +572,8 @@ UNITTEST(render_graph32)
 
   SECTION(MZX)
   {
-    render_graph_init<MZX, FLAT32> d(graphics);
+    render_graph_init<MZX, FLAT32> d;
+    struct graphics_data &graphics = d.get_graphics();
     init_layer_data(graphics.text_video, SCREEN_W, SCREEN_H, 0, 0, 0x1f);
 
     render_graph32(pixels, pitch, &graphics);
@@ -550,7 +582,8 @@ UNITTEST(render_graph32)
 
   SECTION(MZXProtected)
   {
-    render_graph_init<MZX, FLAT32> d(graphics);
+    render_graph_init<MZX, FLAT32> d;
+    struct graphics_data &graphics = d.get_graphics();
     init_layer_data(graphics.text_video, SCREEN_W, SCREEN_H, PRO_CH, 16, 0x2f);
 
     render_graph32(pixels, pitch, &graphics);
@@ -559,7 +592,8 @@ UNITTEST(render_graph32)
 
   SECTION(SMZX)
   {
-    render_graph_init<SMZX, FLAT32> d(graphics);
+    render_graph_init<SMZX, FLAT32> d;
+    struct graphics_data &graphics = d.get_graphics();
     init_layer_data(graphics.text_video, SCREEN_W, SCREEN_H, 0, 0, 0x1f);
 
     render_graph32s(pixels, pitch, &graphics);
@@ -750,14 +784,14 @@ public:
  * Output should be indistinguishable from render_graph with the same input. */
 static void graphic(const char *path)
 {
-  struct graphics_data graphics{};
   render_frame<T, 0, 0> frame(SCREEN_PIX_W, SCREEN_PIX_H);
 
   T *pixels = frame.pixels();
   size_t pitch = frame.pitch();
   size_t bpp = frame.bpp();
 
-  render_layer_init<MODE, FLAT> d(graphics);
+  render_layer_init<MODE, FLAT> d;
+  struct graphics_data &graphics = d.get_graphics();
   init_layer_data(d.big_data, SCREEN_W, SCREEN_H, 0, 0, 0x1f);
 
   my_render_layer(pixels, SCREEN_PIX_W, SCREEN_PIX_H,
@@ -774,7 +808,6 @@ static void layer_common(unsigned screen_w, unsigned screen_h,
 {
   constexpr int GENERATE = !MISALIGN && ALLOW_GENERATE;
 
-  struct graphics_data graphics{};
   size_t i;
   int width_px = screen_w * CHAR_W;
   int height_px = screen_h * CHAR_H;
@@ -785,7 +818,8 @@ static void layer_common(unsigned screen_w, unsigned screen_h,
   size_t pitch = frame.pitch();
   size_t bpp = frame.bpp();
 
-  render_layer_init<MODE, FLAT> d(graphics);
+  render_layer_init<MODE, FLAT> d;
+  struct graphics_data &graphics = d.get_graphics();
 
   // Fill black
   d.layer_screen.w = screen_w;
@@ -1407,7 +1441,8 @@ UNITTEST(set_window_viewport_centered)
     { { 320, 240, MODERN_64_35 },     { -160, -55, 640, 350, true } },
     { { 0, 0, MODERN_64_35 },         { -320, -175, 640, 350, true } },
   };
-  struct graphics_data graphics{};
+  render_init ri;
+  struct graphics_data &graphics = ri.get_graphics();
   struct video_window window{};
 
   for(auto &d : data)
@@ -1444,7 +1479,8 @@ UNITTEST(set_window_viewport_scaled)
     { { 0, 0, MODERN_64_35 },         { -1, -1, 1, 1, false } },
     { { 25600, 16800, CLASSIC_4_3 },  { 1600, 0, 22400, 16800, true } },
   };
-  struct graphics_data graphics{};
+  render_init ri;
+  struct graphics_data &graphics = ri.get_graphics();
   struct video_window window{};
 
   for(auto &d : data)
@@ -1498,7 +1534,8 @@ UNITTEST(get_screen_coords_viewport)
     { { 0, 15, 1920, 1050 }, { 1919, 20 }, { 639, 1 } },
     { { 0, 15, 1920, 1050 }, { 1919, 21 }, { 639, 2 } },
   };
-  struct graphics_data graphics{};
+  render_init ri;
+  struct graphics_data &graphics = ri.get_graphics();
   struct video_window window{};
 
   for(auto &d : data)
@@ -1557,7 +1594,8 @@ UNITTEST(set_screen_coords_viewport)
     { { 0, 15, 1920, 1050 }, { 320, 175 }, { 960, 540 } },
     { { 0, 15, 1920, 1050 }, { 639, 349 }, { 1917, 1062 } },
   };
-  struct graphics_data graphics{};
+  render_init ri;
+  struct graphics_data &graphics = ri.get_graphics();
   struct video_window window{};
 
   for(auto &d : data)
