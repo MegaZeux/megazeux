@@ -89,19 +89,28 @@ static inline void deflate_open(struct zip_stream_data *zs, uint16_t method,
   }
 }
 
+static inline void deflate_reset_zlib(struct zip_stream_data *zs)
+{
+  struct deflate_stream_data *ds = (struct deflate_stream_data *)zs;
+
+  if(ds->is_inflate)
+    inflateReset(&(ds->z));
+
+  if(ds->is_deflate)
+    deflateReset(&(ds->z));
+
+  ds->z.next_in = NULL;
+  ds->z.avail_in = 0;
+  ds->z.next_out = NULL;
+  ds->z.avail_out = 0;
+}
+
 static inline void deflate_close(struct zip_stream_data *zs,
  size_t *final_input_length, size_t *final_output_length)
 {
-  struct deflate_stream_data *ds = ((struct deflate_stream_data *)zs);
   if(!zs->finished)
   {
-    // Reset the stream to be used again.
-    if(ds->is_inflate)
-      inflateReset(&(ds->z));
-
-    if(ds->is_deflate)
-      deflateReset(&(ds->z));
-
+    deflate_reset_zlib(zs);
     zs->finished = true;
   }
 
@@ -183,7 +192,7 @@ static inline enum zip_error inflate_block(struct zip_stream_data *zs)
     zs->final_output_length = ds->z.total_out;
     zs->finished = true;
 
-    inflateReset(&(ds->z));
+    deflate_reset_zlib(zs);
     return ZIP_STREAM_FINISHED;
   }
 
@@ -261,7 +270,7 @@ static inline enum zip_error deflate_block(struct zip_stream_data *zs,
     zs->final_output_length = ds->z.total_out;
     zs->finished = true;
 
-    deflateReset(&(ds->z));
+    deflate_reset_zlib(zs);
     return ZIP_STREAM_FINISHED;
   }
 

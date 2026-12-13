@@ -115,6 +115,11 @@ unit_extra_objs += \
   ${io_obj}/zip.o         \
   ${io_obj}/zip_stream.o  \
 
+ifeq (${BUILD_AUDIO},1)
+unit_extra_objs += \
+  ${audio_obj}/audio_wav_load.o \
+
+endif
 endif
 
 #

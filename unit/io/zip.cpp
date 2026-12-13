@@ -257,7 +257,7 @@ static const zip_method_handler *get_stream(zip_compression_method method)
   return zip_method_handlers[method];
 }
 
-static enum zip_error compress(const zip_method_handler *stream,
+static enum zip_error compress_whole(const zip_method_handler *stream,
  zip_stream_data *sd, zip_compression_method method, uint16_t flags,
  const uint8_t *in, size_t in_len, std::vector<uint8_t> &out, size_t *final_out)
 {
@@ -276,6 +276,57 @@ static enum zip_error compress(const zip_method_handler *stream,
   stream->output(sd, out.data(), out.size());
 
   result = stream->compress_block(sd, true);
+
+  stream->close(sd, nullptr, final_out);
+  return result;
+}
+
+template<size_t BLOCK_SIZE>
+static enum zip_error compress_piecewise(const zip_method_handler *stream,
+ zip_stream_data *sd, zip_compression_method method, uint16_t flags,
+ const uint8_t *in, size_t in_len, std::vector<uint8_t> &out, size_t *final_out)
+{
+  enum zip_error result;
+  size_t in_pos = 0;
+  size_t out_pos = 0;
+  boolean finish = false;
+
+  ASSERT(in, "");
+  ASSERT(final_out, "");
+  ASSERT(stream->compress_open, "");
+  ASSERT(stream->compress_block, "");
+  ASSERT(stream->input, "");
+  ASSERT(stream->output, "");
+  ASSERT(stream->close, "");
+
+  stream->compress_open(sd, method, flags);
+
+  for(;;)
+  {
+    result = stream->compress_block(sd, finish);
+
+    if(result == ZIP_OUTPUT_FULL)
+    {
+      size_t out_next = Unit::min(out.size() - out_pos, BLOCK_SIZE);
+      ASSERT(out_next > 0, "");
+      stream->output(sd, out.data() + out_pos, out_next);
+      out_pos += out_next;
+    }
+    else
+
+    if(result == ZIP_INPUT_EMPTY)
+    {
+      size_t in_next = Unit::min(in_len - in_pos, BLOCK_SIZE);
+      ASSERT(in_next > 0, "");
+      stream->input(sd, in + in_pos, in_next);
+      in_pos += in_next;
+
+      if(in_pos == in_len)
+        finish = true;
+    }
+    else
+      break;
+  }
 
   stream->close(sd, nullptr, final_out);
   return result;
@@ -474,11 +525,12 @@ UNITTEST(Decompress)
  * Compress each of the raw test inputs, then decompress it and check to
  * make sure it's the same.
  */
-UNITTEST(Compress)
+template<typename FN>
+static void compress_boilerplate(FN &compress_fn, const char *name)
 {
   std::vector<uint8_t> buffer_a(BUFFER_SIZE);
   std::vector<uint8_t> buffer_cmp(BUFFER_SIZE);
-  std::vector<uint8_t> buffer_dcmp(BUFFER_SIZE);
+  std::vector<uint8_t> buffer_dcmp(BUFFER_SIZE, 0xba);
   const uint8_t *a;
   size_t a_len;
   size_t cmp_len;
@@ -500,7 +552,7 @@ UNITTEST(Compress)
   {
     SET_A(d.expected, d.expected_is_base64);
 
-    result = compress(stream, sd, ZIP_M_DEFLATE, 0, a, a_len,
+    result = compress_fn(stream, sd, ZIP_M_DEFLATE, 0, a, a_len,
      buffer_cmp, &cmp_len);
     ASSERTEQ(result, ZIP_STREAM_FINISHED, "%s", d.testname);
 
@@ -511,6 +563,21 @@ UNITTEST(Compress)
     ASSERTMEM(a, buffer_dcmp.data(), a_len, "%s", d.testname);
   }
   stream->destroy(sd);
+}
+
+UNITTEST(Compress)
+{
+  SECTION(Whole)
+    compress_boilerplate(compress_whole, "Whole");
+
+  SECTION(Piecewise1023)
+    compress_boilerplate(compress_piecewise<1023>, "Piecewise1023");
+
+  SECTION(Piecewise123)
+    compress_boilerplate(compress_piecewise<123>, "Piecewise123");
+
+  SECTION(Piecewise27)
+    compress_boilerplate(compress_piecewise<27>, "Piecewise27");
 }
 
 static const char long_content[] =

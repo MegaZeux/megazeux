@@ -19,8 +19,9 @@
 
 #include "../Unit.hpp"
 
-#include "../../src/audio/audio_wav_load.c"
+#include "../../src/audio/audio_wav_load.h"
 #include "../../src/algorithm/arch.h"
+#include "../../src/io/vio.h"
 #include "../../src/network/sha256.h"
 
 /* SDL versions prior to 2.0.10 always output little endian from ADPCM.
@@ -31,6 +32,7 @@
  * loaded PCM data endian; it only affects the test expected values here.
  */
 #ifdef CONFIG_SDL
+#include "../../src/platform/sdl/SDLmzx.h"
 #if ARCH_BYTE_ORDER == ARCH_LIL_ENDIAN || !SDL_VERSION_ATLEAST(2,0,10)
 #define SAMPLE_S16_SDL SAMPLE_S16LE
 #else

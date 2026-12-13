@@ -140,18 +140,30 @@ namespace Unit
     a.allocbuf = nullptr;
   }
 
+  void arg::copy(arg &dest, const arg &src)
+  {
+    memcpy(dest.tmpbuf, src.tmpbuf, sizeof(tmpbuf));
+    dest.has_value = src.has_value;
+
+    if(src.allocbuf)
+    {
+      size_t len = strlen(src.allocbuf);
+      dest.allocbuf = new char[len + 1];
+      memcpy(dest.allocbuf, src.allocbuf, len + 1);
+    }
+    dest.op = dest.fix_op(src);
+  }
+
   arg::arg(const arg &a)
   {
-    memcpy(tmpbuf, a.tmpbuf, sizeof(tmpbuf));
-    has_value = a.has_value;
+    copy(*this, a);
+  }
 
-    if(a.allocbuf)
-    {
-      size_t len = strlen(a.allocbuf);
-      allocbuf = new char[len + 1];
-      memcpy(allocbuf, a.allocbuf, len + 1);
-    }
-    op = fix_op(a);
+  arg &arg::operator=(const arg &a)
+  {
+    delete[] allocbuf;
+    copy(*this, a);
+    return *this;
   }
 
   arg::arg(std::nullptr_t _op)
@@ -359,34 +371,37 @@ namespace Unit
     {
       Uerr("    Left:  %s\n", left);
       Uerr("    Right: %s\n", right);
+      if(mismatch_idx >= 0)
+        Uerr("    (mismatch starting at %zu)\n", (size_t)mismatch_idx);
     }
     UerrFlush();
 #endif
   }
 
-  exception::exception(const exception &e):
-   leftarg(e.leftarg), rightarg(e.rightarg)
+  void exception::copy(exception &dest, const exception &src)
   {
-    memcpy(reasonbuf, e.reasonbuf, sizeof(reasonbuf));
-    line = e.line;
-    test = e.test;
-    reason = e.reason;
-    has_reason = e.has_reason;
-    left = e.left;
-    right = e.right;
-    has_values = e.has_values;
+    memcpy(dest.reasonbuf, src.reasonbuf, sizeof(reasonbuf));
+    dest.leftarg = src.leftarg;
+    dest.rightarg = src.rightarg;
+    dest.line = src.line;
+    dest.test = src.test;
+    dest.reason = src.reason == src.reasonbuf ? dest.reasonbuf : "???";
+    dest.has_reason = src.has_reason;
+    dest.left = src.left == src.leftarg.op ? dest.leftarg.op : "???";
+    dest.right = src.right == src.rightarg.op ? dest.rightarg.op : "???";
+    dest.mismatch_idx = src.mismatch_idx;
+    dest.has_values = src.has_values;
+  }
+
+  exception::exception(const exception &e):
+   leftarg(nullptr), rightarg(nullptr)
+  {
+    copy(*this, e);
   }
 
   exception &exception::operator=(const exception &e)
   {
-    memcpy(reasonbuf, e.reasonbuf, sizeof(reasonbuf));
-    line = e.line;
-    test = e.test;
-    reason = e.reason;
-    has_reason = e.has_reason;
-    left = e.left;
-    right = e.right;
-    has_values = e.has_values;
+    copy(*this, e);
     return *this;
   }
 
@@ -413,6 +428,26 @@ namespace Unit
   exception::exception(int _line, const char *_test, Unit::arg &&_left, Unit::arg &&_right,
    const char *_reason_fmt, ...):
    leftarg(std::move(_left)), rightarg(std::move(_right)), line(_line), test(coalesce(_test))
+  {
+    if(_reason_fmt)
+    {
+      va_list vl;
+      va_start(vl, _reason_fmt);
+      set_reason_fmt(this, reasonbuf, _reason_fmt, vl);
+      va_end(vl);
+    }
+
+    left = leftarg.op;
+    right = rightarg.op;
+    has_values = leftarg.has_value || rightarg.has_value;
+
+    diagnostics();
+  }
+
+  exception::exception(int _line, const char *_test, Unit::arg &&_left, Unit::arg &&_right,
+   size_t _mismatch_idx, const char *_reason_fmt, ...):
+   leftarg(std::move(_left)), rightarg(std::move(_right)), line(_line),
+   test(coalesce(_test)), mismatch_idx((ssize_t)_mismatch_idx)
   {
     if(_reason_fmt)
     {
@@ -657,6 +692,8 @@ namespace Unit
     {
       Uerr("    Left:  %s\n", e.left);
       Uerr("    Right: %s\n", e.right);
+      if(e.mismatch_idx >= 0)
+        Uerr("    (mismatch starting at %zu)\n", (size_t)e.mismatch_idx);
     }
     UerrFlush();
   }
@@ -1012,6 +1049,22 @@ namespace Unit
     if(!match("arg::copy array dest", Unit::arg(alloc8s), "ff fe fd fc fb"))
       return false;
     if(!match("arg::copy array src", alloc8s, "ff fe fd fc fb"))
+      return false;
+
+    Unit::arg copy;
+    if(!match("arg::copy= int dest", (copy = src), "12345"))
+      return false;
+    if(!match("arg::copy= int src", src, "12345"))
+      return false;
+
+    if(!match("arg::copy= str dest", (copy = str), "abcdef"))
+      return false;
+    if(!match("arg::copy= str src", str, "abcdef"))
+      return false;
+
+    if(!match("arg::copy= array dest", (copy = alloc8s), "ff fe fd fc fb"))
+      return false;
+    if(!match("arg::copy= array src", alloc8s, "ff fe fd fc fb"))
       return false;
 
     if(!match("arg::move int dest", Unit::arg(std::move(src)), "12345"))

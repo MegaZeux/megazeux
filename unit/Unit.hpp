@@ -219,7 +219,7 @@ static inline void test_data_set(
     if(strcmp(a,b)) \
     {\
       Unit::throw_wrapper(Unit::exception(__LINE__, "strcmp(" #a ", " #b ")", \
-       Unit::arg(a), Unit::arg(b), "~" __VA_ARGS__)); \
+       Unit::arg(a), Unit::arg(b), Unit::mismatch_pos(a, b, strlen(a)), "~" __VA_ARGS__)); \
     }\
   } while(0)
 
@@ -230,7 +230,7 @@ static inline void test_data_set(
     {\
       Unit::throw_wrapper( \
        Unit::exception(__LINE__, "strncmp(" #a ", " #b ", " #n ")", \
-        Unit::arg(a), Unit::arg(b), "~" __VA_ARGS__)); \
+        Unit::arg(a), Unit::arg(b), Unit::mismatch_pos(a, b, n), "~" __VA_ARGS__)); \
     }\
   } while(0)
 
@@ -241,7 +241,7 @@ static inline void test_data_set(
     {\
       Unit::throw_wrapper( \
        Unit::exception(__LINE__, "memcmp(" #a ", " #b ", " #l ")", \
-        Unit::arg(a, l), Unit::arg(b, l), "~" __VA_ARGS__)); \
+        Unit::arg(a, l), Unit::arg(b, l), Unit::mismatch_pos(a, b, l), "~" __VA_ARGS__)); \
     }\
   } while(0)
 
@@ -297,6 +297,18 @@ namespace Unit
     return Unit::max(_min, Unit::min(_max, a));
   }
 
+  static inline size_t mismatch_pos(const void *a, const void *b, size_t n)
+  {
+    const uint8_t *a8 = reinterpret_cast<const uint8_t *>(a);
+    const uint8_t *b8 = reinterpret_cast<const uint8_t *>(b);
+    size_t i;
+    for(i = 0; i < n; i++)
+      if(a8[i] != b8[i])
+        break;
+
+    return i;
+  }
+
   /**
    * Input value to a failed assertion. These are generated for Unit::exception
    * instances thrown from assertions with multiple operands. This provides a
@@ -316,6 +328,7 @@ namespace Unit
     arg();
     arg(arg &&a);
     arg(const arg &a);
+    arg &operator=(const arg &a);
     ~arg();
 
     explicit arg(decltype(nullptr) _op);
@@ -342,6 +355,7 @@ namespace Unit
 
   private:
     const char *fix_op(const arg &src);
+    static void copy(arg &dest, const arg &src);
   };
 
   /**
@@ -360,6 +374,7 @@ namespace Unit
     Unit::arg rightarg;
 
     void diagnostics();
+    static void copy(exception &dest, const exception &src);
 
   public:
     int line;
@@ -368,6 +383,7 @@ namespace Unit
     bool has_reason       = false;
     const char *left      = coalesce(nullptr);
     const char *right     = coalesce(nullptr);
+    ssize_t mismatch_idx  = -1;
     bool has_values       = false;
 
     /* A copy constructor is required to be throwable. */
@@ -380,6 +396,9 @@ namespace Unit
     MZX_ATTRIBUTE_PRINTF(6, 7)
     exception(int _line, const char *_test, Unit::arg &&_left, Unit::arg &&_right,
      const char *_reason_fmt, ...);
+    MZX_ATTRIBUTE_PRINTF(7, 8)
+    exception(int _line, const char *_test, Unit::arg &&_left, Unit::arg &&_right,
+     size_t _mismatch_idx, const char *_reason_fmt, ...);
   };
 
   /**
