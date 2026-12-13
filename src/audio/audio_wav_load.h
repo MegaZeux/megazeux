@@ -26,9 +26,11 @@ MEGAZEUX_BEGIN_DECLS
 
 #include "audio_struct.h"
 
-boolean audio_load_wav(struct wav_info *dest, vfile *vf, const char *filename);
-boolean audio_load_sam(struct wav_info *dest, vfile *vf, const char *filename);
-void audio_free_wav(struct wav_info *src);
+MZX_LIBAUDIO boolean audio_load_wav(struct wav_info *dest, vfile *vf,
+ const char *filename);
+MZX_LIBAUDIO boolean audio_load_sam(struct wav_info *dest, vfile *vf,
+ const char *filename);
+MZX_LIBAUDIO void audio_free_wav(struct wav_info *src);
 
 MEGAZEUX_END_DECLS
 
