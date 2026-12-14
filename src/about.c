@@ -506,8 +506,13 @@ void about_megazeux(context *parent)
     }
     else
     {
-      if(path_join(path, sizeof(path), license_dir, files[show - 2]) < 0)
-        path[0] = '\0';
+      if(license_dir[0] != '\0')
+      {
+        if(path_join(path, sizeof(path), license_dir, files[show - 2]) < 0)
+          path[0] = '\0';
+      }
+      else
+        path_clean_copy(path, sizeof(path), files[show - 2]);
 
       current = load_license(path, &current_lines);
     }
