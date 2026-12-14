@@ -233,7 +233,7 @@ static void rgb_to_hsl(struct color_status *current)
 
   current->h = (unsigned int) round( fmod(h * 60, 360.0) );
 
-  current->s = (unsigned int) round( l < 1  ?  c/(1 - fabs(M+m-1)) * 100 : 0 );
+  current->s = (unsigned int) round( l > 0 && l < 1  ?  c/(1 - fabs(M+m-1)) * 100 : 0 );
 
   current->l = (unsigned int) round( l * 100 );
 }

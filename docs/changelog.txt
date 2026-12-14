@@ -97,6 +97,8 @@ USERS
 + Fixed MOD SAM 0 # crash.
 + .cnf/.editor.cnf/.cne files are now loaded case-insensitively.
 + Both Alt and Amiga keys now act as Alt modifiers on Amiga.
++ Fixed palette editor conversion of RGB(0,0,0) to HSL sometimes
+  resulting in an invalid saturation.
 
 DEVELOPERS
 
