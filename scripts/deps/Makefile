@@ -12,9 +12,8 @@ VERSION		= 2.93e-r0
 DIST		= megazeux-dependencies-${VERSION}
 TARGET		= TARGET
 
-# 1.3.2 is broken on DJGPP (EWOULDBLOCK) and Amiga m68k (-fPIC).
-ZLIB		= zlib-1.3.1
-PNG		= libpng-1.6.57
+ZLIB		= zlib-1.4
+PNG		= libpng-1.6.59
 OGG		= libogg-1.3.6
 VORBIS		= libvorbis-1.3.7
 TREMOR		= tremor
@@ -23,14 +22,14 @@ SDL12		= SDL-1.2.15
 SDL2_TIGER	= panther_sdl2
 SDL2_22		= SDL2-2.0.22
 SDL2_LATEST	= SDL2-2.32.10
-SDL3		= SDL3-3.4.4
+SDL3		= SDL3-3.4.22
 
 # Mac OS X/macOS compatibility builds rely on different versions of SDL2
 # for each architecture. Override ${SDL2} to select a different version.
 SDL2		:= ${SDL2_LATEST}
 
 #ZLIB_URL	= https://www.zlib.net/${ZLIB}.tar.gz
-ZLIB_URL	= https://github.com/madler/zlib/releases/download/v1.3.1/${ZLIB}.tar.gz
+ZLIB_URL	= https://github.com/madler/zlib/releases/download/v1.4/${ZLIB}.tar.gz
 PNG_URL		= http://download.sourceforge.net/libpng/${PNG}.tar.gz
 OGG_URL		= https://downloads.xiph.org/releases/ogg/${OGG}.tar.gz
 VORBIS_URL	= https://downloads.xiph.org/releases/vorbis/${VORBIS}.tar.gz
