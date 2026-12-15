@@ -210,7 +210,7 @@ static std::vector<T> load_tga(const char *file)
   ASSERTEQ(image[17] & 0x0f, alphabits, "wrong alphabits");
 
   size_t total_px = (size_t)w * h;
-  pixels.resize(total_px * sizeof(T));
+  pixels.reserve(total_px * sizeof(T));
 
   size_t end = image.size() - 18;
   size_t pos = 0;
@@ -220,17 +220,17 @@ static std::vector<T> load_tga(const char *file)
     ASSERT(num < total_px && pos <= total_px - num, "bad RLE");
     if(image[offset++] & 0x80)
     {
-      T color;
-      memcpy(&color, image.data() + offset, sizeof(T));
+      pixels.insert(pixels.end(), num, unit::io::read_ne<T>(image, offset));
       offset += sizeof(T);
-      for(size_t i = 0; i < num; i++)
-        pixels[pos++] = color;
+      pos += num;
     }
     else
     {
-      memcpy(pixels.data() + pos, image.data() + offset,
-       sizeof(T) * num);
-      offset += sizeof(T) * num;
+      for(size_t i = 0; i < num; i++)
+      {
+        pixels.emplace_back(unit::io::read_ne<T>(image, offset));
+        offset += sizeof(T);
+      }
       pos += num;
     }
   }
