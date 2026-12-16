@@ -88,6 +88,20 @@ namespace unit
       dest.push_back(value >> 24);
     }
 
+    /* Native-endian read used to load TGA colors retaining component order. */
+    template<typename T>
+    static inline T read_ne(const uint8_t *src)
+    {
+      T ret;
+      memcpy(&ret, src, sizeof(T));
+      return ret;
+    }
+    template<typename T>
+    static inline T read_ne(const std::vector<uint8_t> &src, size_t off)
+    {
+      return read_ne<T>(src.data() + off);
+    }
+
     static void put_raw(std::vector<uint8_t> &dest, const void *src, size_t bytes)
     {
       const uint8_t *pos = reinterpret_cast<const uint8_t *>(src);
