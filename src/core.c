@@ -227,6 +227,7 @@ static const char *get_ctx_name(enum context_type id)
     case CTX_ROBOT_DEBUG:       return "Robot debugger";
     case CTX_BREAKPOINT_EDITOR: return "Robot dbg. conf.";
     case CTX_VLAYER_SIZES:      return "Vlayer sizes";
+    case MAX_CTX_USED:          break;
   }
   return "?????";
 }

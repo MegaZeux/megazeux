@@ -38,6 +38,7 @@ enum error_type
   ERROR_T_WARNING   = 0,
   ERROR_T_ERROR     = 1,
   ERROR_T_FATAL     = 2,
+  NUM_ERROR_TYPES
 };
 
 enum error_code

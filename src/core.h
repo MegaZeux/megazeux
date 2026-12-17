@@ -77,6 +77,7 @@ enum context_type
   CTX_ROBOT_DEBUG           = 101,
   CTX_BREAKPOINT_EDITOR     = 102,
   CTX_VLAYER_SIZES          = 103,
+  MAX_CTX_USED
 };
 
 /** The framerate rule that should be used for the active context. */
@@ -85,6 +86,7 @@ enum framerate_type
   FRAMERATE_UI,             // Standard delay time.
   FRAMERATE_UI_INTERRUPT,   // Standard delay time or until an event occurs.
   FRAMERATE_MZX_SPEED,      // Delay according to mzx_speed.
+  NUM_FRAMERATE_TYPES
 };
 
 /**
