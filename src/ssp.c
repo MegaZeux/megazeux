@@ -19,6 +19,7 @@
 
 #include "ssp.h"
 
+#include <stdint.h>
 #include <stdlib.h>
 
 /* Stack Smashing Protector variable defines for compilers/libcs that do not

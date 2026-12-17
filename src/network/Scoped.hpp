@@ -180,7 +180,7 @@ public:
     }
   }
 
-#if IS_CXX_11
+#ifdef IS_CXX_11
   ScopedPtr &operator=(T *&&p)
   {
     reset(p);
@@ -241,7 +241,7 @@ public:
     }
   }
 
-#if IS_CXX_11
+#ifdef IS_CXX_11
   ScopedPtr &operator=(T *&&p)
   {
     reset(p);

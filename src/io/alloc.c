@@ -31,6 +31,7 @@
 #include "alloc.h"
 #include "vio.h"
 
+#include <limits.h> /* SIZE_MAX in broken AmigaOS4 headers */
 #include <stdlib.h>
 
 static boolean try_invalidate_cache(size_t amount, boolean *retry)

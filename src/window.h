@@ -231,14 +231,14 @@ enum allow_dirs
 {
   NO_DIRS,
   ALLOW_ALL_DIRS,
-  ALLOW_SUBDIRS,
+  ALLOW_SUBDIRS
 };
 
 enum allow_new
 {
   NO_NEW_FILES,
   ALLOW_NEW_FILES,
-  ALLOW_WILDCARD_FILES,
+  ALLOW_WILDCARD_FILES
 };
 
 MZX_LIBCORE int input_window(struct world *mzx_world, const char *title,

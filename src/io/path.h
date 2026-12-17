@@ -101,7 +101,7 @@ enum path_safe_mask
   PATH_SAFE_ANY_ROOT      = (PATH_SAFE_UNIX_ROOT | PATH_SAFE_DOS_ROOT),
   PATH_SAFE_ANY           = (PATH_SAFE_ANY_ROOT | PATH_SAFE_UNIX_PARENT |
                              PATH_SAFE_AMIGA_PARENT | PATH_SAFE_DOS_CHARACTER |
-                             PATH_SAFE_DOS_DEVICE),
+                             PATH_SAFE_DOS_DEVICE)
 };
 
 enum path_create_error

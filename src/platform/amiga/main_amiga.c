@@ -50,8 +50,6 @@ int MZX_ATTRIBUTE_USED __stack = MIN_STACK_SIZE;
  */
 #if !defined(__amigaos4__) && !defined(__VBCC__) && !defined(MZX_NO_STACKSWAP)
 
-int real_main(int argc, char **argv);
-
 /* The inline ASM from codesets.library expects one function argument, so
  * it's easier to just use its semantics for now instead of rewriting it. */
 struct main_args
@@ -133,6 +131,7 @@ static ULONG mzx_stackswap_call(struct StackSwapStruct *stack,
 #error Unknown Amiga OS variant
 #endif
 
+MZX_LIBMAIN
 int main(int argc, char **argv)
 {
   struct StackSwapStruct sw;
@@ -180,4 +179,12 @@ int main(int argc, char **argv)
   return real_main(argc, argv);
 }
 
-#endif /* !AmigaOS4 && !defined(MZX_NO_STACKSWAP) */
+#else /* AmigaOS4 || VBCC || MZX_NO_STACKSWAP */
+
+MZX_LIBMAIN
+int main(int argc, char **argv)
+{
+  return real_main(argc, argv);
+}
+
+#endif /* !AmigaOS4 && !VBCC && !defined(MZX_NO_STACKSWAP) */
