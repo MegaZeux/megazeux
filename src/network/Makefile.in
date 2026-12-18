@@ -20,10 +20,6 @@ ifeq (${BUILD_UPDATER},1)
 mzx_objs        += ${core_obj}/updater.o
 endif
 
-ifeq (${PLATFORM},amiga)
-core_ldflags += -lnet
-endif
-
 network_objs  = ${network_cobjs} ${network_cxxobjs}
 -include ${network_objs:.o=.d}
 ${network_objs}: $(filter-out $(wildcard ${network_obj}), ${network_obj})

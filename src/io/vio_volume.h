@@ -70,7 +70,7 @@ static inline int platform_vvolumelist_read(struct vvolumelist_handle *vh,
 }
 
 
-#elif defined(CONFIG_AMIGA)
+#elif defined(CONFIG_AMIGA) && /* TODO */ !defined(__amigaos4__)
 
 #include <dos/dos.h>
 #include <dos/dosextens.h>

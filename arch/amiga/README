@@ -4,9 +4,6 @@ Since 2.82b, MegaZeux supports cross compilation to Amiga OS 4. You will
 require a valid copy of the operating system software in order to run the
 final result; this is not a bare-metal Amiga binary.
 
-The only supported toolchain is for OS 4 and PPC Amigas.
-m68k Amigas are not supported.
-
 PREPARATION
 
 The port requires that the Amiga OS 4 SDK and toolchain is installed. There
