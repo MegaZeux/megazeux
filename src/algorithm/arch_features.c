@@ -302,10 +302,63 @@ static int has_altivec_check(void)
   return has_ve != 0;
 }
 
+/* AmigaOS 4, MorphOS, others; brute force w/ illegal instruction handler. */
+#elif !defined(CONFIG_WII) && !defined(CONFIG_WIIU)
+/*
+  Simple DirectMedia Layer
+  Copyright (C) 1997-2026 Sam Lantinga <slouken@libsdl.org>
+
+  This software is provided 'as-is', without any express or implied
+  warranty.  In no event will the authors be held liable for any damages
+  arising from the use of this software.
+
+  Permission is granted to anyone to use this software for any purpose,
+  including commercial applications, and to alter it and redistribute it
+  freely, subject to the following restrictions:
+
+  1. The origin of this software must not be misrepresented; you must not
+     claim that you wrote the original software. If you use this software
+     in a product, an acknowledgment in the product documentation would be
+     appreciated but is not required.
+  2. Altered source versions must be plainly marked as such, and must not be
+     misrepresented as being the original software.
+  3. This notice may not be removed or altered from any source distribution.
+*/
+#include <setjmp.h>
+#include <signal.h>
+
+static jmp_buf jmpbuf;
+static void illegal_instruction(int sig)
+{
+  longjmp(jmpbuf, 1);
+}
+
+static int has_altivec_check(void)
+{
+  void (*handler)(int sig);
+  volatile int ret = 0;
+
+  handler = signal(SIGILL, illegal_instruction);
+  if(setjmp(jmpbuf) == 0)
+  {
+    __asm__ volatile(
+      "mtspr 256, %0\n\t"
+      "vand %%v0, %%v0, %%v0"
+      :
+      : "r"(-1)
+    );
+    ret = 1;
+  }
+  signal(SIGILL, handler);
+
+  return ret;
+}
+/* end code borrowed from SDL3 */
+
 #else
 #define has_altivec_check() false
 #endif
-#endif
+#endif /* ARCHITECTURE_IS_PPC */
 
 boolean mzx_architecture_has_altivec(void)
 {
