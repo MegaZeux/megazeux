@@ -22,6 +22,13 @@
 
 #include "../compat.h"
 
+/* TODO: assume getauxval availability on non-glibc Linux libcs, glibc >=2.16.
+ * This should be detected at configuration time instead. */
+#if defined(__linux__) && (!defined(__GLIBC__) || !defined(__GLIBC_MINOR__) || \
+ __GLIBC__ * 100 + __GLIBC_MINOR__ >= 216)
+#define MZX_HAS_GETAUXVAL
+#endif
+
 MEGAZEUX_BEGIN_DECLS
 
 MZX_LIBIO boolean mzx_architecture_has_sse2(void);

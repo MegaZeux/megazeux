@@ -209,7 +209,7 @@ static boolean has_neon_check(void)
 }
 
 /* Linux processor feature detection headers (32-bit). */
-#elif defined(__linux__)
+#elif defined(MZX_HAS_GETAUXVAL)
 #include <sys/auxv.h>
 #include <asm/hwcap.h>
 static boolean has_neon_check(void)
@@ -255,7 +255,7 @@ boolean mzx_architecture_has_sve(void)
 }
 
 
-#if defined(ARCHITECTURE_IS_RISCV) && defined(__linux__)
+#if defined(ARCHITECTURE_IS_RISCV) && defined(MZX_HAS_GETAUXVAL)
 #include <sys/auxv.h>
 // The position of this is standard but none of the headers seem to agree
 // on the define name or on which extensions actually get defines.
@@ -275,7 +275,7 @@ boolean mzx_architecture_has_rvv(void)
 
 
 #ifdef ARCHITECTURE_IS_PPC
-#if defined(__linux__)
+#if defined(MZX_HAS_GETAUXVAL)
 #include <sys/auxv.h>
 #include <asm/cputable.h>
 static int has_altivec_check(void)
@@ -343,7 +343,7 @@ boolean mzx_architecture_has_altivec_vsx(void)
 
 
 #if defined(ARCHITECTURE_IS_LOONGARCH)
-#if defined(__linux__)
+#if defined(MZX_HAS_GETAUXVAL)
 #include <sys/auxv.h>
 #include <asm/hwcap.h>
 static boolean has_hwcap(unsigned long hwcap)
