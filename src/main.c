@@ -174,7 +174,7 @@ int main(int argc, char *argv[])
   if(!platform_init())
     goto err_out;
 
-  check_alloc_init();
+  mzx_out_of_memory_init();
 
   // We need to store the current working directory so it's
   // always possible to get back to it..

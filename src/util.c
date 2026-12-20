@@ -43,8 +43,7 @@
 #include "io/alloc.h"
 #include "io/path.h"
 #include "io/vio.h"
-#include "platform/platform.h"
-#include "platform/platform_thread.h"
+#include "platform/log.h"
 
 struct mzx_resource
 {
@@ -103,56 +102,6 @@ static struct mzx_resource mzx_res[] =
   { ASSETS "gamecontrollerdb.txt",      NULL, false, true },
 #endif
 };
-
-#ifdef CONFIG_CHECK_ALLOC
-
-static platform_thread_id main_thread_id;
-
-void check_alloc_init(void)
-{
-  main_thread_id = platform_get_thread_id();
-}
-
-static void out_of_memory_check(void *p, const char *file, int line)
-{
-  char msgbuf[128];
-  if(!p)
-  {
-    platform_thread_id cur_thread_id = platform_get_thread_id();
-    if(platform_is_same_thread(cur_thread_id, main_thread_id))
-    {
-      snprintf(msgbuf, sizeof(msgbuf), "Out of memory in %s:%d", file, line);
-      msgbuf[sizeof(msgbuf)-1] = '\0';
-      error(msgbuf, ERROR_T_FATAL, ERROR_OPT_EXIT|ERROR_OPT_NO_HELP, 0);
-    }
-    else
-      warn("Out of memory in %s:%d (thread %zu)\n",
-       file, line, (size_t)cur_thread_id);
-  }
-}
-
-void *check_calloc(size_t nmemb, size_t size, const char *file, int line)
-{
-  void *result = mzx_io_calloc(nmemb, size);
-  out_of_memory_check(result, file, line);
-  return result;
-}
-
-void *check_malloc(size_t size, const char *file, int line)
-{
-  void *result = mzx_io_malloc(size);
-  out_of_memory_check(result, file, line);
-  return result;
-}
-
-void *check_realloc(void *ptr, size_t size, const char *file, int line)
-{
-  void *result = mzx_io_realloc(ptr, size);
-  out_of_memory_check(result, file, line);
-  return result;
-}
-
-#endif /* CONFIG_CHECK_ALLOC */
 
 // Determine the executable dir.
 static ssize_t find_executable_dir(char *dest, size_t dest_len, const char *argv0)

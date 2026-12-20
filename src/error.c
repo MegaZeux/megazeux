@@ -1,7 +1,8 @@
 /* MegaZeux
  *
  * Copyright (C) 1996 Alexis Janson
- * Copyright (C) 2017-2024 Alice Rowan <petrifiedrowan@gmail.com>
+ * Copyright (C) 2008 Alistair John Strachan <alistair@devzero.co.uk>
+ * Copyright (C) 2017-2026 Alice Rowan <petrifiedrowan@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as
@@ -608,3 +609,54 @@ void reset_error_suppression(void)
   for(i = 0; i < NUM_ERROR_CODES; i++)
     suppress_errors[i] = false;
 }
+
+
+#ifdef CONFIG_CHECK_ALLOC
+
+#include "platform/platform_thread.h"
+
+static platform_thread_id main_thread_id;
+
+/**
+ * Initialize mzx_out_of_memory_check.
+ * Declared in compat.h.
+ */
+void mzx_out_of_memory_init(void)
+{
+  main_thread_id = platform_get_thread_id();
+}
+
+/**
+ * Wrapper for allocation functions: when NULL is returned by malloc, calloc,
+ * realloc, or other wrappers for them, display a fatal error message and exit.
+ * This only works for the main thread; allocations performed in other threads
+ * can only print a warning, and should always be NULL checked.
+ *
+ * TODO: fatal errors should be phased out for proper NULL handling and
+ * non-fatal OoM reporting, but this will take a considerable amount of work.
+ *
+ * @param p     pointer returned from malloc, calloc, realloc, etc.
+ * @param file  __FILE__, provided via macro wrapper.
+ * @param line  __LINE__, provided via macro wrapper.
+ * @return      the provided pointer (with no modification).
+ */
+void *mzx_out_of_memory_check(void *p, const char *file, int line)
+{
+  if(!p)
+  {
+    platform_thread_id cur_thread_id = platform_get_thread_id();
+    if(platform_is_same_thread(cur_thread_id, main_thread_id))
+    {
+      char msgbuf[128];
+      snprintf(msgbuf, sizeof(msgbuf), "Out of memory in %s:%d", file, line);
+      msgbuf[sizeof(msgbuf) - 1] = '\0';
+      error(msgbuf, ERROR_T_FATAL, ERROR_OPT_EXIT|ERROR_OPT_NO_HELP, 0);
+    }
+    else
+      warn("Out of memory in %s:%d (thread %zu)\n",
+       file, line, (size_t)cur_thread_id);
+  }
+  return p;
+}
+
+#endif /* CONFIG_CHECK_ALLOC */

@@ -33,24 +33,8 @@ MEGAZEUX_BEGIN_DECLS
 boolean ctr_is_2d(void);
 boolean ctr_supports_wide(void);
 
-#ifdef CONFIG_CHECK_ALLOC
-
-#include <stddef.h>
-
 #define clinearAlloc(size, alignment) \
- check_linearAlloc(size, alignment, __FILE__, __LINE__)
-
-void *check_linearAlloc(size_t size, size_t alignment, const char *file,
- int line);
-
-#else
-
-static inline void *clinearAlloc(size_t size)
-{
-  return linearAlloc(size);
-}
-
-#endif /* CONFIG_CHECK_ALLOC */
+ mzx_out_of_memory_check(linearMemAlign((size), (alignment)), __FILE__, __LINE__)
 
 MEGAZEUX_END_DECLS
 
