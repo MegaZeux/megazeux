@@ -372,6 +372,12 @@ endif
 
 ${ZLIB_TARGET}: | build/${ZLIB} zlib_clean
 ifeq (${PLATFORM},mingw)
+	# Fix broken zconf.h in zlib 1.4 \
+	cd build/${ZLIB}; \
+	set -e; \
+	cp zconf.h.in zconf.h; \
+	sed -e 's/HAVE_STDARG_H-0/1/g' -i zconf.h; \
+	sed -e 's/HAVE_UNISTD_H-0/0/g' -i zconf.h;
 	cd build/${ZLIB}; \
 	set -e; \
 	${ARCH_INIT}; \

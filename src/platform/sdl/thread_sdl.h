@@ -160,12 +160,8 @@ static inline boolean platform_thread_create(platform_thread *thread,
   platform_thread t = SDL_CreateThread(start_function, data);
 #endif
 
-  if(t)
-  {
-    *thread = t;
-    return true;
-  }
-  return false;
+  *thread = t;
+  return (t != NULL);
 }
 
 static inline boolean platform_thread_join(platform_thread *thread)
