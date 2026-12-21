@@ -65,7 +65,10 @@ bool nds_event_poll(NDSEvent *dest)
 void nds_event_push(NDSEvent *src)
 {
   // Copy the source event.
-  NDSEvent *new_event = cmalloc(sizeof(NDSEvent));
+  NDSEvent *new_event = (NDSEvent *)mzx_io_malloc(sizeof(NDSEvent));
+  if(!new_event)
+    return;
+
   memcpy(new_event, src, sizeof(NDSEvent));
   new_event->_next = NULL;
 

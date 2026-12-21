@@ -274,7 +274,8 @@ int main(int argc, char *argv[])
 
   mouse_size(8, 14);
 
-  init_event(conf);
+  if(!init_event(conf))
+    goto err_free_config;
 
   if(!init_video(conf, CAPTION))
     goto err_free_config;
@@ -378,6 +379,7 @@ err_free_config:
   // FIXME maybe shouldn't be here...?
   if(mzx_world.update_done)
     free(mzx_world.update_done);
+  quit_event();
   vio_filesystem_exit();
   free_config();
   free_editor_config();

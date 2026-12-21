@@ -159,7 +159,7 @@ static int ext_type[4] =
 static int write_eq(union event *ev)
 {
   union event *new_ev;
-  new_ev = malloc(sizeof(union event));
+  new_ev = (union event *)mzx_io_malloc(sizeof(union event));
   if(!new_ev)
     return false;
   *new_ev = *ev;
