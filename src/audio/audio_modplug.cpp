@@ -207,7 +207,7 @@ static struct audio_stream *mp_construct(vfile *vf, const char *filename,
 
   init_modplug_settings();
 
-  input_buffer = malloc(file_size);
+  input_buffer = mzx_io_malloc(file_size);
   if(!input_buffer)
     return NULL;
 
@@ -223,7 +223,7 @@ static struct audio_stream *mp_construct(vfile *vf, const char *filename,
   if(!open_file)
     return NULL;
 
-  mp_stream = (struct modplug_stream *)malloc(sizeof(struct modplug_stream));
+  mp_stream = (struct modplug_stream *)mzx_io_malloc(sizeof(struct modplug_stream));
   if(!mp_stream)
   {
     ModPlug_Unload(open_file);

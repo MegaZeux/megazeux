@@ -202,7 +202,7 @@ static boolean rad_load(uint8_t **dest, size_t *dest_length, vfile *vf,
    * and play normally otherwise. Allocate an extra null byte so they load.
    */
   length = vfilelength(vf, false);
-  data = (uint8_t *)malloc(length + 1);
+  data = (uint8_t *)mzx_io_malloc(length + 1);
   if(!data)
     return false;
 
@@ -240,7 +240,7 @@ static struct audio_stream *rad_construct(vfile *vf, const char *filename,
   if(!rad_load(&data, &length, vf, filename))
     return NULL;
 
-  rad_stream = (struct rad_stream *)calloc(1, sizeof(struct rad_stream));
+  rad_stream = (struct rad_stream *)mzx_io_calloc(1, sizeof(struct rad_stream));
   if(!rad_stream)
   {
     free(data);

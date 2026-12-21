@@ -384,7 +384,7 @@ boolean audio_mixer_init(unsigned rate, unsigned frames, unsigned channels)
 
   if(!audio.mix_buffer || audio.buffer_bytes != sz)
   {
-    int32_t *buffer = (int32_t *)crealloc(audio.mix_buffer, sz);
+    int32_t *buffer = (int32_t *)mzx_io_realloc(audio.mix_buffer, sz);
     if(!buffer)
     {
       debug("--MIXER-- failed buffer alloc of size %zu\n", sz);

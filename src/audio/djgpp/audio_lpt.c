@@ -58,7 +58,7 @@ static boolean lpt_init_buffer(unsigned frames, unsigned channels)
 {
   uint32_t size = frames * channels * 2;
 
-  dos_audio_buffer = (uint8_t *)cmalloc(size);
+  dos_audio_buffer = (uint8_t *)mzx_io_malloc(size);
   if(!dos_audio_buffer)
     return false;
   memset(dos_audio_buffer, 0x80, size);

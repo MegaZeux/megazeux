@@ -336,6 +336,7 @@ void sampled_set_buffer(struct sampled_stream *s_src, uint32_t rel_frequency,
   int64_t frequency;
   int64_t frequency_base;
   int64_t frequency_delta;
+  int16_t *tmp;
 
   frequency = (int64_t)s_src->input_frequency;
   frequency_base = (int64_t)audio.output_frequency;
@@ -370,13 +371,15 @@ void sampled_set_buffer(struct sampled_stream *s_src, uint32_t rel_frequency,
   if(s_src->stream_offset > allocated_data_length)
     allocated_data_length = s_src->stream_offset;
 
+  tmp = (int16_t *)mzx_io_realloc(s_src->output_data, allocated_data_length);
+  if(!tmp)
+    return;
+
   s_src->relative_frequency = rel_frequency;
   s_src->frequency_delta = frequency_delta;
   s_src->data_window_length = data_window_length;
   s_src->allocated_data_length = allocated_data_length;
-
-  s_src->output_data =
-   (int16_t *)crealloc(s_src->output_data, allocated_data_length);
+  s_src->output_data = tmp;
 }
 
 void sampled_mix_data(struct sampled_stream *s_src,

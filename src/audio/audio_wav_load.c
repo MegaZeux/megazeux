@@ -99,7 +99,7 @@ static uint32_t mem_u32le(const uint8_t *buf)
 
 static void *load_pcm_direct(uint32_t size, vfile *vf)
 {
-  void *dest = malloc(size);
+  void *dest = mzx_io_malloc(size);
   if(!dest)
     return NULL;
 
@@ -264,7 +264,7 @@ static boolean load_wav_file_sdl(const char *filename, struct wav_info *spec)
   if(!SDL_LoadWAV(filename, &sdlspec, &sdl_buf, &sdl_length))
     return false;
 
-  copy_buf = malloc(sdl_length);
+  copy_buf = mzx_io_malloc(sdl_length);
   if(!copy_buf)
   {
     SDL_FreeWAV(sdl_buf);

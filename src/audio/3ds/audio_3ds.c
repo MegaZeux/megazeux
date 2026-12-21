@@ -61,13 +61,19 @@ static boolean init_audio_driver_3ds(struct config_info *conf)
   if(ndspInit() != 0)
     return false;
 
+  audio_buffer = (u8 *)linearMemAlign(buffer_size * 2, 0x80);
+  if(!audio_buffer)
+  {
+    ndspExit();
+    return false;
+  }
+
   memset(mix, 0, sizeof(mix));
   mix[0] = mix[1] = 1.0f;
   ndspSetOutputMode(NDSP_OUTPUT_STEREO);
   ndspSetOutputCount(1);
   ndspSetMasterVol(1.0f);
 
-  audio_buffer = clinearAlloc(buffer_size * 2, 0x80);
   memset(audio_buffer, 0, buffer_size * 2);
   ndspSetCallback(ndsp_callback, audio_buffer);
 

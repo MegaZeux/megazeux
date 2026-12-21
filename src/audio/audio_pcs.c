@@ -167,9 +167,11 @@ static void pcs_destruct(struct audio_stream *a_src)
 static struct audio_stream *pcs_construct(vfile *vf, const char *path,
  uint32_t frequency, unsigned int volume, boolean repeat)
 {
-  struct pc_speaker_stream *pcs_stream;
+  struct pc_speaker_stream *pcs_stream =
+   (struct pc_speaker_stream *)mzx_io_calloc(1, sizeof(struct pc_speaker_stream));
 
-  pcs_stream = (struct pc_speaker_stream *)ccalloc(1, sizeof(struct pc_speaker_stream));
+  if(!pcs_stream)
+    return NULL;
 
   pcs_stream->a.player = &audio_player_pcs;
 

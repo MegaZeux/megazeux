@@ -243,8 +243,8 @@ static struct audio_stream *omp_construct(vfile *vf, const char *filename,
   if(row_tbl_size < 1)
     row_tbl_size = 1;
 
-  omp_stream = (struct openmpt_stream *)malloc(sizeof(struct openmpt_stream));
-  row_tbl = (uint32_t *)malloc(row_tbl_size * sizeof(uint32_t));
+  omp_stream = (struct openmpt_stream *)mzx_io_malloc(sizeof(struct openmpt_stream));
+  row_tbl = (uint32_t *)mzx_io_malloc(row_tbl_size * sizeof(uint32_t));
   if(!omp_stream || !row_tbl)
   {
     openmpt_module_destroy(open_file);
