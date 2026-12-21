@@ -169,7 +169,8 @@ enum keycode_type
 
 struct config_info;
 
-MZX_LIBEVENT void init_event(struct config_info *conf);
+MZX_LIBEVENT boolean init_event(struct config_info *conf);
+MZX_LIBEVENT void quit_event(void);
 
 struct buffered_status *store_status(void);
 

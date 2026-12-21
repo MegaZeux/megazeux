@@ -152,7 +152,7 @@ static void bump_status(void)
   store_status()->unicode = unicode;
 }
 
-void init_event(struct config_info *conf)
+boolean init_event(struct config_info *conf)
 {
   int i, i2;
 
@@ -162,7 +162,11 @@ void init_event(struct config_info *conf)
   input.left_alt_is_altgr = conf->key_left_alt_is_altgr;
   input.right_alt_is_altgr = conf->key_right_alt_is_altgr;
 
-  input.buffer = ccalloc(num_buffered_events, sizeof(struct buffered_status));
+  input.buffer = (struct buffered_status *)mzx_io_calloc(num_buffered_events,
+   sizeof(struct buffered_status));
+  if(!input.buffer)
+    return false;
+
   input.load_offset = num_buffered_events - 1;
   input.store_offset = 0;
 
@@ -187,6 +191,21 @@ void init_event(struct config_info *conf)
 
   // Platform-specific events system initialization.
   platform_init_event();
+  return true;
+}
+
+void quit_event(void)
+{
+  unsigned i;
+
+  if(input.buffer)
+  {
+    for(i = 0; i < num_buffered_events; i++)
+      free(input.buffer[i].unicode);
+
+    free(input.buffer);
+    input.buffer = NULL;
+  }
 }
 
 uint32_t convert_internal_unicode(enum keycode key, boolean caps_lock)
@@ -1173,7 +1192,7 @@ void key_press_unicode(struct buffered_status *status, uint32_t unicode,
       {
         int alloc = MZX_MAX(4, status->unicode_alloc << 1);
         uint32_t *unicode =
-         (uint32_t *)crealloc(status->unicode, alloc * sizeof(uint32_t));
+         (uint32_t *)mzx_io_realloc(status->unicode, alloc * sizeof(uint32_t));
         if(unicode)
         {
           status->unicode = unicode;
