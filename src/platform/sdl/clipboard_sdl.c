@@ -31,8 +31,10 @@ void copy_buffer_to_clipboard(char **buffer, int lines, int total_length)
   unsigned long line_length;
   char *dest_data, *dest_ptr;
 
-  dest_data = (char *)cmalloc(total_length + 1);
+  dest_data = (char *)mzx_io_malloc(total_length + 1);
   dest_ptr = dest_data;
+  if(!dest_data)
+    return;
 
   for(i = 0; i < lines; i++)
   {

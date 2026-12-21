@@ -86,8 +86,9 @@ char *get_clipboard_buffer(void)
     // CF_TEXT is guaranteed to be null-terminated.
     length = strlen(src_data);
 
-    dest_data = (char *)cmalloc(length + 1);
-    strcpy(dest_data, src_data);
+    dest_data = (char *)mzx_io_malloc(length + 1);
+    if(dest_data)
+      strcpy(dest_data, src_data);
 
     GlobalUnlock(global_memory);
     CloseClipboard();
