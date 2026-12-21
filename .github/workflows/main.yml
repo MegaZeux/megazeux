@@ -190,7 +190,7 @@ jobs:
       - name: Fetch dependencies
         run: |
           (cd scripts/deps;
-          wget https://github.com/AliceLR/megazeux-dependencies/releases/download/v2.93d/megazeux-dependencies-2.93d-r0-mingw.tar.xz;
+          wget https://github.com/AliceLR/megazeux-dependencies/releases/download/v2.93e/megazeux-dependencies-2.93e-r0-mingw.tar.xz;
           tar -xJf megazeux-dependencies-*-mingw.tar.xz;
           cp mingw/x64/bin/SDL3.dll ../..)
       - name: Configure x64
@@ -219,7 +219,7 @@ jobs:
       - name: Fetch dependencies
         run: |
           (cd scripts/deps;
-          wget https://github.com/AliceLR/megazeux-dependencies/releases/download/v2.93d/megazeux-dependencies-2.93d-r0-mingw.tar.xz;
+          wget https://github.com/AliceLR/megazeux-dependencies/releases/download/v2.93e/megazeux-dependencies-2.93e-r0-mingw.tar.xz;
           tar -xJf megazeux-dependencies-*-mingw.tar.xz;
           cp mingw/x86/bin/SDL3.dll ../..)
       - name: Configure x86
@@ -375,8 +375,8 @@ jobs:
       - name: Fetch dependencies
         run: |
           (cd scripts/deps;
-          wget https://github.com/AliceLR/megazeux-dependencies/releases/download/v2.93d/megazeux-dependencies-2.93d-r0-linux-msan-noble.tar.xz;
-          tar -xJf megazeux-dependencies-*-linux-msan-noble.tar.xz)
+          wget https://github.com/AliceLR/megazeux-dependencies/releases/download/v2.93e/megazeux-dependencies-2.93e-r0-linux-msan-resolute.tar.xz;
+          tar -xJf megazeux-dependencies-*-linux-msan-*.tar.xz)
       - name: Configure
         run: ./config.sh --platform unix-devel --prefix scripts/deps/linux-msan/x86_64 --enable-msan --disable-sdl --disable-libpng --disable-x11 --enable-extram
       - name: Build
