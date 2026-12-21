@@ -238,7 +238,9 @@ const void *mzx_string_search(const void *A, const size_t a_len,
 
   if(!data)
   {
-    alloc = (struct mzx_string_search_data *)cmalloc(sizeof(struct mzx_string_search_data));
+    alloc = (struct mzx_string_search_data *)
+     mzx_io_malloc(sizeof(struct mzx_string_search_data));
+
     mzx_string_search_index(B, b_len, alloc, ignore_case);
     data = alloc;
   }

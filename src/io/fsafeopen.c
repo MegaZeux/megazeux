@@ -310,7 +310,7 @@ static int case5(char *path, size_t buffer_len, char *string, boolean check_sfn)
   vdir *wd;
   char *newpath;
 
-  newpath = cmalloc(MAX_PATH);
+  newpath = (char *)mzx_io_malloc(MAX_PATH);
 
   // prepend the working directory
   snprintf(newpath, MAX_PATH, "./");
@@ -639,7 +639,7 @@ vfile *fsafeopen(const char *path, const char *mode)
   int i, ret;
   vfile *f;
 
-  newpath = cmalloc(MAX_PATH);
+  newpath = (char *)mzx_io_malloc(MAX_PATH);
 
   // validate pathname, and optionally retrieve a better name
   ret = fsafetranslate(path, newpath, MAX_PATH);

@@ -158,6 +158,11 @@ endif
 core_flags := ${core_flags} ${ZLIB_CFLAGS}
 core_ldflags := ${core_ldflags} ${ZLIB_LDFLAGS} -lm
 
+# Switch libraries require C++ linking.
+ifeq (${BUILD_SWITCH},1)
+LINK_CC := ${CXX}
+endif
+
 #
 # Link libstdc++-less compatibility implementations of various functions.
 # Doing this instead of linking libstdc++ when possible avoids pulling in
@@ -165,17 +170,20 @@ core_ldflags := ${core_ldflags} ${ZLIB_LDFLAGS} -lm
 #
 ifneq (${core_cxxobjs},)
 # Exception: force C++ linking when building against sanitizers.
-ifneq (${SANITIZER},)
+# Exception: Emscripten forces a libc++ defining std::nothrow regardless.
+ifneq ($(or ${SANITIZER},${BUILD_EMSCRIPTEN}),)
 LINK_CC := ${CXX}
 endif
 ifneq (${LINK_CC},${CXX})
 core_cxxobjs := ${core_obj}/nostdc++.o ${core_cxxobjs}
+# updater.cpp requires delete
+ifeq (${BUILD_MODULAR},1)
+ifeq (${BUILD_UPDATER},1)
+mzx_objs += ${core_obj}/nostdc++.o
 endif
 endif
-
-# Switch libraries also require C++ linking
-ifeq (${BUILD_SWITCH},1)
-LINK_CC := ${CXX}
+# end updater.cpp hack
+endif
 endif
 
 core_objs := ${core_cobjs} ${core_cxxobjs}
