@@ -95,7 +95,7 @@ public:
      "Please use ScopedBuffer for trivial data types only ;-(");
 #endif
     if(length)
-      ptr = (T *)cmalloc(length);
+      ptr = (T *)mzx_io_malloc(length);
   }
   ~ScopedBuffer()
   {
@@ -117,7 +117,7 @@ public:
       return true;
     }
 
-    T *newptr = (T *)crealloc(ptr, new_length);
+    T *newptr = (T *)mzx_io_realloc(ptr, new_length);
     if(newptr)
     {
       ptr = newptr;

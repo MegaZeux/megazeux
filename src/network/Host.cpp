@@ -1079,7 +1079,9 @@ boolean Host::accept(Host &client_host)
       break;
   }
 
-  addr = (struct sockaddr *)cmalloc(addrlen);
+  addr = (struct sockaddr *)mzx_io_malloc(addrlen);
+  if(!addr)
+    return false;
 
   newfd = Socket::accept(this->sockfd, addr, &addrlen);
   if(newfd >= 0)
