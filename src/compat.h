@@ -24,6 +24,7 @@
 
 #include "config.h"
 #include "base.h"
+#include "io/alloc.h"
 
 #ifdef __cplusplus
 #if __cplusplus >= 201103
@@ -222,44 +223,25 @@ static inline char *check_strtok(char *d, const char *delim)
 
 #ifdef CONFIG_CHECK_ALLOC
 
-#include <stddef.h>
-
-MZX_LIBCORE void check_alloc_init(void);
-
-#define ccalloc(nmemb, size) check_calloc(nmemb, size, __FILE__, __LINE__)
-MZX_LIBCORE void *check_calloc(size_t nmemb, size_t size, const char *file,
- int line);
-
-#define cmalloc(size) check_malloc(size, __FILE__, __LINE__)
-MZX_LIBCORE void *check_malloc(size_t size, const char *file,
- int line);
-
-#define crealloc(ptr, size) check_realloc(ptr, size, __FILE__, __LINE__)
-MZX_LIBCORE void *check_realloc(void *ptr, size_t size, const char *file,
- int line);
+/* error.c */
+MZX_LIBCORE void mzx_out_of_memory_init(void);
+MZX_LIBCORE void *mzx_out_of_memory_check(void *ptr, const char *file, int line);
 
 #else /* CONFIG_CHECK_ALLOC */
 
-#include <stdlib.h>
-
-static inline void check_alloc_init(void) {}
-
-static inline void *ccalloc(size_t nmemb, size_t size)
-{
-  return calloc(nmemb, size);
-}
-
-static inline void *cmalloc(size_t size)
-{
-  return malloc(size);
-}
-
-static inline void *crealloc(void *ptr, size_t size)
-{
-  return realloc(ptr, size);
-}
+#define mzx_out_of_memory_init() do { } while(0)
+#define mzx_out_of_memory_check(ptr, file, line) (ptr)
 
 #endif /* CONFIG_CHECK_ALLOC */
+
+#define cmalloc(size) \
+ mzx_out_of_memory_check(mzx_io_malloc((size)), __FILE__, __LINE__)
+
+#define ccalloc(nmemb, size) \
+ mzx_out_of_memory_check(mzx_io_calloc((nmemb), (size)), __FILE__, __LINE__)
+
+#define crealloc(ptr, size) \
+ mzx_out_of_memory_check(mzx_io_realloc((ptr), (size)), __FILE__, __LINE__)
 
 MEGAZEUX_END_DECLS
 

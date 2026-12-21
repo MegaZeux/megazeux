@@ -95,30 +95,6 @@ void platform_quit(void)
   cfguExit();
 }
 
-#ifdef CONFIG_CHECK_ALLOC
-
-static void out_of_linear_memory_check(void *p, const char *file, int line)
-{
-  char msgbuf[128];
-  if(!p)
-  {
-    snprintf(msgbuf, sizeof(msgbuf), "Out of linear memory in %s:%d",
-     file, line);
-    msgbuf[sizeof(msgbuf)-1] = '\0';
-    error(msgbuf, 2, 4, 0);
-  }
-}
-
-void *check_linearAlloc(size_t size, size_t alignment, const char *file,
- int line)
-{
-  void *result = linearMemAlign(size, alignment);
-  out_of_linear_memory_check(result, file, line);
-  return result;
-}
-
-#endif
-
 /**
  * argv[0] will either not exist (cia) or be the location of the 3dsx.
  * For the cia case we can't really do anything, so assume a SHAREDIR

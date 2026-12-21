@@ -36,11 +36,15 @@ MEGAZEUX_BEGIN_DECLS
 #include "../ssp.c"
 #endif
 
-#ifdef CONFIG_CHECK_ALLOC
-
 #include <stdlib.h>
 
-static void out_of_memory_check(void *p, const char *file, int line)
+#define mzx_io_malloc(size) malloc((size))
+#define mzx_io_calloc(nmemb, size) calloc((nmemb), (size))
+#define mzx_io_realloc(ptr, size) realloc((ptr), (size))
+
+#ifdef CONFIG_CHECK_ALLOC
+
+MZX_LIBCORE void *mzx_out_of_memory_check(void *p, const char *file, int line)
 {
   if(!p)
   {
@@ -48,27 +52,7 @@ static void out_of_memory_check(void *p, const char *file, int line)
     fflush(stderr);
     exit(-1);
   }
-}
-
-MZX_LIBCORE void *check_calloc(size_t nmemb, size_t size, const char *file, int line)
-{
-  void *result = calloc(nmemb, size);
-  out_of_memory_check(result, file, line);
-  return result;
-}
-
-MZX_LIBCORE void *check_malloc(size_t size, const char *file, int line)
-{
-  void *result = malloc(size);
-  out_of_memory_check(result, file, line);
-  return result;
-}
-
-MZX_LIBCORE void *check_realloc(void *ptr, size_t size, const char *file, int line)
-{
-  void *result = realloc(ptr, size);
-  out_of_memory_check(result, file, line);
-  return result;
+  return p;
 }
 
 #endif

@@ -20,7 +20,7 @@
 #ifndef MEGAZEUX_IO_ALLOC_H
 #define MEGAZEUX_IO_ALLOC_H
 
-#include "../compat.h"
+#include "../base.h"
 
 MEGAZEUX_BEGIN_DECLS
 
