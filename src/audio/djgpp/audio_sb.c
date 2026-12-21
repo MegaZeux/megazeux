@@ -297,7 +297,7 @@ static boolean init_audio_driver_sb(struct config_info *conf)
     sb_cfg.nearptr_enabled = (sb_cfg.buffer != NULL);
     if(!sb_cfg.nearptr_enabled)
     {
-      sb_cfg.buffer = (uint8_t *)cmalloc(sb_cfg.buffer_size * BUFFER_BLOCKS);
+      sb_cfg.buffer = (uint8_t *)mzx_io_malloc(sb_cfg.buffer_size * BUFFER_BLOCKS);
       if(!sb_cfg.buffer)
         goto err2;
     }

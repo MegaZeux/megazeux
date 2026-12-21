@@ -180,7 +180,7 @@ static void mm_set_resample_mode(void)
  * Use MikMod internal data to provide support for length and position.
  * TODO: Dunno how stable this is :-(
  */
-static void mm_init_order_table(struct mikmod_stream *mm_stream, MODULE *mm_data)
+static boolean mm_init_order_table(struct mikmod_stream *mm_stream, MODULE *mm_data)
 {
   uint32_t current = 0;
   uint32_t i;
@@ -188,7 +188,9 @@ static void mm_init_order_table(struct mikmod_stream *mm_stream, MODULE *mm_data
   uint32_t num_orders;
 
   num_orders = mm_data->numpos;
-  tbl = (uint32_t *)cmalloc((num_orders + 1) * sizeof(uint32_t));
+  tbl = (uint32_t *)mzx_io_malloc((num_orders + 1) * sizeof(uint32_t));
+  if(!tbl)
+    return false;
 
   for(i = 0; i < num_orders; i++)
   {
@@ -203,6 +205,7 @@ static void mm_init_order_table(struct mikmod_stream *mm_stream, MODULE *mm_data
 
   mm_stream->num_orders = num_orders;
   mm_stream->order_to_pos_table = tbl;
+  return true;
 }
 
 static boolean mm_position_to_order_row(struct mikmod_stream *mm_stream,
@@ -338,7 +341,7 @@ static struct audio_stream *mm_construct(vfile *vf, const char *filename,
     return NULL;
   }
 
-  mm_stream = (struct mikmod_stream *)malloc(sizeof(struct mikmod_stream));
+  mm_stream = (struct mikmod_stream *)mzx_io_malloc(sizeof(struct mikmod_stream));
   if(!mm_stream)
   {
     Player_Free(open_file);
@@ -346,10 +349,16 @@ static struct audio_stream *mm_construct(vfile *vf, const char *filename,
   }
   mm_stream->s.a.player = &audio_player_mikmod;
 
+  if(!mm_init_order_table(mm_stream, open_file))
+  {
+    free(mm_stream);
+    Player_Free(open_file);
+    return NULL;
+  }
+
   mm_stream->module_data = open_file;
   Player_Start(mm_stream->module_data);
 
-  mm_init_order_table(mm_stream, open_file);
   mm_set_resample_mode();
 
   initialize_sampled_stream((struct sampled_stream *)mm_stream,

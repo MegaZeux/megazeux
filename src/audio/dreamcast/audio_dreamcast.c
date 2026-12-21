@@ -46,24 +46,11 @@ static void *dc_audio_callback(snd_stream_hnd_t hnd, int smp_req, int *smp_recv)
 
 static void *dc_audio_thread(void *dud)
 {
-  snd_stream_init();
-
-  sound_buffer = cmalloc(buffer_size);
-
-  stream = snd_stream_alloc(dc_audio_callback, buffer_size);
-
-  snd_stream_start(stream, audio.output_frequency, 1);
-
   while(running)
   {
     snd_stream_poll(stream);
     thd_sleep(10);
   }
-
-  snd_stream_destroy(stream);
-  snd_stream_shutdown();
-
-  free(sound_buffer);
 
   return NULL;
 }
@@ -76,12 +63,34 @@ static boolean init_audio_driver_dreamcast(struct config_info *conf)
   buffer_frames = audio.buffer_frames;
   buffer_size = buffer_frames * sizeof(int16_t) * 2 /* stereo */;
 
+  sound_buffer = (int16_t *)mzx_io_malloc(buffer_size);
+  if(!sound_buffer)
+    return false;
+
+  if(snd_stream_init() < 0)
+    goto err_free;
+
+  stream = snd_stream_alloc(dc_audio_callback, buffer_size);
+  if(stream == SND_STREAM_INVALID)
+    goto err_free_shutdown;
+
+  snd_stream_start(stream, audio.output_frequency, 1);
+  running = true;
+
   sound_thread = thd_create(0, dc_audio_thread, NULL);
-  if(sound_thread)
-  {
-    running = true;
-    return true;
-  }
+  if(!sound_thread)
+    goto err_free_stream;
+
+  return true;
+
+err_free_stream:
+  snd_stream_destroy(stream);
+err_free_shutdown:
+  snd_stream_shutdown();
+err_free:
+  free(sound_buffer);
+  sound_buffer = NULL;
+  running = false;
   return false;
 }
 
@@ -91,7 +100,12 @@ static void quit_audio_driver_dreamcast(void)
   {
     running = false;
     thd_join(sound_thread, NULL);
+
+    snd_stream_destroy(stream);
+    snd_stream_shutdown();
   }
+  free(sound_buffer);
+  sound_buffer = NULL;
 }
 
 const struct audio_driver audio_driver_dreamcast =

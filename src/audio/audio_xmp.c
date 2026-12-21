@@ -208,7 +208,10 @@ static boolean audio_xmp_get_sample(struct audio_stream *a_src, unsigned int whi
       else
         dest->format = SAMPLE_S8;
 
-      dest->wav_data = (uint8_t *)cmalloc(dest->data_length);
+      dest->wav_data = (uint8_t *)mzx_io_malloc(dest->data_length);
+      if(!dest->wav_data)
+        return false;
+
       memcpy(dest->wav_data, sam->data, dest->data_length);
       return true;
     }
@@ -276,7 +279,7 @@ static struct audio_stream *audio_xmp_construct(vfile *vf, const char *filename,
     return NULL;
   }
 
-  xmp_stream = (struct xmp_stream *)ccalloc(1, sizeof(struct xmp_stream));
+  xmp_stream = (struct xmp_stream *)mzx_io_calloc(1, sizeof(struct xmp_stream));
   if(!xmp_stream)
   {
     xmp_free_context(ctx);

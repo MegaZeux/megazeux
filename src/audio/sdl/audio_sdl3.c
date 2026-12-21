@@ -91,7 +91,7 @@ static boolean init_audio_driver_sdl3(struct config_info *conf)
 
   audio_settings.freq = audio.output_frequency;
 
-  tmp = crealloc(audio_buffer,
+  tmp = mzx_io_realloc(audio_buffer,
    audio.buffer_frames * audio.buffer_channels * sizeof(int16_t));
   if(!tmp)
   {

@@ -444,7 +444,7 @@ static struct audio_stream *vorbis_construct(vfile *vf, const char *filename,
     return NULL;
   }
 
-  v_stream = (struct vorbis_stream *)cmalloc(sizeof(struct vorbis_stream));
+  v_stream = (struct vorbis_stream *)mzx_io_malloc(sizeof(struct vorbis_stream));
   if(!v_stream)
   {
     audio_vorbis_handle_close(&handle);

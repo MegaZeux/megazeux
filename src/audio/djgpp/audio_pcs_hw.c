@@ -39,7 +39,7 @@ static struct audio_stream *pcs_hw_construct(vfile *vf, const char *filename,
  uint32_t frequency, unsigned int volume, boolean repeat)
 {
   struct audio_stream *a_src =
-   (struct audio_stream *)ccalloc(1, sizeof(struct audio_stream));
+   (struct audio_stream *)mzx_io_calloc(1, sizeof(struct audio_stream));
   if(!a_src)
     return NULL;
 

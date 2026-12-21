@@ -258,7 +258,7 @@ struct audio_stream *construct_wav_stream_direct(struct wav_info *w_info,
 {
   struct wav_stream *w_stream;
 
-  w_stream = (struct wav_stream *)malloc(sizeof(struct wav_stream));
+  w_stream = (struct wav_stream *)mzx_io_malloc(sizeof(struct wav_stream));
   if(!w_stream)
   {
     audio_free_wav(w_info);
