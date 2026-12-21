@@ -1,6 +1,6 @@
 /* MegaZeux
  *
- * Copyright (C) 2020-2025 Alice Rowan <petrifiedrowan@gmail.com>
+ * Copyright (C) 2020-2026 Alice Rowan <petrifiedrowan@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as
@@ -30,25 +30,39 @@
 #include <stdlib.h>
 #include <new>
 
-extern "C" MZX_LIBCORE void __cxa_pure_virtual();
-extern "C" MZX_LIBCORE void __cxa_pure_virtual()
+#ifdef IS_CXX_11
+#define throw_bad_alloc
+#else
+#define throw_bad_alloc throw(std::bad_alloc)
+#endif
+
+namespace std {
+  const nothrow_t nothrow
+#ifndef IS_CXX_11
+  /* Shut up GCC 4 compile errors */ = {}
+#endif
+  ;
+}
+
+extern "C" void __cxa_pure_virtual();
+extern "C" void __cxa_pure_virtual()
 {
   fprintf(mzxerr, "Attempted to call pure virtual function! Aborting!\n");
   fflush(mzxerr);
   exit(1);
 }
 
-extern "C" MZX_LIBCORE void __cxa_deleted_virtual();
-extern "C" MZX_LIBCORE void __cxa_deleted_virtual()
+extern "C" void __cxa_deleted_virtual();
+extern "C" void __cxa_deleted_virtual()
 {
   fprintf(mzxerr, "Attempted to call deleted virtual function! Aborting!\n");
   fflush(mzxerr);
   exit(1);
 }
 
-MZX_LIBCORE void *operator new(size_t count)
+void *operator new(size_t count) throw_bad_alloc
 {
-  void *ptr = cmalloc(count);
+  void *ptr = mzx_io_malloc(count);
   if(!ptr)
   {
     // Allocation failed in thread--abort!
@@ -59,9 +73,9 @@ MZX_LIBCORE void *operator new(size_t count)
   return ptr;
 }
 
-MZX_LIBCORE void *operator new[](size_t count)
+void *operator new[](size_t count) throw_bad_alloc
 {
-  void *ptr = cmalloc(count);
+  void *ptr = mzx_io_malloc(count);
   if(!ptr)
   {
     // Allocation failed in thread--abort!
@@ -72,12 +86,32 @@ MZX_LIBCORE void *operator new[](size_t count)
   return ptr;
 }
 
-MZX_LIBCORE void operator delete(void *ptr) noexcept
+void *operator new(size_t count, const std::nothrow_t &n) noexcept
+{
+  return mzx_io_malloc(count);
+}
+
+void *operator new[](size_t count, const std::nothrow_t &n) noexcept
+{
+  return mzx_io_malloc(count);
+}
+
+void operator delete(void *ptr) noexcept
 {
   free(ptr);
 }
 
-MZX_LIBCORE void operator delete[](void *ptr) noexcept
+void operator delete[](void *ptr) noexcept
+{
+  free(ptr);
+}
+
+void operator delete(void *ptr, const std::nothrow_t &n) noexcept
+{
+  free(ptr);
+}
+
+void operator delete[](void *ptr, const std::nothrow_t &n) noexcept
 {
   free(ptr);
 }

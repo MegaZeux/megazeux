@@ -39,7 +39,7 @@
 #define nullptr (NULL)
 #endif
 #define final
-#define noexcept
+#define noexcept throw()
 #define override
 #define maybe_constexpr
 #define maybe_explicit

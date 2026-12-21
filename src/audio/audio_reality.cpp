@@ -248,8 +248,16 @@ static struct audio_stream *rad_construct(vfile *vf, const char *filename,
   }
   rad_stream->s.a.player = &audio_player_reality;
 
-  player = new RADPlayer();
-  adlib = new FastOpal();
+  player = new(std::nothrow) RADPlayer();
+  adlib = new(std::nothrow) FastOpal();
+  if(!player || !adlib)
+  {
+    delete player;
+    delete adlib;
+    free(rad_stream);
+    free(data);
+    return NULL;
+  }
 
   player->Init(data, rad_opal_callback, adlib);
   rate = player->GetHertz();
