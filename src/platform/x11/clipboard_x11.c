@@ -106,8 +106,10 @@ static int copy_buffer_to_X11_selection(Display *display, XEvent *xevent)
   if(xevent->type != SelectionRequest || !copy_buffer)
     return 0;
 
-  dest_data = cmalloc(copy_buffer_total_length + 1);
+  dest_data = (char *)mzx_io_malloc(copy_buffer_total_length + 1);
   dest_ptr = dest_data;
+  if(!dest_data)
+    return 0;
 
   for(i = 0; i < copy_buffer_lines - 1; i++)
   {
@@ -192,9 +194,12 @@ char *get_clipboard_buffer(void)
     (selection_type != XInternAtom(display, "UTF8_STRING", False))))
     goto err_unlock;
 
-  dest_data = cmalloc(nbytes + 1);
-  memcpy(dest_data, src_data, nbytes);
-  dest_data[nbytes] = 0;
+  dest_data = (char *)mzx_io_malloc(nbytes + 1);
+  if(dest_data)
+  {
+    memcpy(dest_data, src_data, nbytes);
+    dest_data[nbytes] = 0;
+  }
 
   XFree(src_data);
 

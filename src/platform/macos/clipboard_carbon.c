@@ -41,15 +41,17 @@ void copy_buffer_to_clipboard(char **buffer, int lines, int total_length)
     return;
 
   if(PasteboardClear(clipboard) != noErr)
-    goto err_release;
+    goto exit;
 
   syncFlags = PasteboardSynchronize(clipboard);
   if((syncFlags & kPasteboardModified) ||
     !(syncFlags & kPasteboardClientIsOwner))
-    goto err_release;
+    goto exit;
 
-  dest_data = cmalloc(total_length + 1);
+  dest_data = (char *)mzx_io_malloc(total_length + 1);
   dest_ptr = dest_data;
+  if(!dest_data)
+    goto exit;
 
   for(i = 0; i < lines - 1; i++)
   {
@@ -69,13 +71,13 @@ void copy_buffer_to_clipboard(char **buffer, int lines, int total_length)
   free(dest_data);
 
   if(!textData)
-    goto err_release;
+    goto exit;
 
   if(PasteboardPutItemFlavor(clipboard, (PasteboardItemID)1,
    PLAIN, textData, 0) != noErr)
-    goto err_release;
+    goto exit;
 
-err_release:
+exit:
   CFRelease(clipboard);
 }
 
@@ -90,7 +92,7 @@ char *get_clipboard_buffer(void)
     return NULL;
 
   if(PasteboardGetItemCount(clipboard, &itemCount) != noErr)
-    goto err_release;
+    goto exit;
 
   for(itemIndex = 1; itemIndex <= itemCount; itemIndex++)
   {
@@ -99,10 +101,10 @@ char *get_clipboard_buffer(void)
     PasteboardItemID itemID;
 
     if(PasteboardGetItemIdentifier(clipboard, itemIndex, &itemID) != noErr)
-      goto err_release;
+      goto exit;
 
     if(PasteboardCopyItemFlavors(clipboard, itemID, &flavorTypeArray) != noErr)
-      goto err_release;
+      goto exit;
 
     flavorCount = CFArrayGetCount(flavorTypeArray);
 
@@ -125,15 +127,18 @@ char *get_clipboard_buffer(void)
       src_data = (char *)CFDataGetBytePtr(flavorData);
       length = (size_t)CFDataGetLength(flavorData);
 
-      dest_data = (char *)cmalloc(length + 1);
-      memcpy(dest_data, src_data, length);
-      dest_data[length] = 0;
-
+      dest_data = (char *)mzx_io_malloc(length + 1);
+      if(dest_data)
+      {
+        memcpy(dest_data, src_data, length);
+        dest_data[length] = 0;
+      }
       CFRelease(flavorData);
+      goto exit;
     }
   }
 
-err_release:
+exit:
   CFRelease(clipboard);
   return dest_data;
 }

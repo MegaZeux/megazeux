@@ -46,8 +46,11 @@ void copy_buffer_to_clipboard(char **buffer, int lines, int total_length)
   NSPasteboard *pasteboard = NULL;
   NSString *string = NULL;
 
-  char *buf = cmalloc(total_length + 1);
+  char *buf = (char *)mzx_io_malloc(total_length + 1);
   char *pos = buf;
+  if(!buf)
+    goto err;
+
   for(int i = 0; i < lines; i++)
   {
     size_t len = strlen(buffer[i]);
@@ -78,6 +81,7 @@ void copy_buffer_to_clipboard(char **buffer, int lines, int total_length)
 
 #endif /* VERSION_MIN < 1060 */
 
+err:
   [pool release];
 }
 
@@ -121,7 +125,9 @@ char *get_clipboard_buffer(void)
     goto err;
 
   buf_len = [chrdata length];
-  buf = (char *)cmalloc(buf_len + 1);
+  buf = (char *)mzx_io_malloc(buf_len + 1);
+  if(!buf)
+    goto err;
 
   [chrdata getBytes:buf length:buf_len];
   buf[buf_len] = '\0';
