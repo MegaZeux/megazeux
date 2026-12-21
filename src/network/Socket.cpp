@@ -44,7 +44,9 @@ static platform_mutex gai_lock;
 int Socket::getaddrinfo_alt(const char *node, const char *service,
  const struct addrinfo *hints, struct addrinfo **res)
 {
-  struct addrinfo *r = NULL, *r_head = NULL;
+  struct addrinfo *r = NULL;
+  struct addrinfo *r_head = NULL;
+  struct addrinfo *r_prev;
   struct hostent *hostent;
   int i;
 
@@ -80,27 +82,32 @@ int Socket::getaddrinfo_alt(const char *node, const char *service,
   {
     struct sockaddr_in *addr;
 
-    if(r_head)
-    {
-      r->ai_next = (struct addrinfo *)cmalloc(sizeof(struct addrinfo));
-      r = r->ai_next;
-    }
-    else
-      r_head = r = (struct addrinfo *)cmalloc(sizeof(struct addrinfo));
+    r_prev = r;
+    r = (struct addrinfo *)mzx_io_calloc(1, sizeof(struct addrinfo));
+    if(!r)
+      break;
 
-    // Zero the fake addrinfo and fill out the essential fields
-    memset(r, 0, sizeof(struct addrinfo));
     r->ai_family = hostent->h_addrtype;
     r->ai_socktype = hints->ai_socktype;
     r->ai_protocol = hints->ai_protocol;
     r->ai_addrlen = sizeof(struct sockaddr_in);
-    r->ai_addr = (struct sockaddr *)cmalloc(r->ai_addrlen);
 
-    // Zero the fake ipv4 addr and fill our all of the fields
+    r->ai_addr = (struct sockaddr *)mzx_io_calloc(1, r->ai_addrlen);
+    if(!r->ai_addr)
+    {
+      free(r);
+      break;
+    }
+
     addr = (struct sockaddr_in *)r->ai_addr;
     memcpy(&addr->sin_addr.s_addr, hostent->h_addr_list[i], sizeof(uint32_t));
     addr->sin_family = r->ai_family;
     addr->sin_port = Socket::hton_short(atoi(service));
+
+    if(!r_head)
+      r_head = r;
+    if(r_prev)
+      r_prev->ai_next = r;
   }
 
   platform_mutex_unlock(&gai_lock);
@@ -771,7 +778,6 @@ void Socket::exit()
 
 #if defined(__WIN32__) || !defined(CONFIG_GETADDRINFO)
     platform_mutex_destroy(&gai_lock);
-    gai_lock = 0;
 #endif
   }
 }

@@ -65,14 +65,21 @@ static int threads_count;
 static int threads_max;
 static int init_ref_count;
 
-static void set_dns_thread_data(struct dns_data *data,
+static boolean set_dns_thread_data(struct dns_data *data,
  const char *node, const char *service, const struct addrinfo *hints)
 {
   size_t node_len = strlen(node) + 1;
   size_t service_len = strlen(service) + 1;
 
-  data->node = (char *)cmalloc(node_len);
-  data->service = (char *)cmalloc(service_len);
+  data->node = (char *)mzx_io_malloc(node_len);
+  data->service = (char *)mzx_io_malloc(service_len);
+  if(!data->node || !data->service)
+  {
+    free(data->node);
+    free(data->service);
+    return false;
+  }
+
   data->has_hints = false;
   memcpy(data->node, node, node_len);
   memcpy(data->service, service, service_len);
@@ -86,6 +93,7 @@ static void set_dns_thread_data(struct dns_data *data,
     data->has_hints = true;
   }
   data->res = NULL;
+  return true;
 }
 
 static void free_dns_thread_data(struct dns_data *data, boolean free_result)
@@ -207,7 +215,11 @@ int DNS::lookup(const char *node, const char *service,
     if(data->state == STATE_STANDBY)
     {
       trace("--DNS-- Using DNS thread %d.\n", i);
-      set_dns_thread_data(data, node, service, hints);
+      if(!set_dns_thread_data(data, node, service, hints))
+      {
+        trace("--DNS-- Failed to init DNS thread data, skipping.\n");
+        break;
+      }
       data->state = STATE_LOOKUP;
 
       LOCK(data);
@@ -258,7 +270,10 @@ boolean DNS::init(struct config_info *conf)
       threads_max = conf->update_host_count;
 #endif
 
-    threads = (struct dns_data *)ccalloc(threads_max, sizeof(struct dns_data));
+    threads = (struct dns_data *)mzx_io_calloc(threads_max, sizeof(struct dns_data));
+    if(!threads)
+      return false;
+
     threads_count = 0;
   }
   init_ref_count++;
