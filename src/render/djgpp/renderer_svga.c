@@ -28,6 +28,8 @@
 #include <go32.h>
 #undef delay
 
+#include <stdlib.h>
+
 #include "render_djgpp.h"
 #include "../render.h"
 #include "../render_layer.h"
@@ -114,8 +116,8 @@ static boolean svga_init_video(struct graphics_data *graphics,
   if(graphics->bits_per_pixel != 8 && graphics->bits_per_pixel != 16)
     graphics->bits_per_pixel = 16;
 
-  render_data.display = djgpp_display_adapter_detect();
-  if(render_data.display < DISPLAY_ADAPTER_VBE20)
+  render_data->display = djgpp_display_adapter_detect();
+  if(render_data->display < DISPLAY_ADAPTER_VBE20)
   {
     warn("Could not find VBE 2.0+-compatible graphics card!\n");
     return false;
@@ -128,7 +130,7 @@ static boolean svga_init_video(struct graphics_data *graphics,
   }
 
   reg.x.ax = 0x4F01; // get video mode information
-  reg.x.cx = render_data.mode;
+  reg.x.cx = render_data->mode;
   reg.x.di = __tb & 0xF; // transfer block
   reg.x.es = (__tb >> 4);
   __dpmi_int(0x10, &reg);
@@ -146,33 +148,33 @@ static boolean svga_init_video(struct graphics_data *graphics,
    * frames that will fit into video memory. If it's >=1, at least 2 images
    * will fit and double buffering can be enabled. */
   if(vbe.image_pages >= 1)
-    render_data.page_flip_ok = true;
+    render_data->page_flip_ok = true;
 
   size = graphics->resolution_height * vbe.pitch;
-  if(render_data.page_flip_ok)
+  if(render_data->page_flip_ok)
     size <<= 1;
 
-  render_data.ptr = (uint8_t *)djgpp_map_physical_memory(
-   vbe.linear_ptr, size, &render_data.mapping, &render_data.mapping_type);
-  if(!render_data.ptr)
+  render_data->ptr = (uint8_t *)djgpp_map_physical_memory(
+   vbe.linear_ptr, size, &render_data->mapping, &render_data->mapping_type);
+  if(!render_data->ptr)
   {
     warn("Could not map VESA video memory! (requested %ld bytes at %08lX for mode %04X)\n",
-     render_data.mapping.size, render_data.mapping.address, render_data.mode);
+     render_data->mapping.size, render_data->mapping.address, render_data->mode);
     return false;
   }
-  memset(render_data.ptr, 0, size);
+  memset(render_data->ptr, 0, size);
 
   x_offset = (graphics->resolution_width - SCREEN_PIX_W) / 2;
   y_offset = (graphics->resolution_height - SCREEN_PIX_H) / 2;
 
-  render_data.ptr += (vbe.pitch * y_offset) + ((vbe.bpp >> 3) * x_offset);
+  render_data->ptr += (vbe.pitch * y_offset) + ((vbe.bpp >> 3) * x_offset);
 
-  render_data.pitch = vbe.pitch;
-  if(render_data.page_flip_ok)
+  render_data->pitch = vbe.pitch;
+  if(render_data->page_flip_ok)
   {
-    render_data.ptr2 = render_data.ptr + (graphics->resolution_height * vbe.pitch);
-    render_data.line = 0;
-    render_data.line2 = graphics->resolution_height;
+    render_data->ptr2 = render_data->ptr + (graphics->resolution_height * vbe.pitch);
+    render_data->line = 0;
+    render_data->line2 = graphics->resolution_height;
   }
 
   return true;
