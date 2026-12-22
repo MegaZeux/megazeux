@@ -121,7 +121,7 @@ static boolean yuv_init_video(struct graphics_data *graphics,
  struct config_info *conf)
 {
   struct yuv_render_data *render_data =
-   (struct yuv_render_data *)cmalloc(sizeof(struct yuv_render_data));
+   (struct yuv_render_data *)mzx_io_malloc(sizeof(struct yuv_render_data));
   if(!render_data)
     return false;
 

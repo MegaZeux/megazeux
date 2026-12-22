@@ -62,7 +62,7 @@ static boolean softscale_init_video(struct graphics_data *graphics,
  struct config_info *conf)
 {
   struct softscale_render_data *render_data = (struct softscale_render_data *)
-   cmalloc(sizeof(struct softscale_render_data));
+   mzx_io_malloc(sizeof(struct softscale_render_data));
   if(!render_data)
     return false;
 
@@ -109,7 +109,8 @@ static boolean softscale_create_window(struct graphics_data *graphics,
     render_data->private_pitch = render_data->texture_width *
      SDL_BYTESPERPIXEL(render_data->sdl.texture_format);
 
-    tmp = crealloc(render_data->private_pixels, render_data->private_pitch * SCREEN_PIX_H);
+    tmp = mzx_io_realloc(render_data->private_pixels,
+     render_data->private_pitch * SCREEN_PIX_H);
     if(!tmp)
       goto err_free;
 
@@ -178,7 +179,7 @@ static void softscale_lock_texture(struct softscale_render_data *render_data,
     }
     else
     {
-      render_data->texture_pixels = render_data->private_pixels;
+      render_data->texture_pixels = (uint32_t *)render_data->private_pixels;
       render_data->texture_pitch = render_data->private_pitch;
     }
   }

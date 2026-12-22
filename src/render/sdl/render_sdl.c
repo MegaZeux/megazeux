@@ -879,7 +879,7 @@ boolean sdl_create_window_soft(struct graphics_data *graphics,
 #endif
 
     render_data->palette_colors =
-     (SDL_Color *)ccalloc(SMZX_PAL_SIZE, sizeof(SDL_Color));
+     (SDL_Color *)mzx_io_calloc(SMZX_PAL_SIZE, sizeof(SDL_Color));
     if(!render_data->palette_colors)
     {
       warn("Failed to allocate palette colors\n");
@@ -912,7 +912,7 @@ boolean sdl_create_window_soft(struct graphics_data *graphics,
   if(window->bits_per_pixel == 8)
   {
     render_data->palette_colors =
-     (SDL_Color *)ccalloc(SMZX_PAL_SIZE, sizeof(SDL_Color));
+     (SDL_Color *)mzx_io_calloc(SMZX_PAL_SIZE, sizeof(SDL_Color));
     if(!render_data->palette_colors)
       return false;
   }

@@ -155,7 +155,7 @@ static boolean gp2x_init_video(struct graphics_data *graphics,
  struct config_info *conf)
 {
   struct gp2x_render_data *render_data =
-   (struct gp2x_render_data *)cmalloc(sizeof(struct gp2x_render_data));
+   (struct gp2x_render_data *)mzx_io_malloc(sizeof(struct gp2x_render_data));
 
   if(!render_data)
     return false;

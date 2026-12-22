@@ -265,12 +265,16 @@ static boolean gx_init_video(struct graphics_data *graphics,
   u16 sw, sh;
   int i;
 
+  render_data =
+   (struct gx_render_data *)mzx_io_malloc(sizeof(struct gx_render_data));
+  if(!render_data)
+    return false;
+
   graphics->resolution_width = 640;
   graphics->resolution_height = 350;
   graphics->window_width = 640;
   graphics->window_height = 350;
 
-  render_data = cmalloc(sizeof(struct gx_render_data));
   graphics->render_data = render_data;
   graphics->ratio = conf->video_ratio;
   graphics->gl_vsync = conf->gl_vsync;
