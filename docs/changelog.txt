@@ -109,8 +109,16 @@ DEVELOPERS
   root instead of to src/utils/ and unit .build dirs.
 + Reorganized most platform-specific C/C++ code to subdirs of
   the src/ tree. (Some parts of the NDS port remain in arch/.)
-* Reorganized platform misc. code to src/platform/.
++ Reorganized architecture/algorithm code to src/algorithm/.
++ Reorganized event code to src/event/.
++ Reorganized platform misc. code to src/platform/.
 + Reorganized renderers to src/render/.
++ Added mzx_io_*alloc functions, which attempt to free VFS data
+  upon allocation failure, returning NULL if this fails (rather
+  than a fatal error). nostdc++ new/delete (and new std::nothrow
+  variants) now use these functions. Most code in the algorithm/
+  audio/event/io/network/platform/render dirs has been switched
+  to these functions, and now properly handles NULL.
 + Added --optimize-none (-O0) and --optimize-partial (-Og). If
   any --optimize option is provided, it overrides the default
   for both release and debug builds. --enable-lto now also works
@@ -125,8 +133,8 @@ DEVELOPERS
 + Added a main wrapper for Amiga and Amiga-likes to increase the
   stack size to 64k for MegaZeux, the utilities, and mzxunit.
 + Updated libxmp to 4.7.4.
-+ Updated dependency builder scripts: SDL3 3.4.4, SDL2 2.32.10,
-  libpng 1.6.57, libogg 1.3.6.
++ Updated dependency builder scripts: SDL3 3.4.22, SDL2 2.32.10,
+  libpng 1.6.59, libogg 1.3.6.
 
 
 June 9th, 2025 - MZX 2.93d
