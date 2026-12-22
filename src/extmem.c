@@ -515,7 +515,7 @@ static boolean RLE3_unpack(uint8_t * RESTRICT dest, size_t dest_len,
   const uint8_t *prev_block = NULL;
   size_t prev_len = 0;
   uint8_t prev_chr = 0;
-  size_t count;
+  size_t count = 0;
   size_t i = 0;
   size_t j = 0;
   uint8_t chr;
