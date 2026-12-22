@@ -71,12 +71,16 @@ static boolean xfb_init_video(struct graphics_data *graphics,
   int render_height;
   u32 black = rgb_to_yuy2(0, 0, 0);
 
+  render_data =
+   (struct xfb_render_data *)mzx_io_malloc(sizeof(struct xfb_render_data));
+  if(!render_data)
+    return false;
+
   graphics->resolution_width = SCREEN_PIX_W;
   graphics->resolution_height = SCREEN_PIX_H;
   graphics->window_width = SCREEN_PIX_W;
   graphics->window_height = SCREEN_PIX_H;
 
-  render_data = cmalloc(sizeof(struct xfb_render_data));
   graphics->render_data = render_data;
   graphics->ratio = conf->video_ratio;
   graphics->bits_per_pixel = 16;

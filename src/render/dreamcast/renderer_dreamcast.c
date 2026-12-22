@@ -59,6 +59,8 @@ static boolean dc_init_video(struct graphics_data *graphics,
   graphics->render_data = &render_data;
 
   render_data.texture = pvr_mem_malloc(1024 * 512 * 2);
+  if(!render_data.texture)
+    return false;
 
   // generate polygon header
   pvr_poly_cxt_txr(&cxt, PVR_LIST_OP_POLY, PVR_TXRFMT_NONTWIDDLED | PVR_TXRFMT_RGB565,

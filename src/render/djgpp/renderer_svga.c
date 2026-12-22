@@ -96,14 +96,18 @@ static boolean svga_try_modes(struct graphics_data *graphics)
 static boolean svga_init_video(struct graphics_data *graphics,
  struct config_info *conf)
 {
-  static struct svga_render_data render_data;
+  struct svga_render_data *render_data;
   struct vbe_mode_info vbe;
   int x_offset, y_offset;
   __dpmi_regs reg;
   uint32_t size;
 
-  memset(&render_data, 0, sizeof(struct svga_render_data));
-  graphics->render_data = &render_data;
+  render_data =
+   (struct svga_render_data *)mzx_io_calloc(1, sizeof(struct svga_render_data));
+  if(!render_data)
+    return false;
+
+  graphics->render_data = render_data;
 
   graphics->allow_resize = 0;
   graphics->bits_per_pixel = conf->force_bpp;
@@ -176,8 +180,12 @@ static boolean svga_init_video(struct graphics_data *graphics,
 
 static void svga_free_video(struct graphics_data *graphics)
 {
-  struct svga_render_data *render_data = graphics->render_data;
+  struct svga_render_data *render_data =
+   (struct svga_render_data *)graphics->render_data;
+
   djgpp_unmap_physical_memory(&render_data->mapping, &render_data->mapping_type);
+  free(render_data);
+
   /* Screen mode will be cleaned up on exit. */
 }
 

@@ -175,7 +175,7 @@ static boolean gl2_init_video(struct graphics_data *graphics,
  struct config_info *conf)
 {
   struct gl2_render_data *render_data =
-   (struct gl2_render_data *)cmalloc(sizeof(struct gl2_render_data));
+   (struct gl2_render_data *)mzx_io_malloc(sizeof(struct gl2_render_data));
 
   if(!render_data)
     return false;
@@ -196,9 +196,9 @@ static boolean gl2_init_video(struct graphics_data *graphics,
   if(conf->force_bpp == 16 || conf->force_bpp == 32)
     graphics->bits_per_pixel = conf->force_bpp;
 
-  // We want to deal internally with 32bit surfaces
-  render_data->pixels = (uint32_t *)cmalloc(sizeof(uint32_t) * GL_POWER_2_WIDTH *
-   GL_POWER_2_HEIGHT);
+  // Render internally in 32-bit color
+  render_data->pixels = (uint32_t *)mzx_io_malloc(sizeof(uint32_t) *
+   GL_POWER_2_WIDTH * GL_POWER_2_HEIGHT);
 
   if(!render_data->pixels)
     goto err_free_render_data;

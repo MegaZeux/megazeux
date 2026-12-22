@@ -372,7 +372,7 @@ static void glsl_verify_link(struct glsl_render_data *render_data,
 static char *glsl_load_string(const char *filename)
 {
   char *buffer = NULL;
-  unsigned long size;
+  int64_t size;
   vfile *vf;
 
   vf = vfopen_unsafe(filename, "rb");
@@ -380,13 +380,15 @@ static char *glsl_load_string(const char *filename)
     goto err_out;
 
   size = vfilelength(vf, false);
-  if(size <= 0)
+  if(size <= 0 || (uint64_t)size >= SIZE_MAX)
     goto err_close;
 
-  buffer = cmalloc(size + 1);
-  buffer[size] = '\0';
+  buffer = (char *)mzx_io_malloc(size + 1);
+  if(!buffer)
+    goto err_close;
 
-  if(vfread(buffer, size, 1, vf) != 1)
+  buffer[size] = '\0';
+  if(vfread(buffer, 1, size, vf) < (size_t)size)
   {
     free(buffer);
     buffer = NULL;
@@ -444,8 +446,7 @@ static GLuint glsl_load_shader(struct graphics_data *graphics,
     if(is_user_scaler)
     {
       // Try to load these from config before loading the default.
-
-      char *path = cmalloc(MAX_PATH);
+      char path[MAX_PATH];
       size_t path_len = path_clean_copy(path, MAX_PATH,
        mzx_res_get_by_id(GLSL_SHADER_SCALER_DIRECTORY));
 
@@ -477,8 +478,6 @@ static GLuint glsl_load_shader(struct graphics_data *graphics,
         debug("Failed to find shader '%s'; falling back to default\n", path);
         loaded_config = 0;
       }
-
-      free(path);
     }
 
     if(!loaded_config)
@@ -571,25 +570,19 @@ static GLuint glsl_load_program(struct graphics_data *graphics,
 {
   GLenum vertex, fragment;
   GLuint program = 0;
-  char *path;
-
-  path = cmalloc(MAX_PATH);
 
   vertex = glsl_load_shader(graphics, v_res, GL_VERTEX_SHADER);
   if(!vertex)
-    goto err_free_path;
+    return 0;
 
   fragment = glsl_load_shader(graphics, f_res, GL_FRAGMENT_SHADER);
   if(!fragment)
-    goto err_free_path;
+    return 0;
 
   program = glsl.glCreateProgram();
 
   glsl.glAttachShader(program, vertex);
   glsl.glAttachShader(program, fragment);
-
-err_free_path:
-  free(path);
   return program;
 }
 
@@ -686,7 +679,7 @@ static boolean glsl_init_video(struct graphics_data *graphics,
  struct config_info *conf)
 {
   struct glsl_render_data *render_data =
-   (struct glsl_render_data *)cmalloc(sizeof(struct glsl_render_data));
+   (struct glsl_render_data *)mzx_io_malloc(sizeof(struct glsl_render_data));
   if(!render_data)
     return false;
 
@@ -709,7 +702,7 @@ static boolean glsl_init_video(struct graphics_data *graphics,
     graphics->bits_per_pixel = conf->force_bpp;
 
   // Buffer for screen texture
-  render_data->pixels = (uint32_t *)cmalloc(sizeof(uint32_t) *
+  render_data->pixels = (uint32_t *)mzx_io_malloc(sizeof(uint32_t) *
    GL_POWER_2_WIDTH * GL_POWER_2_HEIGHT);
   render_data->conf = conf;
   if(!render_data->pixels)

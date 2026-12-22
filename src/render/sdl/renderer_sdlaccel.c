@@ -254,7 +254,7 @@ static boolean sdlaccel_init_video(struct graphics_data *graphics,
  struct config_info *conf)
 {
   struct sdlaccel_render_data *render_data =
-   (struct sdlaccel_render_data *)cmalloc(sizeof(struct sdlaccel_render_data));
+   (struct sdlaccel_render_data *)mzx_io_malloc(sizeof(struct sdlaccel_render_data));
 #ifdef THREADED_CHARSETS
   int i;
 #endif

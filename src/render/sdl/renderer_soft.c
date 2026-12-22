@@ -100,7 +100,7 @@ static boolean soft_init_video(struct graphics_data *graphics,
  struct config_info *conf)
 {
   struct soft_render_data *render_data =
-   (struct soft_render_data *)ccalloc(1, sizeof(struct soft_render_data));
+   (struct soft_render_data *)mzx_io_calloc(1, sizeof(struct soft_render_data));
   if(!render_data)
     return false;
 

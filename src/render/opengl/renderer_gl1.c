@@ -119,7 +119,7 @@ static boolean gl1_init_video(struct graphics_data *graphics,
  struct config_info *conf)
 {
   struct gl1_render_data *render_data =
-   (struct gl1_render_data *)cmalloc(sizeof(struct gl1_render_data));
+   (struct gl1_render_data *)mzx_io_malloc(sizeof(struct gl1_render_data));
 
   if(!render_data)
     goto err_out;
@@ -241,7 +241,8 @@ static boolean gl1_create_window(struct graphics_data *graphics,
   }
 #endif
 
-  render_data->pixels = (uint32_t *)cmalloc(sizeof(uint32_t) * SCREEN_PIX_W * SCREEN_PIX_H);
+  render_data->pixels =
+   (uint32_t *)mzx_io_malloc(sizeof(uint32_t) * SCREEN_PIX_W * SCREEN_PIX_H);
   if(!render_data->pixels)
   {
     gl_cleanup(graphics);

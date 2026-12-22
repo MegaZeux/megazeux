@@ -87,7 +87,7 @@ static boolean ega_init_video(struct graphics_data *graphics,
  struct config_info *conf)
 {
   struct ega_render_data *render_data =
-   (struct ega_render_data *)cmalloc(sizeof(struct ega_render_data));
+   (struct ega_render_data *)mzx_io_malloc(sizeof(struct ega_render_data));
   int display, sel;
   uint8_t sel_desc[8];
 
