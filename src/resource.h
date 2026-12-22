@@ -18,8 +18,8 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
-#ifndef MEGAZEUX_UTIL_H
-#define MEGAZEUX_UTIL_H
+#ifndef MEGAZEUX_RESOURCE_H
+#define MEGAZEUX_RESOURCE_H
 
 #include "compat.h"
 
@@ -72,4 +72,4 @@ MZX_LIBCORE const char *mzx_resource_get_by_id(enum resource_id id);
 
 MEGAZEUX_END_DECLS
 
-#endif /* MEGAZEUX_UTIL_H */
+#endif /* MEGAZEUX_RESOURCE_H */

@@ -28,7 +28,7 @@
 #include "../render_layer.h"
 #include "../renderers.h"
 
-#include "../../util.h" /* mzx_res */
+#include "../../resource.h"
 #include "../../io/path.h"
 #include "../../io/vio.h"
 #include "../../platform/log.h"

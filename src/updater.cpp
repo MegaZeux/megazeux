@@ -24,8 +24,8 @@
 #include "error.h"
 #include "graphics.h"
 #include "helpsys.h"
+#include "resource.h"
 #include "updater.h"
-#include "util.h" /* mzx_res */
 #include "window.h"
 #include "algorithm/string_sep.h"
 #include "io/memfile.h"

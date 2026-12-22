@@ -60,6 +60,7 @@ core_cobjs := \
   ${core_obj}/legacy_robot.o      \
   ${core_obj}/legacy_world.o      \
   ${core_obj}/mzm.o               \
+  ${core_obj}/resource.o          \
   ${core_obj}/robot.o             \
   ${core_obj}/run_robot.o         \
   ${core_obj}/scrdisp.o           \
@@ -67,7 +68,6 @@ core_cobjs := \
   ${core_obj}/sfx.o               \
   ${core_obj}/sprite.o            \
   ${core_obj}/str.o               \
-  ${core_obj}/util.o              \
   ${core_obj}/window.o            \
   ${core_obj}/world.o             \
 

@@ -25,8 +25,8 @@
 #include "error.h"
 #include "game.h"
 #include "graphics.h"
+#include "resource.h"
 #include "settings.h"
-#include "util.h" /* mzx_res */
 #include "window.h"
 #include "world_struct.h"
 

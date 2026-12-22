@@ -18,7 +18,7 @@
  */
 
 #include "about.h"
-#include "util.h" /* mzx_res */
+#include "resource.h"
 #include "window.h"
 #include "algorithm/arch.h"
 #include "algorithm/arch_features.h"

@@ -41,8 +41,8 @@
 #include "graphics.h"
 #include "helpsys.h"
 #include "idput.h"
+#include "resource.h"
 #include "sfx.h"
-#include "util.h" /* mzx_res */
 #include "window.h"
 #include "world.h"
 #include "algorithm/rng.h"

@@ -27,7 +27,7 @@
 #include "graphics.h"
 
 #include "../graphics.h"
-#include "../util.h" /* mzx_res */
+#include "../resource.h"
 #include "../io/vio.h"
 
 #include <stdint.h>

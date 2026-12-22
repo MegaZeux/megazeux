@@ -36,6 +36,7 @@
 #include "configure.h"
 #include "error.h"
 #include "graphics.h"
+#include "resource.h"
 #include "world.h"
 #include "algorithm/arch.h"
 #include "io/image_png.h"
@@ -50,8 +51,6 @@
 #ifdef CONFIG_SDL
 #include "platform/sdl/SDLmzx.h"
 #endif // CONFIG_SDL
-
-#include "util.h" /* mzx_res */
 
 #define CURSOR_BLINK_RATE 115
 

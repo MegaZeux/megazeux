@@ -23,7 +23,7 @@
 #include <string.h>
 #include <time.h>
 
-#include "util.h"
+#include "resource.h"
 #include "io/path.h"
 #include "io/vio.h"
 #include "platform/log.h"

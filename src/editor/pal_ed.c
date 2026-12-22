@@ -29,7 +29,7 @@
 #include "../data.h"
 #include "../graphics.h"
 #include "../intake_num.h"
-#include "../util.h" /* mzx_res */
+#include "../resource.h"
 #include "../window.h"
 #include "../io/vio.h"
 
