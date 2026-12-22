@@ -36,6 +36,7 @@
 #include "configure.h"
 #include "error.h"
 #include "graphics.h"
+#include "resource.h"
 #include "world.h"
 #include "algorithm/arch.h"
 #include "io/image_png.h"
@@ -50,8 +51,6 @@
 #ifdef CONFIG_SDL
 #include "platform/sdl/SDLmzx.h"
 #endif // CONFIG_SDL
-
-#include "util.h" /* mzx_res */
 
 #define CURSOR_BLINK_RATE 115
 
@@ -919,7 +918,7 @@ void set_screen_mode(unsigned int mode)
         }
       }
       set_palette_intensity(100);
-      load_palette(mzx_res_get_by_id(SMZX_PAL));
+      load_palette(mzx_resource_get_by_id(SMZX_PAL));
       graphics.default_smzx_loaded = true;
     }
   }
@@ -1600,9 +1599,9 @@ boolean init_video(struct config_info *conf, const char *caption)
     }
   }
 
-  ec_load_set_secondary(mzx_res_get_by_id(MZX_DEFAULT_CHR),
+  ec_load_set_secondary(mzx_resource_get_by_id(MZX_DEFAULT_CHR),
    graphics.default_charset);
-  ec_load_set_secondary(mzx_res_get_by_id(MZX_EDIT_CHR),
+  ec_load_set_secondary(mzx_resource_get_by_id(MZX_EDIT_CHR),
    graphics.charset + (PROTECTED_CHARSET_POSITION * CHAR_SIZE));
 
   ec_clear_set();
@@ -1686,7 +1685,7 @@ unsigned video_create_window(void)
   {
     window->is_init = true;
     video_set_window_caption(window, graphics.default_caption);
-    video_set_window_icon(window, mzx_res_get_by_id(MZX_ICON_PNG));
+    video_set_window_icon(window, mzx_resource_get_by_id(MZX_ICON_PNG));
 
     // Make sure a BPP was selected by the renderer (if applicable).
     if(window->bits_per_pixel == BPP_AUTO)

@@ -18,7 +18,7 @@
  */
 
 #include "about.h"
-#include "util.h" /* mzx_res */
+#include "resource.h"
 #include "window.h"
 #include "algorithm/arch.h"
 #include "algorithm/arch_features.h"
@@ -271,7 +271,7 @@ static const char *get_license_dir(char *license_dir, size_t len)
 {
   if(!path_is_absolute(LICENSEDIR))
   {
-    const char *exec_dir = mzx_res_get_by_id(MZX_EXECUTABLE_DIR);
+    const char *exec_dir = mzx_resource_get_by_id(MZX_EXECUTABLE_DIR);
     if(!exec_dir)
       return "";
 

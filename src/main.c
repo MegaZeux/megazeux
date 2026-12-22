@@ -41,8 +41,8 @@
 #include "graphics.h"
 #include "helpsys.h"
 #include "idput.h"
+#include "resource.h"
 #include "sfx.h"
-#include "util.h" /* mzx_res */
 #include "window.h"
 #include "world.h"
 #include "algorithm/rng.h"
@@ -221,13 +221,13 @@ int main(int argc, char *argv[])
     argc = 1;
   }
 
-  if(mzx_res_init(argv[0], is_editor()))
+  if(mzx_resource_init(argv[0], is_editor()))
     goto err_free_res;
 
   // Figure out where all configuration files should be loaded
   // form. For game.cnf, et al this should eventually be wrt
   // the game directory, not the config.txt's path.
-  path_get_directory(config_dir, MAX_PATH, mzx_res_get_by_id(CONFIG_TXT));
+  path_get_directory(config_dir, MAX_PATH, mzx_resource_get_by_id(CONFIG_TXT));
 
   // Move into the configuration file's directory so that any
   // "include" statements are done wrt this path. Move back
@@ -236,7 +236,7 @@ int main(int argc, char *argv[])
 
   default_config();
   default_editor_config();
-  set_config_from_file(SYSTEM_CNF, mzx_res_get_by_id(CONFIG_TXT));
+  set_config_from_file(SYSTEM_CNF, mzx_resource_get_by_id(CONFIG_TXT));
   set_config_from_command_line(&argc, argv);
   conf = get_config();
 
@@ -320,7 +320,7 @@ int main(int argc, char *argv[])
   default_scroll_values(&mzx_world);
 
 #ifdef CONFIG_HELPSYS
-  help_open(&mzx_world, mzx_res_get_by_id(MZX_HELP_FIL));
+  help_open(&mzx_world, mzx_resource_get_by_id(MZX_HELP_FIL));
 #endif
 
   snprintf(curr_file, MAX_PATH, "%s", conf->startup_file);
@@ -387,7 +387,7 @@ err_free_res:
 #ifdef CONFIG_STDIO_REDIRECT
   redirect_stdio_exit();
 #endif
-  mzx_res_free();
+  mzx_resource_free();
   platform_quit();
 err_out:
 #ifdef CONFIG_DJGPP

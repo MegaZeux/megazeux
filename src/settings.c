@@ -25,8 +25,8 @@
 #include "error.h"
 #include "game.h"
 #include "graphics.h"
+#include "resource.h"
 #include "settings.h"
-#include "util.h" /* mzx_res */
 #include "window.h"
 #include "world_struct.h"
 
@@ -199,7 +199,7 @@ void game_settings(struct world *mzx_world)
         else
           strcpy(shader_default_text, "<default: semisoft>");
       }
-      strcpy(shader_path, mzx_res_get_by_id(GLSL_SHADER_SCALER_DIRECTORY));
+      strcpy(shader_path, mzx_resource_get_by_id(GLSL_SHADER_SCALER_DIRECTORY));
 
       elements[ok_pos] = construct_file_selector(3, 13 + y_offset_buttons,
        "Scaling shader-", "Choose a scaling shader...", shader_exts,

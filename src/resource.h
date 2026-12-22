@@ -18,8 +18,8 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
-#ifndef MEGAZEUX_UTIL_H
-#define MEGAZEUX_UTIL_H
+#ifndef MEGAZEUX_RESOURCE_H
+#define MEGAZEUX_RESOURCE_H
 
 #include "compat.h"
 
@@ -66,10 +66,10 @@ enum resource_id
 #define GLSL_SHADER_RES_COUNT (GLSL_SHADER_RES_LAST - GLSL_SHADER_RES_FIRST + 1)
 #endif
 
-MZX_LIBCORE int mzx_res_init(const char *argv0, boolean editor);
-MZX_LIBCORE void mzx_res_free(void);
-MZX_LIBCORE const char *mzx_res_get_by_id(enum resource_id id);
+MZX_LIBCORE int mzx_resource_init(const char *argv0, boolean editor);
+MZX_LIBCORE void mzx_resource_free(void);
+MZX_LIBCORE const char *mzx_resource_get_by_id(enum resource_id id);
 
 MEGAZEUX_END_DECLS
 
-#endif /* MEGAZEUX_UTIL_H */
+#endif /* MEGAZEUX_RESOURCE_H */

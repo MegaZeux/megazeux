@@ -19,31 +19,18 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
-#include <sys/stat.h>
-#include <ctype.h>
-#include <time.h>
-
-// Must include after <time.h> (MSVC bug)
-#include "util.h"
-
-#ifndef _MSC_VER
-#include <unistd.h>
-#endif
-
-#include <inttypes.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
-#ifdef __WIN32__
-#include "io/vio_win32.h" // for windows.h, WIDE_PATHS, and utf16_to_utf8
-#endif
-
-#include "const.h" // for MAX_PATH
-#include "error.h"
-#include "io/alloc.h"
+#include "resource.h"
 #include "io/path.h"
 #include "io/vio.h"
 #include "platform/log.h"
+
+#ifdef _WIN32
+#include "io/vio_win32.h" // for windows.h, WIDE_PATHS, and utf16_to_utf8
+#endif
 
 struct mzx_resource
 {
@@ -106,7 +93,7 @@ static struct mzx_resource mzx_res[] =
 // Determine the executable dir.
 static ssize_t find_executable_dir(char *dest, size_t dest_len, const char *argv0)
 {
-#ifdef __WIN32__
+#ifdef _WIN32
   {
     // Windows may not reliably give a full path in argv[0]. Fortunately,
     // there's a Windows solution for this.
@@ -162,24 +149,27 @@ static ssize_t find_executable_dir(char *dest, size_t dest_len, const char *argv
   return 0;
 }
 
-int mzx_res_init(const char *argv0, boolean editor)
+int mzx_resource_init(const char *argv0, boolean editor)
 {
   int i;
-  ssize_t bin_path_len;
+  ssize_t bin_path_len = 0;
   struct stat file_info;
   char *full_path;
   char *bin_path;
-  char *p_dir;
+  char p_dir[MAX_PATH];
   int ret = 0;
 
-  bin_path = cmalloc(MAX_PATH);
-  p_dir = cmalloc(MAX_PATH);
+  bin_path = (char *)mzx_io_malloc(MAX_PATH);
 
-  bin_path_len = find_executable_dir(bin_path, MAX_PATH, argv0);
+  if(bin_path)
+    bin_path_len = find_executable_dir(bin_path, MAX_PATH, argv0);
+
   if(bin_path_len > 0)
   {
     // Shrink the allocation...
-    bin_path = crealloc(bin_path, bin_path_len + 1);
+    void *tmp = mzx_io_realloc(bin_path, bin_path_len + 1);
+    if(tmp)
+      bin_path = (char *)tmp;
   }
   else
   {
@@ -216,7 +206,9 @@ int mzx_res_init(const char *argv0, boolean editor)
     if(mzx_res[i].base_name[0] == '/')
     {
       full_path_len = base_name_len + 1;
-      full_path = cmalloc(full_path_len);
+      full_path = (char *)mzx_io_malloc(full_path_len);
+      if(!full_path)
+        continue;
 
       if(path_clean_copy(full_path, full_path_len,
        mzx_res[i].base_name) > 0)
@@ -241,7 +233,9 @@ int mzx_res_init(const char *argv0, boolean editor)
     p_dir_len = strlen(p_dir);
 
     full_path_len = p_dir_len + base_name_len + 2;
-    full_path = cmalloc(full_path_len);
+    full_path = (char *)mzx_io_malloc(full_path_len);
+    if(!full_path)
+      continue;
 
     // The provided buffer should always be big enough, but check anyway.
     if(path_join(full_path, full_path_len, p_dir, mzx_res[i].base_name) > 0)
@@ -262,7 +256,9 @@ int mzx_res_init(const char *argv0, boolean editor)
       if(!vstat(mzx_res[i].base_name, &file_info))
       {
         full_path_len = bin_path_len + base_name_len + 2;
-        full_path = cmalloc(full_path_len);
+        full_path = (char *)mzx_io_malloc(full_path_len);
+        if(!full_path)
+          continue;
 
         // The provided buffer should always be big enough, but check anyway.
         if(path_join(full_path, full_path_len, bin_path, mzx_res[i].base_name) > 0)
@@ -307,11 +303,10 @@ int mzx_res_init(const char *argv0, boolean editor)
       trace("--RES-- %d -> %s\n", i, mzx_res[i].path);
   }
 
-  free(p_dir);
   return ret;
 }
 
-void mzx_res_free(void)
+void mzx_resource_free(void)
 {
   int i;
   for(i = 0; i < END_RESOURCE_ID_T; i++)
@@ -324,7 +319,7 @@ void mzx_res_free(void)
 static unsigned char copy_buffer[COPY_BUFFER_SIZE];
 #endif
 
-const char *mzx_res_get_by_id(enum resource_id id)
+const char *mzx_resource_get_by_id(enum resource_id id)
 {
 #ifdef USERCONFFILE
   static char userconfpath[MAX_PATH];
@@ -334,11 +329,7 @@ const char *mzx_res_get_by_id(enum resource_id id)
 
     // Special handling for CONFIG_TXT to allow for user
     // configuration files
-#ifdef CONFIG_PSVITA
-    snprintf(userconfpath, MAX_PATH, "%s", USERCONFFILE);
-#else
     snprintf(userconfpath, MAX_PATH, "%s/%s", getenv("HOME"), USERCONFFILE);
-#endif
 
     // Check if the file can be opened for reading
     vf = vfopen_unsafe(userconfpath, "rb");
