@@ -66,9 +66,9 @@ enum resource_id
 #define GLSL_SHADER_RES_COUNT (GLSL_SHADER_RES_LAST - GLSL_SHADER_RES_FIRST + 1)
 #endif
 
-MZX_LIBCORE int mzx_res_init(const char *argv0, boolean editor);
-MZX_LIBCORE void mzx_res_free(void);
-MZX_LIBCORE const char *mzx_res_get_by_id(enum resource_id id);
+MZX_LIBCORE int mzx_resource_init(const char *argv0, boolean editor);
+MZX_LIBCORE void mzx_resource_free(void);
+MZX_LIBCORE const char *mzx_resource_get_by_id(enum resource_id id);
 
 MEGAZEUX_END_DECLS
 

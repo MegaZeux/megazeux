@@ -448,7 +448,7 @@ static GLuint glsl_load_shader(struct graphics_data *graphics,
       // Try to load these from config before loading the default.
       char path[MAX_PATH];
       size_t path_len = path_clean_copy(path, MAX_PATH,
-       mzx_res_get_by_id(GLSL_SHADER_SCALER_DIRECTORY));
+       mzx_resource_get_by_id(GLSL_SHADER_SCALER_DIRECTORY));
 
       switch(res)
       {
@@ -487,10 +487,11 @@ static GLuint glsl_load_shader(struct graphics_data *graphics,
       if(res == GLSL_SHADER_SCALER_FRAG)
         glsl_set_scaling_shader(graphics, NULL);
 
-      source_cache[index] = glsl_load_string(mzx_res_get_by_id(res));
+      source_cache[index] = glsl_load_string(mzx_resource_get_by_id(res));
       if(!source_cache[index])
       {
-        warn("Failed to find required shader '%s'\n", mzx_res_get_by_id(res));
+        warn("Failed to find required shader '%s'\n",
+         mzx_resource_get_by_id(res));
         return 0;
       }
     }
@@ -511,8 +512,7 @@ static GLuint glsl_load_shader(struct graphics_data *graphics,
     while((pos = strstr(pos, "#version 110")))
     {
       debug("Found '#version 110' at %d in %s; commenting out\n",
-       (int)(pos - source_cache[index]),
-       mzx_res_get_by_id(res));
+       (int)(pos - source_cache[index]), mzx_resource_get_by_id(res));
       pos[0] = '/';
       pos[1] = '/';
     }
@@ -557,7 +557,8 @@ static GLuint glsl_load_shader(struct graphics_data *graphics,
     }
     else
     {
-      warn("Required shader '%s' failed to compile.\n", mzx_res_get_by_id(res));
+      warn("Required shader '%s' failed to compile.\n",
+       mzx_resource_get_by_id(res));
       return 0;
     }
   }

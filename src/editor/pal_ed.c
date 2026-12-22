@@ -2292,7 +2292,7 @@ static void init_pal_ed_palettes(struct pal_ed_context *pal_ed)
     else
     {
       // Load the external SMZX palette.
-      vfile *vf = vfopen_unsafe(mzx_res_get_by_id(SMZX_PAL), "rb");
+      vfile *vf = vfopen_unsafe(mzx_resource_get_by_id(SMZX_PAL), "rb");
       if(vf)
       {
         if(!vfread(temp_palette, sizeof(temp_palette), 1, vf))
@@ -2386,7 +2386,7 @@ static boolean pal_ed_key(context *ctx, int *key)
         // SMZX modes 2 and 3 need the externally stored SMZX palette
         else
         {
-          load_palette(mzx_res_get_by_id(SMZX_PAL));
+          load_palette(mzx_resource_get_by_id(SMZX_PAL));
         }
 
         rebuild_palette(pal_ed->internal_palette);

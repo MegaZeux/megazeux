@@ -184,10 +184,10 @@ void ec_read_block(uint8_t offset, uint8_t charset,
 
 void load_editor_charsets(void)
 {
-  ec_load_set_secondary(mzx_res_get_by_id(MZX_ASCII_CHR), ascii_charset);
-  ec_load_set_secondary(mzx_res_get_by_id(MZX_BLANK_CHR), blank_charset);
-  ec_load_set_secondary(mzx_res_get_by_id(MZX_SMZX_CHR),  smzx_charset);
-  ec_load_set_secondary(mzx_res_get_by_id(MZX_SMZX2_CHR), smzx_charset2);
+  ec_load_set_secondary(mzx_resource_get_by_id(MZX_ASCII_CHR), ascii_charset);
+  ec_load_set_secondary(mzx_resource_get_by_id(MZX_BLANK_CHR), blank_charset);
+  ec_load_set_secondary(mzx_resource_get_by_id(MZX_SMZX_CHR),  smzx_charset);
+  ec_load_set_secondary(mzx_resource_get_by_id(MZX_SMZX2_CHR), smzx_charset2);
 }
 
 void ec_load_smzx(void)

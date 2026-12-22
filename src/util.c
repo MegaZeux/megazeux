@@ -162,7 +162,7 @@ static ssize_t find_executable_dir(char *dest, size_t dest_len, const char *argv
   return 0;
 }
 
-int mzx_res_init(const char *argv0, boolean editor)
+int mzx_resource_init(const char *argv0, boolean editor)
 {
   int i;
   ssize_t bin_path_len;
@@ -311,7 +311,7 @@ int mzx_res_init(const char *argv0, boolean editor)
   return ret;
 }
 
-void mzx_res_free(void)
+void mzx_resource_free(void)
 {
   int i;
   for(i = 0; i < END_RESOURCE_ID_T; i++)
@@ -324,7 +324,7 @@ void mzx_res_free(void)
 static unsigned char copy_buffer[COPY_BUFFER_SIZE];
 #endif
 
-const char *mzx_res_get_by_id(enum resource_id id)
+const char *mzx_resource_get_by_id(enum resource_id id)
 {
 #ifdef USERCONFFILE
   static char userconfpath[MAX_PATH];

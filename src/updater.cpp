@@ -596,7 +596,7 @@ static boolean cancel_cb(void)
 
 static boolean swivel_current_dir(boolean have_video)
 {
-  const char *executable_dir = mzx_res_get_by_id(MZX_EXECUTABLE_DIR);
+  const char *executable_dir = mzx_resource_get_by_id(MZX_EXECUTABLE_DIR);
   char base_path[MAX_PATH];
 
   if(!executable_dir)
@@ -1250,8 +1250,8 @@ static UpdaterInit::StatusValue updater_init_safety_checks()
    * If they aren't, this is probably the same as above. Use the protected
    * charset to test this (though this really should apply to all assets).
    */
-  const char *executable_dir = mzx_res_get_by_id(MZX_EXECUTABLE_DIR);
-  const char *edit_chr = mzx_res_get_by_id(MZX_EDIT_CHR);
+  const char *executable_dir = mzx_resource_get_by_id(MZX_EXECUTABLE_DIR);
+  const char *edit_chr = mzx_resource_get_by_id(MZX_EDIT_CHR);
   size_t len = strlen(executable_dir);
   if(strncmp(executable_dir, edit_chr, len))
     return UpdaterInit::INCOMPATIBLE_ASSETS;

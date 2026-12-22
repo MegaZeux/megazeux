@@ -815,7 +815,7 @@ static void load_gamecontrollerdb(void)
 
   if(!gamecontrollerdb_loaded)
   {
-    const char *path = mzx_res_get_by_id(GAMECONTROLLERDB_TXT);
+    const char *path = mzx_resource_get_by_id(GAMECONTROLLERDB_TXT);
 
     if(path)
     {
