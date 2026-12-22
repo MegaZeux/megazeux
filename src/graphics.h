@@ -122,7 +122,8 @@ struct video_layer
   int x, y;
   struct char_element *data;
 #if defined(CONFIG_3DS)
-  void *platform_layer_data;
+  /* Renderer-managed data; must be freed + NULLed by renderer::free_video. */
+  void *renderer_layer_data;
 #endif /* CONFIG_3DS */
   int draw_order;
   int transparent_col;

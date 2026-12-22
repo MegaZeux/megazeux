@@ -3,6 +3,7 @@
  * Copyright (C) 2004-2006 Gilead Kutnick <exophase@adelphia.net>
  * Copyright (C) 2007 Alistair John Strachan <alistair@devzero.co.uk>
  * Copyright (C) 2007 Alan Williams <mralert@gmail.com>
+ * Copyright (C) 2018-2026 Alice Rowan <petrifiedrowan@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as
@@ -37,6 +38,20 @@
 
 //#define RDR_DEBUG
 
+#define CTR_TOP_WIDTH (gfxIsWide() ? 800 : 400)
+//#define CTR_TOP_HEIGHT 240
+#define CTR_CHAR_H 16
+#define CTR_TEXTURE_WIDTH 1024
+#define CTR_TEXTURE_CHARS_ROW (CTR_TEXTURE_WIDTH / CHAR_W)
+#define CTR_TEXTURE_HEIGHT ((FULL_CHARSET_SIZE / CTR_TEXTURE_CHARS_ROW) * CTR_CHAR_H)
+#define CTR_LAYER_MAX (LAYER_DRAWORDER_MAX + 101)
+#define CTR_LAYER_CURSOR (LAYER_DRAWORDER_MAX + 50)
+#define CTR_LAYER_MOUSE (LAYER_DRAWORDER_MAX + 75)
+
+static constexpr size_t ctr_mzx_arrays = 2;
+static constexpr size_t ctr_smzx_arrays = 4;
+static constexpr size_t ctr_max_num_arrays = MZX_MAX(ctr_mzx_arrays, ctr_smzx_arrays);
+
 struct ctr_shader_data
 {
   DVLB_s *dvlb;
@@ -47,7 +62,8 @@ struct ctr_shader_data
 
 struct ctr_layer
 {
-  unsigned int w, h, mode;
+  unsigned w;
+  unsigned h;
   float z;
   int draw_order;
   boolean has_background_texture;
@@ -76,34 +92,38 @@ struct linear_ptr_list_entry
   struct linear_ptr_list_entry *next;
 };
 
-#define CTR_TOP_WIDTH (gfxIsWide() ? 800 : 400)
-//#define CTR_TOP_HEIGHT 240
-#define CTR_CHAR_H 16
-#define CTR_TEXTURE_WIDTH 1024
-#define CTR_TEXTURE_CHARS_ROW (CTR_TEXTURE_WIDTH / CHAR_W)
-#define CTR_TEXTURE_HEIGHT ((FULL_CHARSET_SIZE / CTR_TEXTURE_CHARS_ROW) * CTR_CHAR_H)
-#define CTR_LAYER_MAX (LAYER_DRAWORDER_MAX + 101)
-#define CTR_LAYER_CURSOR (LAYER_DRAWORDER_MAX + 50)
-#define CTR_LAYER_MOUSE (LAYER_DRAWORDER_MAX + 75)
-
 struct ctr_render_data
 {
-  C3D_Tex charset[5], charset_vram[5];
+  C3D_Tex charset[5];
+  C3D_Tex charset_vram[5];
   u8 charset_dirty_set;
   u8 charset_dirty[NUM_CHARSETS * 2];
-  boolean rendering_frame, checked_frame;
-  struct ctr_shader_data shader_2d, shader_playfield;
+  boolean rendering_frame;
+  boolean checked_frame;
+  struct ctr_shader_data shader_2d;
+  struct ctr_shader_data shader_playfield;
   C3D_Mtx projection;
   C3D_Tex playfield_tex;
-  C3D_TexEnv env_normal, env_no_texture, env_playfield, env_playfield_inv;
-  C3D_RenderTarget *playfield, *target_top, *target_bottom;
-  u8 cursor_on, mouse_on;
-  u32 last_focus_x, last_focus_y;
-  u32 focus_x, focus_y;
-  u32 layer_num;
+  C3D_TexEnv env_normal;
+  C3D_TexEnv env_no_texture;
+  C3D_TexEnv env_playfield;
+  C3D_TexEnv env_playfield_inv;
+  C3D_RenderTarget *playfield;
+  C3D_RenderTarget *target_top;
+  C3D_RenderTarget *target_bottom;
+  u8 cursor_on;
+  u8 mouse_on;
+  u32 last_focus_x;
+  u32 last_focus_y;
+  u32 focus_x;
+  u32 focus_y;
+
+  struct vertex *vertex_heap;
+  unsigned vertex_heap_alloc;
+  unsigned vertex_heap_len;
 };
 
-static u8 morton_lut[64] =
+static const u8 morton_lut[64] =
 {
   0x00, 0x01, 0x04, 0x05, 0x10, 0x11, 0x14, 0x15,
   0x02, 0x03, 0x06, 0x07, 0x12, 0x13, 0x16, 0x17,
@@ -115,7 +135,7 @@ static u8 morton_lut[64] =
   0x2a, 0x2b, 0x2e, 0x2f, 0x3a, 0x3b, 0x3e, 0x3f
 };
 
-static u8 morton_lut4[32] =
+static const u8 morton_lut4[32] =
 {
   0x00, 0x02, 0x08, 0x0a, 0x01, 0x03, 0x09, 0x0b,
   0x04, 0x06, 0x0c, 0x0e, 0x05, 0x07, 0x0d, 0x0f,
@@ -124,11 +144,11 @@ static u8 morton_lut4[32] =
 };
 
 // 2 char bits -> 8 texture bits
-static u8 bitmask_mzx[4] = { 0x00, 0xf0, 0x0f, 0xff };
+static const u8 bitmask_mzx[4] = { 0x00, 0xf0, 0x0f, 0xff };
 
 // 4 char bits -> 8 texture bits
 // bitmask_smzx[layer, 0-3][bits]
-static u8 bitmask_smzx[4][16] =
+static const u8 bitmask_smzx[4][16] =
 {
   { 0xff, 0x0f, 0x0f, 0x0f, 0xf0, 0x00, 0x00, 0x00,
     0xf0, 0x00, 0x00, 0x00, 0xf0, 0x00, 0x00, 0x00 },
@@ -140,7 +160,11 @@ static u8 bitmask_smzx[4][16] =
     0x00, 0x00, 0x00, 0xf0, 0x0f, 0x0f, 0x0f, 0xff }
 };
 
-static size_t ctr_png_read_fn(void * RESTRICT dest, size_t count, void * RESTRICT handle)
+static boolean wide_requested = false;
+static boolean wide_new_state;
+
+static size_t ctr_png_read_fn(void * RESTRICT dest, size_t count,
+ void * RESTRICT handle)
 {
   return vfread(dest, 1, count, (vfile *)handle);
 }
@@ -156,7 +180,9 @@ static boolean ctr_png_alloc_fn(uint32_t width, uint32_t height,
    (width & (width - 1)) || (height & (height - 1)))
     return false;
 
-  tex = (C3D_Tex *)ccalloc(1, sizeof(C3D_Tex));
+  tex = (C3D_Tex *)mzx_io_calloc(1, sizeof(C3D_Tex));
+  if(!tex)
+    return false;
 
   if(!C3D_TexInit(tex, width, height, GPU_RGBA8))
   {
@@ -195,7 +221,9 @@ C3D_Tex *ctr_load_png(const char *name)
 
   C3D_TexSetWrap(output, GPU_CLAMP_TO_BORDER, GPU_CLAMP_TO_BORDER);
   data = (u32 *)output->data;
-  dataBuf = (u32 *)clinearAlloc(output->size, 0x10);
+  dataBuf = (u32 *)linearMemAlign(output->size, 0x10);
+  if(!dataBuf)
+    return NULL;
 
   for(i = 0; i < output->size >> 2; i++)
     dataBuf[i] = __builtin_bswap32(data[i]);
@@ -228,12 +256,15 @@ static inline void ctr_set_2d_projection(struct ctr_render_data *render_data,
  int width, int height, boolean tilt)
 {
   if(tilt)
-    Mtx_OrthoTilt(&render_data->projection, 0, width, height, 0, -1.0, CTR_LAYER_MAX,
-     true);
-
+  {
+    Mtx_OrthoTilt(&render_data->projection, 0, width, height, 0, -1.0,
+     CTR_LAYER_MAX, true);
+  }
   else
-    Mtx_Ortho(&render_data->projection, 0, width, 0, height, -1.0, CTR_LAYER_MAX,
-     true);
+  {
+    Mtx_Ortho(&render_data->projection, 0, width, 0, height, -1.0,
+     CTR_LAYER_MAX, true);
+  }
 }
 
 static inline void ctr_set_2d_projection_screen(
@@ -248,14 +279,13 @@ static void ctr_bind_shader(struct ctr_shader_data *shader)
   C3D_SetAttrInfo(&shader->attr);
 }
 
-static inline void ctr_prepare_2d(struct ctr_render_data *render_data,
- struct vertex *array)
+static inline void ctr_prepare_2d(struct ctr_render_data *render_data)
 {
   C3D_BufInfo *bufInfo;
 
   bufInfo = C3D_GetBufInfo();
   BufInfo_Init(bufInfo);
-  BufInfo_Add(bufInfo, array, sizeof(struct vertex), 4, 0x3210);
+  BufInfo_Add(bufInfo, render_data->vertex_heap, sizeof(struct vertex), 4, 0x3210);
 
   ctr_bind_shader(&render_data->shader_2d);
   C3D_FVUnifMtx4x4(GPU_GEOMETRY_SHADER, render_data->shader_2d.proj_loc,
@@ -278,9 +308,6 @@ static inline void ctr_prepare_playfield(struct ctr_render_data *render_data,
    (float) xo, (float) yo, z, 0.0f);
 }
 
-static int vertex_heap_pos = 0, vertex_heap_len = 0;
-static struct vertex *vertex_heap;
-
 void ctr_draw_2d_texture(struct ctr_render_data *render_data, C3D_Tex *texture,
  int tx, int ty, int tw, int th,
  float x, float y, float w, float h, float z, u32 color, boolean flipy)
@@ -293,26 +320,28 @@ void ctr_draw_2d_texture(struct ctr_render_data *render_data, C3D_Tex *texture,
     th = -th;
   }
 
-  if(vertex_heap_len == 0)
+  if(!render_data->vertex_heap ||
+   render_data->vertex_heap_len >= render_data->vertex_heap_alloc)
   {
-    vertex_heap_len = 64;
-    vertex_heap = (struct vertex *)clinearAlloc(sizeof(struct vertex) * vertex_heap_len, 0x80);
-  }
-  else
+    size_t new_alloc =
+     render_data->vertex_heap_alloc ? render_data->vertex_heap_alloc * 2 : 64;
+    void *tmp = linearMemAlign(new_alloc * sizeof(struct vertex), 0x80);
+    if(!tmp)
+      return;
 
-  if(vertex_heap_pos + 1 > vertex_heap_len)
-  {
-    struct vertex *vertex_heap_new =
-     (struct vertex *)clinearAlloc(sizeof(struct vertex) * vertex_heap_len * 2, 0x80);
-    memcpy(vertex_heap_new, vertex_heap,
-     sizeof(struct vertex) * vertex_heap_len);
-    vertex_heap_len *= 2;
-    linearFree(vertex_heap);
-    vertex_heap = vertex_heap_new;
+    if(render_data->vertex_heap)
+    {
+      memcpy(tmp, render_data->vertex_heap,
+       render_data->vertex_heap_len * sizeof(struct vertex));
+      linearFree(render_data->vertex_heap);
+    }
+
+    render_data->vertex_heap = (struct vertex *)tmp;
+    render_data->vertex_heap_alloc = new_alloc;
   }
 
-  vertices = &vertex_heap[vertex_heap_pos];
-  vertex_heap_pos++;
+  vertices = &(render_data->vertex_heap[render_data->vertex_heap_len]);
+  render_data->vertex_heap_len++;
 
   vertices[0].x = x;
   vertices[0].y = y;
@@ -321,7 +350,7 @@ void ctr_draw_2d_texture(struct ctr_render_data *render_data, C3D_Tex *texture,
   vertices[0].z = z;
   vertices[0].color = color;
 
-  ctr_prepare_2d(render_data, vertex_heap);
+  ctr_prepare_2d(render_data);
   if(texture != NULL)
   {
     vertices[0].tx = tx / ((float) texture->width);
@@ -341,7 +370,7 @@ void ctr_draw_2d_texture(struct ctr_render_data *render_data, C3D_Tex *texture,
 
     C3D_SetTexEnv(0, &(render_data->env_no_texture));
   }
-  C3D_DrawArrays(GPU_GEOMETRY_PRIM, vertex_heap_pos - 1, 1);
+  C3D_DrawArrays(GPU_GEOMETRY_PRIM, render_data->vertex_heap_len - 1, 1);
 }
 
 static void ctr_init_shader(struct ctr_shader_data *shader, const void *data,
@@ -358,8 +387,6 @@ static void ctr_init_shader(struct ctr_shader_data *shader, const void *data,
    shaderInstanceGetUniformLocation(shader->program.geometryShader, "offset");
   AttrInfo_Init(&shader->attr);
 }
-
-static boolean wide_requested = false, wide_new_state;
 
 void ctr_request_set_wide(bool wide)
 {
@@ -467,29 +494,43 @@ static boolean ctr_init_video(struct graphics_data *graphics,
   }
 
   C3D_TexEnvInit(&(render_data.env_normal));
-  C3D_TexEnvSrc(&(render_data.env_normal), C3D_Both, GPU_TEXTURE0, (GPU_TEVSRC) 0, (GPU_TEVSRC) 0);
-  C3D_TexEnvOpRgb(&(render_data.env_normal), (GPU_TEVOP_RGB) 0, (GPU_TEVOP_RGB) 0, (GPU_TEVOP_RGB) 0);
-  C3D_TexEnvOpAlpha(&(render_data.env_normal), (GPU_TEVOP_A) 0, (GPU_TEVOP_A) 0, (GPU_TEVOP_A) 0);
+  C3D_TexEnvSrc(&(render_data.env_normal), C3D_Both, GPU_TEXTURE0,
+   (GPU_TEVSRC) 0, (GPU_TEVSRC) 0);
+  C3D_TexEnvOpRgb(&(render_data.env_normal),
+   (GPU_TEVOP_RGB) 0, (GPU_TEVOP_RGB) 0, (GPU_TEVOP_RGB) 0);
+  C3D_TexEnvOpAlpha(&(render_data.env_normal),
+   (GPU_TEVOP_A) 0, (GPU_TEVOP_A) 0, (GPU_TEVOP_A) 0);
   C3D_TexEnvFunc(&(render_data.env_normal), C3D_Both, GPU_MODULATE);
 
   C3D_TexEnvInit(&(render_data.env_no_texture));
-  C3D_TexEnvSrc(&(render_data.env_no_texture), C3D_Both, GPU_PRIMARY_COLOR, (GPU_TEVSRC) 0, (GPU_TEVSRC) 0);
-  C3D_TexEnvOpRgb(&(render_data.env_no_texture), (GPU_TEVOP_RGB) 0, (GPU_TEVOP_RGB) 0, (GPU_TEVOP_RGB) 0);
-  C3D_TexEnvOpAlpha(&(render_data.env_no_texture), (GPU_TEVOP_A) 0, (GPU_TEVOP_A) 0, (GPU_TEVOP_A) 0);
+  C3D_TexEnvSrc(&(render_data.env_no_texture), C3D_Both, GPU_PRIMARY_COLOR,
+   (GPU_TEVSRC) 0, (GPU_TEVSRC) 0);
+  C3D_TexEnvOpRgb(&(render_data.env_no_texture),
+   (GPU_TEVOP_RGB) 0, (GPU_TEVOP_RGB) 0, (GPU_TEVOP_RGB) 0);
+  C3D_TexEnvOpAlpha(&(render_data.env_no_texture),
+   (GPU_TEVOP_A) 0, (GPU_TEVOP_A) 0, (GPU_TEVOP_A) 0);
   C3D_TexEnvFunc(&(render_data.env_no_texture), C3D_Both, GPU_REPLACE);
 
   C3D_TexEnvInit(&(render_data.env_playfield));
-  C3D_TexEnvSrc(&(render_data.env_playfield), C3D_RGB, (GPU_TEVSRC) 0, GPU_PRIMARY_COLOR, (GPU_TEVSRC) 0);
-  C3D_TexEnvSrc(&(render_data.env_playfield), C3D_Alpha, (GPU_TEVSRC) 0, GPU_TEXTURE0, (GPU_TEVSRC) 0);
-  C3D_TexEnvOpRgb(&(render_data.env_playfield), (GPU_TEVOP_RGB) 0, GPU_TEVOP_RGB_SRC_ALPHA, (GPU_TEVOP_RGB) 0);
-  C3D_TexEnvOpAlpha(&(render_data.env_playfield), (GPU_TEVOP_A) 0, GPU_TEVOP_A_SRC_ALPHA, (GPU_TEVOP_A) 0);
+  C3D_TexEnvSrc(&(render_data.env_playfield), C3D_RGB,
+   (GPU_TEVSRC) 0, GPU_PRIMARY_COLOR, (GPU_TEVSRC) 0);
+  C3D_TexEnvSrc(&(render_data.env_playfield), C3D_Alpha,
+   (GPU_TEVSRC) 0, GPU_TEXTURE0, (GPU_TEVSRC) 0);
+  C3D_TexEnvOpRgb(&(render_data.env_playfield),
+   (GPU_TEVOP_RGB) 0, GPU_TEVOP_RGB_SRC_ALPHA, (GPU_TEVOP_RGB) 0);
+  C3D_TexEnvOpAlpha(&(render_data.env_playfield),
+   (GPU_TEVOP_A) 0, GPU_TEVOP_A_SRC_ALPHA, (GPU_TEVOP_A) 0);
   C3D_TexEnvFunc(&(render_data.env_playfield), C3D_Both, GPU_MODULATE);
 
   C3D_TexEnvInit(&(render_data.env_playfield_inv));
-  C3D_TexEnvSrc(&(render_data.env_playfield_inv), C3D_RGB, (GPU_TEVSRC) 0, GPU_PRIMARY_COLOR, (GPU_TEVSRC) 0);
-  C3D_TexEnvSrc(&(render_data.env_playfield_inv), C3D_Alpha, (GPU_TEVSRC) 0, GPU_TEXTURE0, (GPU_TEVSRC) 0);
-  C3D_TexEnvOpRgb(&(render_data.env_playfield_inv), (GPU_TEVOP_RGB) 0, GPU_TEVOP_RGB_SRC_ALPHA, (GPU_TEVOP_RGB) 0);
-  C3D_TexEnvOpAlpha(&(render_data.env_playfield_inv), (GPU_TEVOP_A) 0, GPU_TEVOP_A_ONE_MINUS_SRC_ALPHA, (GPU_TEVOP_A) 0);
+  C3D_TexEnvSrc(&(render_data.env_playfield_inv), C3D_RGB,
+   (GPU_TEVSRC) 0, GPU_PRIMARY_COLOR, (GPU_TEVSRC) 0);
+  C3D_TexEnvSrc(&(render_data.env_playfield_inv), C3D_Alpha,
+   (GPU_TEVSRC) 0, GPU_TEXTURE0, (GPU_TEVSRC) 0);
+  C3D_TexEnvOpRgb(&(render_data.env_playfield_inv),
+   (GPU_TEVOP_RGB) 0, GPU_TEVOP_RGB_SRC_ALPHA, (GPU_TEVOP_RGB) 0);
+  C3D_TexEnvOpAlpha(&(render_data.env_playfield_inv),
+   (GPU_TEVOP_A) 0, GPU_TEVOP_A_ONE_MINUS_SRC_ALPHA, (GPU_TEVOP_A) 0);
   C3D_TexEnvFunc(&(render_data.env_playfield_inv), C3D_Both, GPU_MODULATE);
 
   C3D_AlphaTest(false, GPU_GREATER, 0x80);
@@ -507,11 +548,32 @@ static boolean ctr_init_video(struct graphics_data *graphics,
   return true;
 }
 
+static void ctr_free_layer(struct ctr_layer *ctr_layer)
+{
+  linearFree(ctr_layer->foreground);
+  if(ctr_layer->has_background_texture)
+    C3D_TexDelete(&(ctr_layer->background));
+  free(ctr_layer);
+}
+
 static void ctr_free_video(struct graphics_data *graphics)
 {
   // TODO: more freeing!
-  struct ctr_render_data *render_data = (struct ctr_render_data *)graphics->render_data;
+  struct ctr_render_data *render_data =
+   (struct ctr_render_data *)graphics->render_data;
   int i;
+
+  for(i = 0; i < TEXTVIDEO_LAYERS; i++)
+  {
+    struct video_layer *layer = &(graphics->video_layers[i]);
+    struct ctr_layer *ctr_layer = (struct ctr_layer *)layer->renderer_layer_data;
+
+    if(ctr_layer)
+    {
+      ctr_free_layer(ctr_layer);
+      layer->renderer_layer_data = NULL;
+    }
+  }
 
   for(i = 0; i < 5; i++)
   {
@@ -525,6 +587,8 @@ static void ctr_free_video(struct graphics_data *graphics)
   C3D_RenderTargetDelete(render_data->target_bottom);
 
   C3D_Fini();
+
+  linearFree(render_data->vertex_heap);
 }
 
 static boolean ctr_create_window(struct graphics_data *graphics,
@@ -739,8 +803,7 @@ static boolean ctr_should_render(struct ctr_render_data *render_data)
     }
     ctr_refresh_charsets(render_data, 0, 5);
     render_data->rendering_frame = true;
-    render_data->layer_num = 0;
-    vertex_heap_pos = 0;
+    render_data->vertex_heap_len = 0;
     C3D_FrameDrawOn(render_data->playfield);
     ctr_set_2d_projection(render_data, 1024, 512, false);
   }
@@ -757,9 +820,9 @@ static inline u32 ctr_char_texture_uv(u32 ch)
 
 template<int SMZX, int HAS_BACKGROUND_TEXTURE, int HAS_TRANSPARENT_COL>
 static void ctr_render_layer_inner(struct graphics_data *graphics,
- struct video_layer *vlayer, u32 bufsize)
+ struct video_layer *layer)
 {
-  struct ctr_layer *layer = (struct ctr_layer *)vlayer->platform_layer_data;
+  struct ctr_layer *ctr_layer = (struct ctr_layer *)layer->renderer_layer_data;
   struct ctr_render_data *render_data = (struct ctr_render_data *)graphics->render_data;
 
   // Flags - dynamically set by the layer generation code.
@@ -767,36 +830,36 @@ static void ctr_render_layer_inner(struct graphics_data *graphics,
   boolean has_content = false;
 
   // Cached variables.
-  u32 transparent_col = vlayer->transparent_col;
-  int offset = vlayer->offset;
+  u32 transparent_col = layer->transparent_col;
+  int offset = layer->offset;
   u32 protected_pal_position = graphics->protected_pal_position;
 
   // Temporary variables for layer generation.
-  struct char_element *src = vlayer->data;
+  struct char_element *src = layer->data;
   u32 ix, iy;
   int pos0, pos1, pos2, pos3;
   int pos_bg;
   u32 ch, uv;
   u32 col0, col1, col2, col3;
+  const size_t array_size = ctr_layer->w * ctr_layer->h;
+  constexpr size_t num_arrays_used = SMZX ? ctr_smzx_arrays : ctr_mzx_arrays;
 
-  // SMZX = layer->mode == 0
-  // HAS_BACKGROUND_TEXTURE = draw_background_texture
   pos0 = 0;
-  pos1 = layer->w * layer->h;
+  pos1 = array_size;
   if(SMZX)
   {
-    pos2 = pos1 * 2;
-    pos3 = pos1 * 3;
+    pos2 = array_size * 2;
+    pos3 = array_size * 3;
   }
 
-  for(iy = 0; iy < layer->h; iy++)
+  for(iy = 0; iy < ctr_layer->h; iy++)
   {
-    for(ix = 0; ix < layer->w; ix++, src++)
+    for(ix = 0; ix < ctr_layer->w; ix++, src++)
     {
       if(HAS_BACKGROUND_TEXTURE)
       {
-        pos_bg = morton_lut[(ix & 7) + ((iy & 7) << 3)]
-               + ((ix & (~7)) << 3) + ((iy & (~7)) * layer->background.width);
+        pos_bg = morton_lut[(ix & 7) + ((iy & 7) << 3)] +
+         ((ix & (~7)) << 3) + ((iy & (~7)) * ctr_layer->background.width);
       }
 
       ch = src->char_value;
@@ -804,13 +867,13 @@ static void ctr_render_layer_inner(struct graphics_data *graphics,
       if(ch == INVISIBLE_CHAR)
       {
         if(HAS_BACKGROUND_TEXTURE)
-          ((u32 *)layer->background.data)[pos_bg] = 0;
-        layer->foreground[pos0++].col = 0;
-        layer->foreground[pos1++].col = 0;
+          ((u32 *)ctr_layer->background.data)[pos_bg] = 0;
+        ctr_layer->foreground[pos0++].col = 0;
+        ctr_layer->foreground[pos1++].col = 0;
         if(SMZX)
         {
-          layer->foreground[pos2++].col = 0;
-          layer->foreground[pos3++].col = 0;
+          ctr_layer->foreground[pos2++].col = 0;
+          ctr_layer->foreground[pos3++].col = 0;
         }
         continue;
       }
@@ -852,12 +915,12 @@ static void ctr_render_layer_inner(struct graphics_data *graphics,
           col1 = graphics->flat_intensity_palette[col1];
         }
         if(HAS_BACKGROUND_TEXTURE)
-          ((u32 *)layer->background.data)[pos_bg] = col0;
-        layer->foreground[pos0].uv = uv;
-        layer->foreground[pos0++].col = col0;
+          ((u32 *)ctr_layer->background.data)[pos_bg] = col0;
+        ctr_layer->foreground[pos0].uv = uv;
+        ctr_layer->foreground[pos0++].col = col0;
 
-        layer->foreground[pos1].uv = uv;
-        layer->foreground[pos1++].col = col1;
+        ctr_layer->foreground[pos1].uv = uv;
+        ctr_layer->foreground[pos1++].col = col1;
       }
       else
       {
@@ -876,15 +939,15 @@ static void ctr_render_layer_inner(struct graphics_data *graphics,
           draw_background_texture = false;
 
         if(HAS_BACKGROUND_TEXTURE)
-          ((u32 *)layer->background.data)[pos_bg] = col0;
-        layer->foreground[pos0].uv = uv;
-        layer->foreground[pos0++].col = col0;
-        layer->foreground[pos1].uv = uv;
-        layer->foreground[pos1++].col = col1;
-        layer->foreground[pos2].uv = uv;
-        layer->foreground[pos2++].col = col2;
-        layer->foreground[pos3].uv = uv;
-        layer->foreground[pos3++].col = col3;
+          ((u32 *)ctr_layer->background.data)[pos_bg] = col0;
+        ctr_layer->foreground[pos0].uv = uv;
+        ctr_layer->foreground[pos0++].col = col0;
+        ctr_layer->foreground[pos1].uv = uv;
+        ctr_layer->foreground[pos1++].col = col1;
+        ctr_layer->foreground[pos2].uv = uv;
+        ctr_layer->foreground[pos2++].col = col2;
+        ctr_layer->foreground[pos3].uv = uv;
+        ctr_layer->foreground[pos3++].col = col3;
       }
     }
   }
@@ -894,16 +957,18 @@ static void ctr_render_layer_inner(struct graphics_data *graphics,
 
   if(draw_background_texture)
   {
-    C3D_TexFlush(&layer->background);
+    C3D_TexFlush(&ctr_layer->background);
 
-    ctr_draw_2d_texture(render_data, &layer->background, 0,
-     layer->background.height - layer->h, layer->w, layer->h,
-     vlayer->x, vlayer->y, layer->w * 8, layer->h * 14,
-     (LAYER_DRAWORDER_MAX - layer->draw_order) + 0.66f, 0xffffffff, false);
+    ctr_draw_2d_texture(render_data, &ctr_layer->background, 0,
+     ctr_layer->background.height - ctr_layer->h, ctr_layer->w, ctr_layer->h,
+     layer->x, layer->y, ctr_layer->w * 8, ctr_layer->h * 14,
+     (LAYER_DRAWORDER_MAX - ctr_layer->draw_order) + 0.66f, 0xffffffff, false);
   }
 
-  ctr_prepare_playfield(render_data, layer->foreground, vlayer->x, vlayer->y, layer->z);
-  GSPGPU_FlushDataCache(layer->foreground, sizeof(struct v_char) * bufsize);
+  ctr_prepare_playfield(render_data, ctr_layer->foreground,
+   layer->x, layer->y, ctr_layer->z);
+  GSPGPU_FlushDataCache(ctr_layer->foreground,
+   array_size * num_arrays_used * sizeof(struct v_char));
 
   if(!SMZX)
   {
@@ -911,10 +976,10 @@ static void ctr_render_layer_inner(struct graphics_data *graphics,
     if(!draw_background_texture)
     {
       C3D_SetTexEnv(0, &(render_data->env_playfield_inv));
-      C3D_DrawArrays(GPU_GEOMETRY_PRIM, 0, layer->w * layer->h);
+      C3D_DrawArrays(GPU_GEOMETRY_PRIM, 0, array_size);
     }
     C3D_SetTexEnv(0, &(render_data->env_playfield));
-    C3D_DrawArrays(GPU_GEOMETRY_PRIM, layer->w * layer->h, layer->w * layer->h);
+    C3D_DrawArrays(GPU_GEOMETRY_PRIM, array_size, array_size);
   }
   else
   {
@@ -922,82 +987,91 @@ static void ctr_render_layer_inner(struct graphics_data *graphics,
     if(!draw_background_texture)
     {
       C3D_TexBind(0, &render_data->charset_vram[1]);
-      C3D_DrawArrays(GPU_GEOMETRY_PRIM, 0, layer->w * layer->h);
+      C3D_DrawArrays(GPU_GEOMETRY_PRIM, 0, array_size);
     }
     C3D_TexBind(0, &render_data->charset_vram[2]);
-    C3D_DrawArrays(GPU_GEOMETRY_PRIM, layer->w * layer->h, layer->w * layer->h);
+    C3D_DrawArrays(GPU_GEOMETRY_PRIM, array_size, array_size);
     C3D_TexBind(0, &render_data->charset_vram[3]);
-    C3D_DrawArrays(GPU_GEOMETRY_PRIM, layer->w * layer->h * 2, layer->w * layer->h);
+    C3D_DrawArrays(GPU_GEOMETRY_PRIM, array_size * 2, array_size);
     C3D_TexBind(0, &render_data->charset_vram[4]);
-    C3D_DrawArrays(GPU_GEOMETRY_PRIM, layer->w * layer->h * 3, layer->w * layer->h);
+    C3D_DrawArrays(GPU_GEOMETRY_PRIM, array_size * 3, array_size);
   }
 }
 
 template<int SMZX, int HAS_BACKGROUND_TEXTURE>
 static inline void ctr_render_layer_inner(struct graphics_data *graphics,
- struct video_layer *vlayer, u32 bufsize)
+ struct video_layer *layer)
 {
-  if(vlayer->transparent_col != -1)
-    ctr_render_layer_inner<SMZX, HAS_BACKGROUND_TEXTURE, 1>(graphics, vlayer, bufsize);
+  if(layer->transparent_col != -1)
+    ctr_render_layer_inner<SMZX, HAS_BACKGROUND_TEXTURE, 1>(graphics, layer);
   else
-    ctr_render_layer_inner<SMZX, HAS_BACKGROUND_TEXTURE, 0>(graphics, vlayer, bufsize);
+    ctr_render_layer_inner<SMZX, HAS_BACKGROUND_TEXTURE, 0>(graphics, layer);
 }
 
 template<int SMZX>
 static inline void ctr_render_layer_inner(struct graphics_data *graphics,
- struct video_layer *vlayer, u32 bufsize)
+ struct video_layer *layer)
 {
-  struct ctr_layer *layer = (struct ctr_layer *)vlayer->platform_layer_data;
-  if(layer->has_background_texture)
-    ctr_render_layer_inner<SMZX, 1>(graphics, vlayer, bufsize);
+  struct ctr_layer *ctr_layer = (struct ctr_layer *)layer->renderer_layer_data;
+  if(ctr_layer->has_background_texture)
+    ctr_render_layer_inner<SMZX, 1>(graphics, layer);
   else
-    ctr_render_layer_inner<SMZX, 0>(graphics, vlayer, bufsize);
+    ctr_render_layer_inner<SMZX, 0>(graphics, layer);
 }
 
 static inline void ctr_render_layer_inner(struct graphics_data *graphics,
- struct video_layer *vlayer, u32 bufsize)
+ struct video_layer *layer)
 {
-  struct ctr_layer *layer = (struct ctr_layer *)vlayer->platform_layer_data;
   if(layer->mode > 0)
-    ctr_render_layer_inner<1>(graphics, vlayer, bufsize);
+    ctr_render_layer_inner<1>(graphics, layer);
   else
-    ctr_render_layer_inner<0>(graphics, vlayer, bufsize);
+    ctr_render_layer_inner<0>(graphics, layer);
 }
 
 static void ctr_render_layer(struct graphics_data *graphics,
- struct video_layer *vlayer)
+ struct video_layer *layer)
 {
-  struct ctr_layer *layer = (struct ctr_layer *)vlayer->platform_layer_data;
+  struct ctr_layer *ctr_layer = (struct ctr_layer *)layer->renderer_layer_data;
   struct ctr_render_data *render_data = (struct ctr_render_data *)graphics->render_data;
-  u32 bufsize = vlayer->w * vlayer->h * (vlayer->mode > 0 ? 4 : 2);
-  u32 max_bufsize = vlayer->w * vlayer->h * 4;
   u32 i;
 
   if(!ctr_should_render(render_data))
     return;
 
-  if(layer != NULL && (layer->w != vlayer->w || layer->h != vlayer->h))
+  if(!ctr_layer)
   {
-    linearFree(layer->foreground);
-    if(layer->has_background_texture)
-      C3D_TexDelete(&(layer->background));
-    free(layer);
-    layer = NULL;
+    ctr_layer = (struct ctr_layer *)mzx_io_calloc(1, sizeof(struct ctr_layer));
+    if(!ctr_layer)
+      return;
+
+    layer->renderer_layer_data = ctr_layer;
   }
 
-  if(layer != NULL && (layer->draw_order != vlayer->draw_order))
+  if(ctr_layer->w != layer->w || ctr_layer->h != layer->h)
   {
-    layer->draw_order = vlayer->draw_order;
-    layer->z = (LAYER_DRAWORDER_MAX - layer->draw_order) + 0.33f;
+    linearFree(ctr_layer->foreground);
+    ctr_layer->foreground = NULL;
   }
 
-  if(layer == NULL)
+  if(ctr_layer->draw_order != layer->draw_order)
   {
-    layer = (struct ctr_layer *)cmalloc(sizeof(struct ctr_layer));
-    layer->w = vlayer->w; layer->h = vlayer->h;
-    layer->draw_order = vlayer->draw_order;
-    layer->z = (LAYER_DRAWORDER_MAX - layer->draw_order) + 0.33f;
-    layer->foreground = (struct v_char *)clinearAlloc(sizeof(struct v_char) * max_bufsize, 0x80);
+    ctr_layer->draw_order = layer->draw_order;
+    ctr_layer->z = (LAYER_DRAWORDER_MAX - ctr_layer->draw_order) + 0.33f;
+  }
+
+  if(!ctr_layer->foreground)
+  {
+    u32 max_bufsize = layer->w * layer->h * ctr_max_num_arrays;
+
+    ctr_layer->w = layer->w;
+    ctr_layer->h = layer->h;
+    ctr_layer->draw_order = layer->draw_order;
+    ctr_layer->z = (LAYER_DRAWORDER_MAX - ctr_layer->draw_order) + 0.33f;
+    ctr_layer->foreground =
+     (struct v_char *)linearMemAlign(max_bufsize * sizeof(struct v_char), 0x80);
+
+    if(!ctr_layer->foreground)
+      return;
 
     /**
      * This renderer has two methods to draw char backgrounds. The quicker
@@ -1009,36 +1083,33 @@ static void ctr_render_layer(struct graphics_data *graphics,
      * point it causes crashes when too many sprites are active. Only use it for
      * the default layers (these are the layers most likely to benefit anyway).
      */
-    if((vlayer->draw_order == LAYER_DRAWORDER_BOARD) ||
-     (vlayer->draw_order == LAYER_DRAWORDER_OVERLAY) ||
-     (vlayer->draw_order == LAYER_DRAWORDER_GAME_UI) ||
-     (vlayer->draw_order == LAYER_DRAWORDER_UI))
+    if(layer->draw_order == LAYER_DRAWORDER_BOARD ||
+     layer->draw_order == LAYER_DRAWORDER_OVERLAY ||
+     layer->draw_order == LAYER_DRAWORDER_GAME_UI ||
+     layer->draw_order == LAYER_DRAWORDER_UI)
     {
-      layer->has_background_texture = true;
-      layer->background.data = NULL;
-      C3D_TexInit(&(layer->background), mzx_round_to_power_of_two(layer->w),
-       mzx_round_to_power_of_two(layer->h), GPU_RGBA8);
-      C3D_TexSetFilter(&(layer->background), GPU_NEAREST, GPU_NEAREST);
+      ctr_layer->has_background_texture = true;
+      ctr_layer->background.data = NULL;
+      C3D_TexInit(&(ctr_layer->background),
+       mzx_round_to_power_of_two(ctr_layer->w),
+       mzx_round_to_power_of_two(ctr_layer->h), GPU_RGBA8);
+      C3D_TexSetFilter(&(ctr_layer->background), GPU_NEAREST, GPU_NEAREST);
     }
     else
-      layer->has_background_texture = false;
+      ctr_layer->has_background_texture = false;
 
-    vlayer->platform_layer_data = layer;
+    layer->renderer_layer_data = ctr_layer;
 
     // Initialize the foreground data.
     for(i = 0; i < max_bufsize; i++)
     {
-      layer->foreground[i].x = (i % layer->w);
-      layer->foreground[i].y = ((i / layer->w) % layer->h);
-      layer->foreground[i].uv = 0xFFFFFFFF;
+      ctr_layer->foreground[i].x = (i % ctr_layer->w);
+      ctr_layer->foreground[i].y = ((i / ctr_layer->w) % ctr_layer->h);
+      ctr_layer->foreground[i].uv = 0xFFFFFFFF;
     }
   }
 
-  layer->mode = vlayer->mode;
-
-  ctr_render_layer_inner(graphics, vlayer, bufsize);
-
-  render_data->layer_num++;
+  ctr_render_layer_inner(graphics, layer);
 }
 
 static void ctr_render_cursor(struct graphics_data *graphics, unsigned int x,
@@ -1047,11 +1118,11 @@ static void ctr_render_cursor(struct graphics_data *graphics, unsigned int x,
   struct ctr_render_data *render_data = (struct ctr_render_data *)graphics->render_data;
   uint32_t flatcolor = graphics->flat_intensity_palette[color];
 
-  if(ctr_should_render(render_data))
-  {
-    ctr_draw_2d_texture(render_data, NULL, 0, 0, 0, 0,
-     x * 8, y * 14 + offset, 8, lines, CTR_LAYER_CURSOR, flatcolor, false);
-  }
+  if(!ctr_should_render(render_data))
+    return;
+
+  ctr_draw_2d_texture(render_data, NULL, 0, 0, 0, 0,
+   x * 8, y * 14 + offset, 8, lines, CTR_LAYER_CURSOR, flatcolor, false);
 }
 
 static void ctr_render_mouse(struct graphics_data *graphics,
@@ -1060,15 +1131,15 @@ static void ctr_render_mouse(struct graphics_data *graphics,
   struct ctr_render_data *render_data = (struct ctr_render_data *)graphics->render_data;
   uint32_t col = 0xFFFFFFFF;
 
-  if(ctr_should_render(render_data))
-  {
-    C3D_AlphaBlend(GPU_BLEND_SUBTRACT, GPU_BLEND_ADD,
-     GPU_SRC_COLOR, GPU_DST_COLOR, GPU_SRC_ALPHA, GPU_DST_ALPHA);
-    ctr_draw_2d_texture(render_data, NULL, 0, 0, 0, 0, x, y, w, h, CTR_LAYER_MOUSE, col,
-     false);
-    C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_SRC_ALPHA,
-     GPU_ONE_MINUS_SRC_ALPHA, GPU_SRC_ALPHA, GPU_ONE_MINUS_SRC_ALPHA);
-  }
+  if(!ctr_should_render(render_data))
+    return;
+
+  C3D_AlphaBlend(GPU_BLEND_SUBTRACT, GPU_BLEND_ADD,
+   GPU_SRC_COLOR, GPU_DST_COLOR, GPU_SRC_ALPHA, GPU_DST_ALPHA);
+  ctr_draw_2d_texture(render_data, NULL, 0, 0, 0, 0,
+   x, y, w, h, CTR_LAYER_MOUSE, col, false);
+  C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_SRC_ALPHA,
+   GPU_ONE_MINUS_SRC_ALPHA, GPU_SRC_ALPHA, GPU_ONE_MINUS_SRC_ALPHA);
 }
 
 static inline void ctr_draw_playfield(struct ctr_render_data *render_data,
@@ -1146,7 +1217,8 @@ static inline void ctr_draw_playfield(struct ctr_render_data *render_data,
 static void ctr_sync_screen(struct graphics_data *graphics,
  struct video_window *window)
 {
-  struct ctr_render_data *render_data = (struct ctr_render_data *)graphics->render_data;
+  struct ctr_render_data *render_data =
+   (struct ctr_render_data *)graphics->render_data;
 
   if(!ctr_should_render(render_data))
   {

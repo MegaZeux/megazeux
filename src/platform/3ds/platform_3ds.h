@@ -33,9 +33,6 @@ MEGAZEUX_BEGIN_DECLS
 boolean ctr_is_2d(void);
 boolean ctr_supports_wide(void);
 
-#define clinearAlloc(size, alignment) \
- mzx_out_of_memory_check(linearMemAlign((size), (alignment)), __FILE__, __LINE__)
-
 MEGAZEUX_END_DECLS
 
 #endif /* MEGAZEUX_PLATFORM_3DS_H */
