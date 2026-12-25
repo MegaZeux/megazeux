@@ -34,12 +34,6 @@
     <Filter Include="Header Files\contrib\libxmp\loaders">
       <UniqueIdentifier>{0d372dc8-2fe5-4af1-87a0-7bdb6ea3b8b8}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Header Files\contrib\libxmp\win32">
-      <UniqueIdentifier>{526cc8dd-11ed-4a21-8442-97a5e0f30d3a}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source Files\MSVC">
-      <UniqueIdentifier>{36c07643-1016-4818-9590-bdcb3f5f7813}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Source Files\audio">
       <UniqueIdentifier>{2924334e-e5f9-4e26-bf34-4bbe8f27bca3}</UniqueIdentifier>
     </Filter>
@@ -51,6 +45,81 @@
     </Filter>
     <Filter Include="Header Files\io">
       <UniqueIdentifier>{26dcbc3a-095f-45ba-9101-696dd1659803}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\audio\sdl">
+      <UniqueIdentifier>{cb685578-5a3e-4de6-872d-9f3d4466f97a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\platform">
+      <UniqueIdentifier>{c300f032-a15d-46ca-91df-ed2aeb3795e2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\platform\sdl">
+      <UniqueIdentifier>{aaf76904-2565-4829-a20b-72d585a67083}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\render">
+      <UniqueIdentifier>{eeb49bcc-04c2-436b-9e9b-7f68028423c4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\render\opengl">
+      <UniqueIdentifier>{b3f1258c-6efb-4c8a-859d-d78469b67f24}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\platform">
+      <UniqueIdentifier>{b36e88d9-597b-43bf-a5a0-57ea269419e7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\platform\dreamcast">
+      <UniqueIdentifier>{1cc0e0ed-ad2b-4611-8ed6-12bf94f7719a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\platform\win32">
+      <UniqueIdentifier>{08cfc859-f2da-462d-9bb3-e7005b27305a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\platform\wii">
+      <UniqueIdentifier>{4cd2972c-0a16-4da3-8c3a-52febfd9bec8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\algorithm">
+      <UniqueIdentifier>{05177630-4d1a-4eb0-8527-8a2df4e4ddd9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\event">
+      <UniqueIdentifier>{0f045a20-b4d4-468d-a828-02f9f2352143}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\algorithm">
+      <UniqueIdentifier>{bf37c275-828c-480d-8dae-d01a45ccf842}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\event">
+      <UniqueIdentifier>{340dad5a-1e26-4e2c-a0d7-6abc764505fc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\event\sdl">
+      <UniqueIdentifier>{9c29e7f0-c65d-4066-ab66-414dfd9c7ebd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\render">
+      <UniqueIdentifier>{729c1510-6ce4-4589-8802-0f6107045642}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\render\sdl">
+      <UniqueIdentifier>{04191dbc-6eba-4170-88a3-447e1db39929}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\platform\win32">
+      <UniqueIdentifier>{a682f6a5-6ec2-4c30-b682-664c1372f019}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\render\opengl">
+      <UniqueIdentifier>{65db67b0-e16e-400b-b150-594ca1d929ba}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\contrib\infback9">
+      <UniqueIdentifier>{2c9d4b58-b643-4e3e-9843-f045fd61c0b7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\platform\android">
+      <UniqueIdentifier>{797a47a8-d9fa-48a2-8003-be3b2790e709}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\platform\djgpp">
+      <UniqueIdentifier>{d78f08ba-9998-4375-bf83-40e8330d8e48}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\platform\3ds">
+      <UniqueIdentifier>{787b9cde-9d0d-4355-9fa9-8c9fa65f6645}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\platform\sdl">
+      <UniqueIdentifier>{36b8c61f-a723-4957-8ebc-37ff988c6711}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\render\sdl">
+      <UniqueIdentifier>{b0533854-cb07-491d-b652-3eaf544211c5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\contrib\rad">
+      <UniqueIdentifier>{de53ad14-f57c-470e-9841-62591d63f3e4}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -70,9 +139,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\error.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\event.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\expr.c">
@@ -108,9 +174,6 @@
     <ClCompile Include="..\..\src\mzm.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\render.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\src\robot.c">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -124,9 +187,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\str.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\util.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\window.c">
@@ -270,34 +330,7 @@
     <ClCompile Include="..\..\contrib\libxmp\src\virtual.c">
       <Filter>Source Files\contrib\libxmp</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\platform_sdl.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\event_sdl.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\render_sdl.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\render_gl.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\render_gl1.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\render_gl2.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\render_glsl.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\render_soft.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\src\helpsys.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\pngops.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\..\contrib\libxmp\src\loaders\flt_load.c">
@@ -308,12 +341,6 @@
     </ClCompile>
     <ClCompile Include="..\..\contrib\libxmp\src\loaders\st_load.c">
       <Filter>Source Files\contrib\libxmp\loaders</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\audio\ext.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\audio\sfx.c">
-      <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\game_menu.c">
       <Filter>Source Files</Filter>
@@ -342,15 +369,6 @@
     <ClCompile Include="..\..\src\intake_num.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\render_softscale.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="win32time.c">
-      <Filter>Source Files\MSVC</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\render_layer.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\src\audio\audio.c">
       <Filter>Source Files\audio</Filter>
     </ClCompile>
@@ -358,9 +376,6 @@
       <Filter>Source Files\audio</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\audio\audio_reality.cpp">
-      <Filter>Source Files\audio</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\audio\audio_sdl.c">
       <Filter>Source Files\audio</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\audio\audio_vorbis.c">
@@ -390,14 +405,8 @@
     <ClCompile Include="..\..\contrib\libxmp\src\loaders\ice_load.c">
       <Filter>Source Files\contrib\libxmp\loaders</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\audio\sampled_stream.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\contrib\libxmp\src\far_extras.c">
       <Filter>Source Files\contrib\libxmp</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\platform_time.c">
-      <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\about.c">
       <Filter>Source Files</Filter>
@@ -417,6 +426,111 @@
     <ClCompile Include="..\..\src\io\vfs.c">
       <Filter>Source Files\io</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\algorithm\arch_features.c">
+      <Filter>Source Files\algorithm</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\algorithm\rng.c">
+      <Filter>Source Files\algorithm</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\algorithm\string_char.c">
+      <Filter>Source Files\algorithm</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\algorithm\string_compare.c">
+      <Filter>Source Files\algorithm</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\algorithm\string_match.c">
+      <Filter>Source Files\algorithm</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\algorithm\string_search.c">
+      <Filter>Source Files\algorithm</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\algorithm\string_sep.c">
+      <Filter>Source Files\algorithm</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\algorithm\string_xor.c">
+      <Filter>Source Files\algorithm</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\audio\sampled_stream.cpp">
+      <Filter>Source Files\audio</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\audio\audio_drivers.c">
+      <Filter>Source Files\audio</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\audio\audio_players.c">
+      <Filter>Source Files\audio</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\audio\audio_sfx.c">
+      <Filter>Source Files\audio</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\audio\audio_wav_load.c">
+      <Filter>Source Files\audio</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\io\alloc.c">
+      <Filter>Source Files\io</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\audio\sdl\audio_sdl.c">
+      <Filter>Source Files\audio\sdl</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\contrib\libxmp\src\flt_extras.c">
+      <Filter>Source Files\contrib\libxmp</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\contrib\libxmp\src\path.c">
+      <Filter>Source Files\contrib\libxmp</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\platform\sdl\platform_sdl.c">
+      <Filter>Source Files\platform\sdl</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\platform\platform_time.c">
+      <Filter>Source Files\platform</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\event\event.c">
+      <Filter>Source Files\event</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\event\sdl\event_sdl.c">
+      <Filter>Source Files\event\sdl</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\render\render.c">
+      <Filter>Source Files\render</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\render\render_layer.cpp">
+      <Filter>Source Files\render</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\render\renderers.c">
+      <Filter>Source Files\render</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\render\opengl\render_gl.c">
+      <Filter>Source Files\render\opengl</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\render\opengl\renderer_gl1.c">
+      <Filter>Source Files\render\opengl</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\render\opengl\renderer_glsl.c">
+      <Filter>Source Files\render\opengl</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\render\opengl\renderer_gl2.c">
+      <Filter>Source Files\render\opengl</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\render\sdl\render_sdl.c">
+      <Filter>Source Files\render\sdl</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\render\sdl\renderer_soft.c">
+      <Filter>Source Files\render\sdl</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\render\sdl\renderer_softscale.c">
+      <Filter>Source Files\render\sdl</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\platform\win32\clipboard_win32.c">
+      <Filter>Source Files\platform\win32</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\io\image_png.c">
+      <Filter>Source Files\io</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\resource.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\sfx.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\src\block.h">
@@ -435,9 +549,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\error.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\event.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\expr.h">
@@ -473,12 +584,6 @@
     <ClInclude Include="..\..\src\mzm.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\render.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\render_layer.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\src\robot.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -489,9 +594,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\str.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\util.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\window.h">
@@ -525,9 +627,6 @@
       <Filter>Header Files\contrib\libxmp</Filter>
     </ClInclude>
     <ClInclude Include="..\..\contrib\libxmp\src\lfo.h">
-      <Filter>Header Files\contrib\libxmp</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\contrib\libxmp\src\list.h">
       <Filter>Header Files\contrib\libxmp</Filter>
     </ClInclude>
     <ClInclude Include="..\..\contrib\libxmp\src\md5.h">
@@ -578,43 +677,13 @@
     <ClInclude Include="..\..\contrib\libxmp\src\loaders\xm.h">
       <Filter>Header Files\contrib\libxmp\loaders</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\contrib\libxmp\src\win32\osdcomm.h">
-      <Filter>Header Files\contrib\libxmp\win32</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\contrib\libxmp\src\win32\ptpopen.h">
-      <Filter>Header Files\contrib\libxmp\win32</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\contrib\libxmp\src\win32\unistd.h">
-      <Filter>Header Files\contrib\libxmp\win32</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\render_sdl.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\src\compat.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\render_gl.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\helpsys.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\pngops.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\src\const.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\keysym.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\platform.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\platform_endian.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\renderers.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\robot_struct.h">
@@ -624,15 +693,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\world_struct.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\audio\ext.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\audio\sampled_stream.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\audio\sfx.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\caption.h">
@@ -659,28 +719,10 @@
     <ClInclude Include="..\..\src\settings.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="win32time.h">
-      <Filter>Header Files\MSVC</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\render_layer_code.hpp">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\src\audio\audio.h">
       <Filter>Header Files\audio</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\audio\audio_pcs.h">
-      <Filter>Header Files\audio</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\audio\audio_reality.h">
-      <Filter>Header Files\audio</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\audio\audio_vorbis.h">
-      <Filter>Header Files\audio</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\src\audio\audio_wav.h">
-      <Filter>Header Files\audio</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\audio\audio_xmp.h">
       <Filter>Header Files\audio</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\io\bitstream.h">
@@ -731,9 +773,6 @@
     <ClInclude Include="..\..\src\hashtable.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\SDLmzx.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="config.h">
       <Filter>Header Files\MSVC</Filter>
     </ClInclude>
@@ -754,6 +793,234 @@
     </ClInclude>
     <ClInclude Include="..\..\src\io\vfs.h">
       <Filter>Header Files\io</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\algorithm\string_xor.h">
+      <Filter>Header Files\algorithm</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\algorithm\string_sep.h">
+      <Filter>Header Files\algorithm</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\algorithm\string_search.h">
+      <Filter>Header Files\algorithm</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\algorithm\string_match.h">
+      <Filter>Header Files\algorithm</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\algorithm\string_compare.h">
+      <Filter>Header Files\algorithm</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\algorithm\string_char.h">
+      <Filter>Header Files\algorithm</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\algorithm\rng.h">
+      <Filter>Header Files\algorithm</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\algorithm\arch.h">
+      <Filter>Header Files\algorithm</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\algorithm\arch_features.h">
+      <Filter>Header Files\algorithm</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\audio\audio_drivers.h">
+      <Filter>Header Files\audio</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\audio\audio_players.h">
+      <Filter>Header Files\audio</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\audio\audio_sfx.h">
+      <Filter>Header Files\audio</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\audio\audio_wav_load.h">
+      <Filter>Header Files\audio</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\audio\sampled_stream.h">
+      <Filter>Header Files\audio</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\base.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\algorithm\bitmath.h">
+      <Filter>Header Files\algorithm</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\board_struct.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\extmem.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\rasm.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\resource.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\sfx.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\counter_struct.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\audio\audio_struct.h">
+      <Filter>Header Files\audio</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\contrib\libxmp\src\callbackio.h">
+      <Filter>Header Files\contrib\libxmp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\contrib\libxmp\src\flt_extras.h">
+      <Filter>Header Files\contrib\libxmp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\io\image_png.h">
+      <Filter>Header Files\io</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\contrib\infback9\infback9.h">
+      <Filter>Header Files\contrib\infback9</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\contrib\infback9\inffix9.h">
+      <Filter>Header Files\contrib\infback9</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\contrib\infback9\inflate9.h">
+      <Filter>Header Files\contrib\infback9</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\contrib\infback9\inftree9.h">
+      <Filter>Header Files\contrib\infback9</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\platform\log.h">
+      <Filter>Header Files\platform</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\contrib\libxmp\src\path.h">
+      <Filter>Header Files\contrib\libxmp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\platform\platform.h">
+      <Filter>Header Files\platform</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\platform\platform_clipboard.h">
+      <Filter>Header Files\platform</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\platform\platform_dso.h">
+      <Filter>Header Files\platform</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\platform\platform_main.h">
+      <Filter>Header Files\platform</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\platform\platform_thread.h">
+      <Filter>Header Files\platform</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\platform\platform_time.h">
+      <Filter>Header Files\platform</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\platform\android\log_android.h">
+      <Filter>Header Files\platform\android</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\platform\dreamcast\log_dreamcast.h">
+      <Filter>Header Files\platform\dreamcast</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\render\opengl\render_gl.h">
+      <Filter>Header Files\render\opengl</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\render\opengl\render_egl.h">
+      <Filter>Header Files\render\opengl</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\platform\thread_debug.h">
+      <Filter>Header Files\platform</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\platform\thread_dummy.h">
+      <Filter>Header Files\platform</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\platform\thread_pthread.h">
+      <Filter>Header Files\platform</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\render\render.h">
+      <Filter>Header Files\render</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\render\render_layer.h">
+      <Filter>Header Files\render</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\render\render_layer_code.hpp">
+      <Filter>Header Files\render</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\render\render_layer_common.hpp">
+      <Filter>Header Files\render</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\render\render_layer_reference.h">
+      <Filter>Header Files\render</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\render\sdl\render_sdl.h">
+      <Filter>Header Files\render\sdl</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\platform\sdl\SDLmzx.h">
+      <Filter>Header Files\platform\sdl</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\platform\sdl\thread_sdl.h">
+      <Filter>Header Files\platform\sdl</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\platform\win32\thread_win32.h">
+      <Filter>Header Files\platform\win32</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\platform\wii\thread_wii.h">
+      <Filter>Header Files\platform\wii</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\platform\djgpp\thread_djgpp.h">
+      <Filter>Header Files\platform\djgpp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\platform\dreamcast\thread_dreamcast.h">
+      <Filter>Header Files\platform\dreamcast</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\platform\3ds\thread_3ds.h">
+      <Filter>Header Files\platform\3ds</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\algorithm\rng_struct.h">
+      <Filter>Header Files\io</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\io\redirect.h">
+      <Filter>Header Files\io</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\render\renderers.h">
+      <Filter>Header Files\render</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\render\yuv.h">
+      <Filter>Header Files\render</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\contrib\infback9\zutil.h">
+      <Filter>Header Files\contrib\infback9</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\contrib\libxmp\include\xmp.h">
+      <Filter>Header Files\contrib\libxmp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\io\vio_volume.h">
+      <Filter>Header Files\io</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\io\vio_posix.h">
+      <Filter>Header Files\io</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\event\event.h">
+      <Filter>Header Files\event</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\io\alloc.h">
+      <Filter>Header Files\io</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\event\keysym.h">
+      <Filter>Header Files\event</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\contrib\libxmp\src\mix_all.h">
+      <Filter>Header Files\contrib\libxmp</Filter>
+    </ClInclude>
+    <ClInclude Include="version.h">
+      <Filter>Header Files\MSVC</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\contrib\infback9\infback9.c">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\contrib\infback9\inftree9.c">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\contrib\rad\opal.cpp">
+      <Filter>Header Files\contrib\rad</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\contrib\rad\player20.cpp">
+      <Filter>Header Files\contrib\rad</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\contrib\rad\validate20.cpp">
+      <Filter>Header Files\contrib\rad</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

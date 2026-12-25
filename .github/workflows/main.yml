@@ -5,6 +5,7 @@ env:
   MZXDEPS_DEBIAN_MISC:  "libsdl1.2-dev libegl1-mesa-dev libmikmod-dev libopenmpt-dev"
   MZXDEPS_MACOS:        "libpng libogg libvorbis sdl2"
   MZX_MAKE:             "make -j4"
+  MZXDEPS_BASE:         "https://github.com/MegaZeux/megazeux-dependencies/releases/download"
 
 on:
   push:
@@ -172,6 +173,45 @@ jobs:
         run: $MZX_MAKE
       - name: Run tests (darwin-devel)
         run: $MZX_MAKE test
+
+  MSVC:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [
+          { config: "Release", platform: "x64" },
+          { config: "Debug", platform: "x64" },
+          { config: "Release", platform: "x86" },
+          { config: "Debug", platform: "x86" },
+        ]
+    env:
+      MZXDEPS_VERSION: v2.92
+      MZXDEPS_ARCHIVE: megazeux-dependencies-2.92-r0-msvc.zip
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+      - name: Setup msbuild
+        uses: microsoft/setup-msbuild@v3
+#      - name: Setup v141_xp
+#        shell: cmd
+#        run: |
+#          "C:\Program Files (x86)\Microsoft Visual Studio\Installer\vs_installer.exe" modify --add "Microsoft.VisualStudio.Component.WinXP" --installPath="C:\Program Files\Microsoft Visual Studio\18\Enterprise" --quiet --norestart --nocache
+      - name: Fetch dependencies
+        run: |
+          $MZXDEPS_URL = "$env:MZXDEPS_BASE/$env:MZXDEPS_VERSION/$env:MZXDEPS_ARCHIVE"
+          Invoke-WebRequest -UseBasicParsing "$MZXDEPS_URL" -OutFile msvc.zip
+          Expand-Archive msvc.zip -DestinationPath arch\msvc
+      # .vcxproj targets v141_xp, 7.0; this is not available, and installing it does not work.
+      - name: Build
+        run: |
+          $sdk  = @( '-p:platformToolset=v145', '-p:WindowsTargetPlatformVersion=10.0' )
+          $conf = @( '-p:configuration=${{ matrix.config }}', '-p:platform=${{ matrix.platform }}' )
+          msbuild arch\msvc\MegaZeux.sln $conf $sdk -maxCpuCount
+      - name: Run testworlds
+        run: |
+          copy arch\msvc\SDL2-${{ matrix.platform }}.dll SDL2.dll
+          C:\msys64\usr\bin\bash.exe 'testworlds/msvc.sh'
 
   MSYS2-MINGW64:
     runs-on: windows-latest

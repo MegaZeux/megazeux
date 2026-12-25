@@ -25,6 +25,21 @@
     <Filter Include="Header Files\Core\io">
       <UniqueIdentifier>{838adbd6-7cb7-4c4a-b278-40c07c44fed0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\Core\platform">
+      <UniqueIdentifier>{a35d3eaf-8060-4e53-b4e9-fd6c16af5cf9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Core\event">
+      <UniqueIdentifier>{9661571d-f5c7-4d22-8fa2-b7235938aaaf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Core\platform\android">
+      <UniqueIdentifier>{1d7c2876-53af-4c38-93e1-503ee479ad9c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Core\platform\dreamcast">
+      <UniqueIdentifier>{b55a4179-e7a7-48e3-b672-f5e12c075240}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Core\algorithm">
+      <UniqueIdentifier>{5dd986dc-e0af-42e7-bd25-3a40f09f035c}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\src\editor\world.c">
@@ -87,16 +102,10 @@
     <ClCompile Include="..\..\src\editor\block.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\editor\clipboard_win32.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\src\editor\buffer.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\editor\edit_menu.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\editor\stringsearch.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\editor\ansi.c">
@@ -114,9 +123,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\editor\char_ed.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\editor\clipboard.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\editor\configure.h">
@@ -194,9 +200,6 @@
     <ClInclude Include="..\..\src\error.h">
       <Filter>Header Files\Core</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\event.h">
-      <Filter>Header Files\Core</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\src\game.h">
       <Filter>Header Files\Core</Filter>
     </ClInclude>
@@ -218,13 +221,7 @@
     <ClInclude Include="..\..\src\mzm.h">
       <Filter>Header Files\Core</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\platform.h">
-      <Filter>Header Files\Core</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\src\scrdisp.h">
-      <Filter>Header Files\Core</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\util.h">
       <Filter>Header Files\Core</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\window.h">
@@ -239,17 +236,8 @@
     <ClInclude Include="..\..\src\editor\edit_menu.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\audio.h">
-      <Filter>Header Files\Core\audio</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\src\io\zip.h">
       <Filter>Header Files\Core\io</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\audio\sfx.h">
-      <Filter>Header Files\Core\audio</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\SDLmzx.h">
-      <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\editor\ansi.h">
       <Filter>Header Files</Filter>
@@ -259,6 +247,147 @@
     </ClInclude>
     <ClInclude Include="..\..\src\core_task.h">
       <Filter>Header Files\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\platform\log.h">
+      <Filter>Header Files\Core\platform</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\platform\platform.h">
+      <Filter>Header Files\Core\platform</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\platform\platform_clipboard.h">
+      <Filter>Header Files\Core\platform</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\sfx.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\editor\buffer_struct.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\editor\macro_struct.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\audio\audio.h">
+      <Filter>Header Files\Core\audio</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\base.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\board.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\board_struct.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\caption.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\compat.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\configure.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\core.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\event\event.h">
+      <Filter>Header Files\Core\event</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\event\keysym.h">
+      <Filter>Header Files\Core\event</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\platform\android\log_android.h">
+      <Filter>Header Files\Core\platform\android</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\platform\dreamcast\log_dreamcast.h">
+      <Filter>Header Files\Core\platform\dreamcast</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\expr.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\io\fsafeopen.h">
+      <Filter>Header Files\Core\io</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\intake_num.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\io\memfile.h">
+      <Filter>Header Files\Core\io</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\platform\platform_dso.h">
+      <Filter>Header Files\Core\platform</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\platform\platform_main.h">
+      <Filter>Header Files\Core\platform</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\platform\platform_time.h">
+      <Filter>Header Files\Core\platform</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\resource.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\io\vfile.h">
+      <Filter>Header Files\Core\io</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\io\vio.h">
+      <Filter>Header Files\Core\io</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\world_struct.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\world_format.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\str.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\sprite_struct.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\sprite.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\robot_struct.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\robot.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\algorithm\rng_struct.h">
+      <Filter>Header Files\Core\algorithm</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\io\path.h">
+      <Filter>Header Files\Core\io</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\io\redirect.h">
+      <Filter>Header Files\Core\io</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\legacy_rasm.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\legacy_board.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\extmem.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\rasm.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\algorithm\string_search.h">
+      <Filter>Header Files\Core\algorithm</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\algorithm\string_compare.h">
+      <Filter>Header Files\Core\algorithm</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\io\alloc.h">
+      <Filter>Header Files\Core\io</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\game_player.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="version.h">
+      <Filter>Header Files\MSVC</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

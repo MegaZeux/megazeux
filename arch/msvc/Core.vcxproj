@@ -35,7 +35,8 @@
     <ConfigurationType>DynamicLibrary</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <PlatformToolset>v141_xp</PlatformToolset>
-    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <!-- TODO: libraries have an incompatible /GL setting. -->
+    <WholeProgramOptimization>false</WholeProgramOptimization>
     <CharacterSet>MultiByte</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
@@ -48,7 +49,8 @@
     <ConfigurationType>DynamicLibrary</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <PlatformToolset>v141_xp</PlatformToolset>
-    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <!-- TODO: libraries have an incompatible /GL setting. -->
+    <WholeProgramOptimization>false</WholeProgramOptimization>
     <CharacterSet>MultiByte</CharacterSet>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
@@ -70,25 +72,25 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
-    <IncludePath>$(SolutionDir);$(SolutionDir)\Deps\include;$(SolutionDir)\Deps\include\SDL2;$(SolutionDir)\..\..\contrib\libxmp\include;$(SolutionDir)\..\..\contrib\libxmp\src;$(SolutionDir)\..\..\contrib\libxmp\src\win32;$(SolutionDir)\..\..\contrib\gdm2s3m\src;$(IncludePath)</IncludePath>
+    <IncludePath>$(SolutionDir);$(SolutionDir)\Deps\include;$(SolutionDir)\Deps\include\SDL2;$(SolutionDir)\..\..\contrib\libxmp\include;$(SolutionDir)\..\..\contrib\libxmp\src;$(IncludePath)</IncludePath>
     <LibraryPath>$(SolutionDir)\Deps\lib\$(PlatformTarget);$(LibraryPath)</LibraryPath>
     <IntDir>$(SolutionDir)\obj\$(ProjectName)\$(Configuration)\$(PlatformTarget)\</IntDir>
     <OutDir>$(SolutionDir)\..\..\</OutDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <IncludePath>$(SolutionDir);$(SolutionDir)\Deps\include;$(SolutionDir)\Deps\include\SDL2;$(SolutionDir)\..\..\contrib\libxmp\include;$(SolutionDir)\..\..\contrib\libxmp\src;$(SolutionDir)\..\..\contrib\libxmp\src\win32;$(SolutionDir)\..\..\contrib\gdm2s3m\src;$(IncludePath)</IncludePath>
+    <IncludePath>$(SolutionDir);$(SolutionDir)\Deps\include;$(SolutionDir)\Deps\include\SDL2;$(SolutionDir)\..\..\contrib\libxmp\include;$(SolutionDir)\..\..\contrib\libxmp\src;$(IncludePath)</IncludePath>
     <LibraryPath>$(SolutionDir)\Deps\lib\$(PlatformTarget);$(LibraryPath)</LibraryPath>
     <IntDir>$(SolutionDir)\obj\$(ProjectName)\$(Configuration)\$(PlatformTarget)\</IntDir>
     <OutDir>$(SolutionDir)\..\..\</OutDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
-    <IncludePath>$(SolutionDir);$(SolutionDir)\Deps\include;$(SolutionDir)\Deps\include\SDL2;$(SolutionDir)\..\..\contrib\libxmp\include;$(SolutionDir)\..\..\contrib\libxmp\src;$(SolutionDir)\..\..\contrib\libxmp\src\win32;$(SolutionDir)\..\..\contrib\gdm2s3m\src;$(IncludePath)</IncludePath>
+    <IncludePath>$(SolutionDir);$(SolutionDir)\Deps\include;$(SolutionDir)\Deps\include\SDL2;$(SolutionDir)\..\..\contrib\libxmp\include;$(SolutionDir)\..\..\contrib\libxmp\src;$(IncludePath)</IncludePath>
     <LibraryPath>$(SolutionDir)\Deps\lib\$(PlatformTarget);$(LibraryPath)</LibraryPath>
     <IntDir>$(SolutionDir)\obj\$(ProjectName)\$(Configuration)\$(PlatformTarget)\</IntDir>
     <OutDir>$(SolutionDir)\..\..\</OutDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <IncludePath>$(SolutionDir);$(SolutionDir)\Deps\include;$(SolutionDir)\Deps\include\SDL2;$(SolutionDir)\..\..\contrib\libxmp\include;$(SolutionDir)\..\..\contrib\libxmp\src;$(SolutionDir)\..\..\contrib\libxmp\src\win32;$(SolutionDir)\..\..\contrib\gdm2s3m\src;$(IncludePath)</IncludePath>
+    <IncludePath>$(SolutionDir);$(SolutionDir)\Deps\include;$(SolutionDir)\Deps\include\SDL2;$(SolutionDir)\..\..\contrib\libxmp\include;$(SolutionDir)\..\..\contrib\libxmp\src;$(IncludePath)</IncludePath>
     <LibraryPath>$(SolutionDir)\Deps\lib\$(PlatformTarget);$(LibraryPath)</LibraryPath>
     <IntDir>$(SolutionDir)\obj\$(ProjectName)\$(Configuration)\$(PlatformTarget)\</IntDir>
     <OutDir>$(SolutionDir)\..\..\</OutDir>
@@ -98,12 +100,13 @@
       <WarningLevel>Level3</WarningLevel>
       <Optimization>Disabled</Optimization>
       <ConformanceMode>true</ConformanceMode>
-      <PreprocessorDefinitions>_ALLOW_KEYWORD_MACROS;CORE_LIBSPEC=__declspec(dllexport);PATH_MAX=1024;_USE_MATH_DEFINES;NEED_PNG_WRITE_SCREEN;LIBXMP_NO_DEPACKERS;_CRT_SECURE_NO_WARNINGS;__WIN32__;WIN32;DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>DEBUG;MZX_MODULAR;MZX_MODULE_CORE;IMAGE_FILE_LIBPNG;PATH_MAX=1024;LIBXMP_NO_DEPACKERS;LIBXMP_NO_PROWIZARD;__WIN32__;WIN32;_ALLOW_KEYWORD_MACROS;_CRT_SECURE_NO_WARNINGS;_USE_MATH_DEFINES;WINDOWS_IGNORE_PACKING_MISMATCH;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalOptions>/J /Zc:__cplusplus %(AdditionalOptions)</AdditionalOptions>
       <SDLCheck>false</SDLCheck>
       <DisableSpecificWarnings>
       </DisableSpecificWarnings>
       <LanguageStandard>stdcpp14</LanguageStandard>
+      <ObjectFileName>$(IntDir)tmp\tmp\%(RelativeDir)</ObjectFileName>
     </ClCompile>
     <Link>
       <AdditionalDependencies>libogg.lib;libpng.lib;libvorbis.lib;libvorbisfile.lib;SDL2.lib;SDL2main.lib;zlib.lib;%(AdditionalDependencies)</AdditionalDependencies>
@@ -122,11 +125,12 @@ echo #define VERSION_DATE " ($(BuildDate))"&gt;&gt;$(SolutionDir)version.h</Comm
       <WarningLevel>Level3</WarningLevel>
       <Optimization>Disabled</Optimization>
       <ConformanceMode>true</ConformanceMode>
-      <PreprocessorDefinitions>_ALLOW_KEYWORD_MACROS;CORE_LIBSPEC=__declspec(dllexport);PATH_MAX=1024;_USE_MATH_DEFINES;LIBXMP_NO_DEPACKERS;LIBXMP_NO_PROWIZARD;_CRT_SECURE_NO_WARNINGS;__WIN32__;WIN32;DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>DEBUG;MZX_MODULAR;MZX_MODULE_CORE;IMAGE_FILE_LIBPNG;PATH_MAX=1024;LIBXMP_NO_DEPACKERS;LIBXMP_NO_PROWIZARD;__WIN32__;WIN32;_ALLOW_KEYWORD_MACROS;_CRT_SECURE_NO_WARNINGS;_USE_MATH_DEFINES;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalOptions>/J /Zc:__cplusplus %(AdditionalOptions)</AdditionalOptions>
       <SDLCheck>false</SDLCheck>
       <DisableSpecificWarnings>4018;4244;4267;%(DisableSpecificWarnings)</DisableSpecificWarnings>
       <LanguageStandard>stdcpp14</LanguageStandard>
+      <ObjectFileName>$(IntDir)tmp\tmp\%(RelativeDir)</ObjectFileName>
     </ClCompile>
     <Link>
       <AdditionalDependencies>libogg.lib;libpng.lib;libvorbis.lib;libvorbisfile.lib;SDL2.lib;SDL2main.lib;zlib.lib;%(AdditionalDependencies)</AdditionalDependencies>
@@ -147,10 +151,11 @@ echo #define VERSION_DATE " ($(BuildDate))"&gt;&gt;$(SolutionDir)version.h</Comm
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <ConformanceMode>true</ConformanceMode>
-      <PreprocessorDefinitions>_ALLOW_KEYWORD_MACROS;CORE_LIBSPEC=__declspec(dllexport);PATH_MAX=1024;_USE_MATH_DEFINES;NEED_PNG_WRITE_SCREEN;LIBXMP_NO_DEPACKERS;_CRT_SECURE_NO_WARNINGS;__WIN32__;WIN32;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>NDEBUG;MZX_MODULAR;MZX_MODULE_CORE;IMAGE_FILE_LIBPNG;PATH_MAX=1024;LIBXMP_NO_DEPACKERS;LIBXMP_NO_PROWIZARD;__WIN32__;WIN32;_ALLOW_KEYWORD_MACROS;_CRT_SECURE_NO_WARNINGS;_USE_MATH_DEFINES;WINDOWS_IGNORE_PACKING_MISMATCH;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalOptions>/J /Zc:__cplusplus %(AdditionalOptions)</AdditionalOptions>
       <SDLCheck>false</SDLCheck>
       <LanguageStandard>stdcpp14</LanguageStandard>
+      <ObjectFileName>$(IntDir)tmp\tmp\%(RelativeDir)</ObjectFileName>
     </ClCompile>
     <Link>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
@@ -173,11 +178,12 @@ echo #define VERSION_DATE " ($(BuildDate))"&gt;&gt;$(SolutionDir)version.h</Comm
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <ConformanceMode>true</ConformanceMode>
-      <PreprocessorDefinitions>_ALLOW_KEYWORD_MACROS;CORE_LIBSPEC=__declspec(dllexport);PATH_MAX=1024;_USE_MATH_DEFINES;LIBXMP_NO_DEPACKERS;LIBXMP_NO_PROWIZARD;_CRT_SECURE_NO_WARNINGS;__WIN32__;WIN32;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>NDEBUG;MZX_MODULAR;MZX_MODULE_CORE;IMAGE_FILE_LIBPNG;PATH_MAX=1024;LIBXMP_NO_DEPACKERS;LIBXMP_NO_PROWIZARD;__WIN32__;WIN32;_ALLOW_KEYWORD_MACROS;_CRT_SECURE_NO_WARNINGS;_USE_MATH_DEFINES;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalOptions>/J /Zc:__cplusplus %(AdditionalOptions)</AdditionalOptions>
       <SDLCheck>false</SDLCheck>
       <LanguageStandard>stdcpp14</LanguageStandard>
       <DisableSpecificWarnings>4018;4244;4267;%(DisableSpecificWarnings)</DisableSpecificWarnings>
+      <ObjectFileName>$(IntDir)tmp\tmp\%(RelativeDir)</ObjectFileName>
     </ClCompile>
     <Link>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
@@ -202,6 +208,7 @@ echo #define VERSION_DATE " ($(BuildDate))"&gt;&gt;$(SolutionDir)version.h</Comm
     <ClCompile Include="..\..\contrib\libxmp\src\filetype.c" />
     <ClCompile Include="..\..\contrib\libxmp\src\filter.c" />
     <ClCompile Include="..\..\contrib\libxmp\src\flow.c" />
+    <ClCompile Include="..\..\contrib\libxmp\src\flt_extras.c" />
     <ClCompile Include="..\..\contrib\libxmp\src\format.c" />
     <ClCompile Include="..\..\contrib\libxmp\src\hio.c" />
     <ClCompile Include="..\..\contrib\libxmp\src\hmn_extras.c" />
@@ -240,6 +247,7 @@ echo #define VERSION_DATE " ($(BuildDate))"&gt;&gt;$(SolutionDir)version.h</Comm
     <ClCompile Include="..\..\contrib\libxmp\src\memio.c" />
     <ClCompile Include="..\..\contrib\libxmp\src\mixer.c" />
     <ClCompile Include="..\..\contrib\libxmp\src\mix_all.c" />
+    <ClCompile Include="..\..\contrib\libxmp\src\path.c" />
     <ClCompile Include="..\..\contrib\libxmp\src\period.c" />
     <ClCompile Include="..\..\contrib\libxmp\src\player.c" />
     <ClCompile Include="..\..\contrib\libxmp\src\read_event.c" />
@@ -248,16 +256,26 @@ echo #define VERSION_DATE " ($(BuildDate))"&gt;&gt;$(SolutionDir)version.h</Comm
     <ClCompile Include="..\..\contrib\libxmp\src\smix.c" />
     <ClCompile Include="..\..\contrib\libxmp\src\virtual.c" />
     <ClCompile Include="..\..\src\about.c" />
+    <ClCompile Include="..\..\src\algorithm\arch_features.c" />
+    <ClCompile Include="..\..\src\algorithm\rng.c" />
+    <ClCompile Include="..\..\src\algorithm\string_char.c" />
+    <ClCompile Include="..\..\src\algorithm\string_compare.c" />
+    <ClCompile Include="..\..\src\algorithm\string_match.c" />
+    <ClCompile Include="..\..\src\algorithm\string_search.c" />
+    <ClCompile Include="..\..\src\algorithm\string_sep.c" />
+    <ClCompile Include="..\..\src\algorithm\string_xor.c" />
     <ClCompile Include="..\..\src\audio\audio.c" />
+    <ClCompile Include="..\..\src\audio\audio_drivers.c" />
     <ClCompile Include="..\..\src\audio\audio_pcs.c" />
+    <ClCompile Include="..\..\src\audio\audio_players.c" />
     <ClCompile Include="..\..\src\audio\audio_reality.cpp" />
-    <ClCompile Include="..\..\src\audio\audio_sdl.c" />
+    <ClCompile Include="..\..\src\audio\audio_sfx.c" />
     <ClCompile Include="..\..\src\audio\audio_vorbis.c" />
     <ClCompile Include="..\..\src\audio\audio_wav.c" />
+    <ClCompile Include="..\..\src\audio\audio_wav_load.c" />
     <ClCompile Include="..\..\src\audio\audio_xmp.c" />
-    <ClCompile Include="..\..\src\audio\ext.c" />
     <ClCompile Include="..\..\src\audio\sampled_stream.cpp" />
-    <ClCompile Include="..\..\src\audio\sfx.c" />
+    <ClCompile Include="..\..\src\audio\sdl\audio_sdl.c" />
     <ClCompile Include="..\..\src\block.c" />
     <ClCompile Include="..\..\src\board.c" />
     <ClCompile Include="..\..\src\caption.c" />
@@ -267,8 +285,8 @@ echo #define VERSION_DATE " ($(BuildDate))"&gt;&gt;$(SolutionDir)version.h</Comm
     <ClCompile Include="..\..\src\counter.c" />
     <ClCompile Include="..\..\src\data.c" />
     <ClCompile Include="..\..\src\error.c" />
-    <ClCompile Include="..\..\src\event.c" />
-    <ClCompile Include="..\..\src\event_sdl.c" />
+    <ClCompile Include="..\..\src\event\event.c" />
+    <ClCompile Include="..\..\src\event\sdl\event_sdl.c" />
     <ClCompile Include="..\..\src\expr.c" />
     <ClCompile Include="..\..\src\game.c" />
     <ClCompile Include="..\..\src\game_menu.c" />
@@ -282,7 +300,9 @@ echo #define VERSION_DATE " ($(BuildDate))"&gt;&gt;$(SolutionDir)version.h</Comm
     <ClCompile Include="..\..\src\idput.c" />
     <ClCompile Include="..\..\src\intake.c" />
     <ClCompile Include="..\..\src\intake_num.c" />
+    <ClCompile Include="..\..\src\io\alloc.c" />
     <ClCompile Include="..\..\src\io\fsafeopen.c" />
+    <ClCompile Include="..\..\src\io\image_png.c" />
     <ClCompile Include="..\..\src\io\path.c" />
     <ClCompile Include="..\..\src\io\vfs.c" />
     <ClCompile Include="..\..\src\io\vio.c" />
@@ -293,39 +313,49 @@ echo #define VERSION_DATE " ($(BuildDate))"&gt;&gt;$(SolutionDir)version.h</Comm
     <ClCompile Include="..\..\src\legacy_robot.c" />
     <ClCompile Include="..\..\src\legacy_world.c" />
     <ClCompile Include="..\..\src\mzm.c" />
-    <ClCompile Include="..\..\src\platform_sdl.c" />
-    <ClCompile Include="..\..\src\platform_time.c" />
-    <ClCompile Include="..\..\src\pngops.c" />
-    <ClCompile Include="..\..\src\render.c" />
-    <ClCompile Include="..\..\src\render_gl.c" />
-    <ClCompile Include="..\..\src\render_gl1.c" />
-    <ClCompile Include="..\..\src\render_gl2.c" />
-    <ClCompile Include="..\..\src\render_glsl.c" />
-    <ClCompile Include="..\..\src\render_layer.cpp" />
-    <ClCompile Include="..\..\src\render_sdl.c" />
-    <ClCompile Include="..\..\src\render_soft.c" />
-    <ClCompile Include="..\..\src\render_softscale.c" />
+    <ClCompile Include="..\..\src\platform\platform_time.c" />
+    <ClCompile Include="..\..\src\platform\sdl\platform_sdl.c" />
+    <ClCompile Include="..\..\src\platform\win32\clipboard_win32.c" />
+    <ClCompile Include="..\..\src\render\render.c" />
+    <ClCompile Include="..\..\src\render\render_layer.cpp" />
+    <ClCompile Include="..\..\src\render\renderers.c" />
+    <ClCompile Include="..\..\src\render\opengl\render_gl.c" />
+    <ClCompile Include="..\..\src\render\opengl\renderer_gl1.c" />
+    <ClCompile Include="..\..\src\render\opengl\renderer_gl2.c" />
+    <ClCompile Include="..\..\src\render\opengl\renderer_glsl.c" />
+    <ClCompile Include="..\..\src\render\sdl\render_sdl.c" />
+    <ClCompile Include="..\..\src\render\sdl\renderer_soft.c" />
+    <ClCompile Include="..\..\src\render\sdl\renderer_softscale.c" />
+    <ClCompile Include="..\..\src\resource.c" />
     <ClCompile Include="..\..\src\robot.c" />
     <ClCompile Include="..\..\src\run_robot.c" />
     <ClCompile Include="..\..\src\scrdisp.c" />
     <ClCompile Include="..\..\src\settings.c" />
+    <ClCompile Include="..\..\src\sfx.c" />
     <ClCompile Include="..\..\src\sprite.c" />
     <ClCompile Include="..\..\src\str.c" />
-    <ClCompile Include="..\..\src\util.c" />
     <ClCompile Include="..\..\src\window.c" />
     <ClCompile Include="..\..\src\world.c" />
-    <ClCompile Include="win32time.c" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\..\contrib\infback9\infback9.c" />
+    <ClInclude Include="..\..\contrib\infback9\infback9.h" />
+    <ClInclude Include="..\..\contrib\infback9\inffix9.h" />
+    <ClInclude Include="..\..\contrib\infback9\inflate9.h" />
+    <ClInclude Include="..\..\contrib\infback9\inftree9.c" />
+    <ClInclude Include="..\..\contrib\infback9\inftree9.h" />
+    <ClInclude Include="..\..\contrib\infback9\zutil.h" />
+    <ClInclude Include="..\..\contrib\libxmp\include\xmp.h" />
+    <ClInclude Include="..\..\contrib\libxmp\src\callbackio.h" />
     <ClInclude Include="..\..\contrib\libxmp\src\common.h" />
     <ClInclude Include="..\..\contrib\libxmp\src\effects.h" />
     <ClInclude Include="..\..\contrib\libxmp\src\extras.h" />
     <ClInclude Include="..\..\contrib\libxmp\src\far_extras.h" />
+    <ClInclude Include="..\..\contrib\libxmp\src\flt_extras.h" />
     <ClInclude Include="..\..\contrib\libxmp\src\format.h" />
     <ClInclude Include="..\..\contrib\libxmp\src\hio.h" />
     <ClInclude Include="..\..\contrib\libxmp\src\hmn_extras.h" />
     <ClInclude Include="..\..\contrib\libxmp\src\lfo.h" />
-    <ClInclude Include="..\..\contrib\libxmp\src\list.h" />
     <ClInclude Include="..\..\contrib\libxmp\src\loaders\iff.h" />
     <ClInclude Include="..\..\contrib\libxmp\src\loaders\it.h" />
     <ClInclude Include="..\..\contrib\libxmp\src\loaders\loader.h" />
@@ -338,26 +368,40 @@ echo #define VERSION_DATE " ($(BuildDate))"&gt;&gt;$(SolutionDir)version.h</Comm
     <ClInclude Include="..\..\contrib\libxmp\src\med_extras.h" />
     <ClInclude Include="..\..\contrib\libxmp\src\memio.h" />
     <ClInclude Include="..\..\contrib\libxmp\src\mixer.h" />
+    <ClInclude Include="..\..\contrib\libxmp\src\mix_all.h" />
+    <ClInclude Include="..\..\contrib\libxmp\src\path.h" />
     <ClInclude Include="..\..\contrib\libxmp\src\period.h" />
     <ClInclude Include="..\..\contrib\libxmp\src\player.h" />
     <ClInclude Include="..\..\contrib\libxmp\src\precomp_lut.h" />
     <ClInclude Include="..\..\contrib\libxmp\src\rng.h" />
     <ClInclude Include="..\..\contrib\libxmp\src\virtual.h" />
-    <ClInclude Include="..\..\contrib\libxmp\src\win32\osdcomm.h" />
-    <ClInclude Include="..\..\contrib\libxmp\src\win32\ptpopen.h" />
-    <ClInclude Include="..\..\contrib\libxmp\src\win32\unistd.h" />
+    <ClInclude Include="..\..\contrib\rad\opal.cpp" />
+    <ClInclude Include="..\..\contrib\rad\player20.cpp" />
+    <ClInclude Include="..\..\contrib\rad\validate20.cpp" />
     <ClInclude Include="..\..\src\about.h" />
+    <ClInclude Include="..\..\src\algorithm\arch.h" />
+    <ClInclude Include="..\..\src\algorithm\arch_features.h" />
+    <ClInclude Include="..\..\src\algorithm\bitmath.h" />
+    <ClInclude Include="..\..\src\algorithm\rng.h" />
+    <ClInclude Include="..\..\src\algorithm\rng_struct.h" />
+    <ClInclude Include="..\..\src\algorithm\string_char.h" />
+    <ClInclude Include="..\..\src\algorithm\string_compare.h" />
+    <ClInclude Include="..\..\src\algorithm\string_match.h" />
+    <ClInclude Include="..\..\src\algorithm\string_search.h" />
+    <ClInclude Include="..\..\src\algorithm\string_sep.h" />
+    <ClInclude Include="..\..\src\algorithm\string_xor.h" />
     <ClInclude Include="..\..\src\audio\audio.h" />
-    <ClInclude Include="..\..\src\audio\audio_pcs.h" />
-    <ClInclude Include="..\..\src\audio\audio_reality.h" />
-    <ClInclude Include="..\..\src\audio\audio_vorbis.h" />
+    <ClInclude Include="..\..\src\audio\audio_drivers.h" />
+    <ClInclude Include="..\..\src\audio\audio_players.h" />
+    <ClInclude Include="..\..\src\audio\audio_sfx.h" />
+    <ClInclude Include="..\..\src\audio\audio_struct.h" />
     <ClInclude Include="..\..\src\audio\audio_wav.h" />
-    <ClInclude Include="..\..\src\audio\audio_xmp.h" />
-    <ClInclude Include="..\..\src\audio\ext.h" />
+    <ClInclude Include="..\..\src\audio\audio_wav_load.h" />
     <ClInclude Include="..\..\src\audio\sampled_stream.h" />
-    <ClInclude Include="..\..\src\audio\sfx.h" />
+    <ClInclude Include="..\..\src\base.h" />
     <ClInclude Include="..\..\src\block.h" />
     <ClInclude Include="..\..\src\board.h" />
+    <ClInclude Include="..\..\src\board_struct.h" />
     <ClInclude Include="..\..\src\caption.h" />
     <ClInclude Include="..\..\src\compat.h" />
     <ClInclude Include="..\..\src\configure.h" />
@@ -365,10 +409,13 @@ echo #define VERSION_DATE " ($(BuildDate))"&gt;&gt;$(SolutionDir)version.h</Comm
     <ClInclude Include="..\..\src\core.h" />
     <ClInclude Include="..\..\src\core_task.h" />
     <ClInclude Include="..\..\src\counter.h" />
+    <ClInclude Include="..\..\src\counter_struct.h" />
     <ClInclude Include="..\..\src\data.h" />
     <ClInclude Include="..\..\src\error.h" />
-    <ClInclude Include="..\..\src\event.h" />
+    <ClInclude Include="..\..\src\event\event.h" />
+    <ClInclude Include="..\..\src\event\keysym.h" />
     <ClInclude Include="..\..\src\expr.h" />
+    <ClInclude Include="..\..\src\extmem.h" />
     <ClInclude Include="..\..\src\game.h" />
     <ClInclude Include="..\..\src\game_menu.h" />
     <ClInclude Include="..\..\src\game_ops.h" />
@@ -381,13 +428,18 @@ echo #define VERSION_DATE " ($(BuildDate))"&gt;&gt;$(SolutionDir)version.h</Comm
     <ClInclude Include="..\..\src\idput.h" />
     <ClInclude Include="..\..\src\intake.h" />
     <ClInclude Include="..\..\src\intake_num.h" />
+    <ClInclude Include="..\..\src\io\alloc.h" />
     <ClInclude Include="..\..\src\io\bitstream.h" />
     <ClInclude Include="..\..\src\io\fsafeopen.h" />
+    <ClInclude Include="..\..\src\io\image_png.h" />
     <ClInclude Include="..\..\src\io\memfile.h" />
     <ClInclude Include="..\..\src\io\path.h" />
+    <ClInclude Include="..\..\src\io\redirect.h" />
     <ClInclude Include="..\..\src\io\vfile.h" />
     <ClInclude Include="..\..\src\io\vfs.h" />
     <ClInclude Include="..\..\src\io\vio.h" />
+    <ClInclude Include="..\..\src\io\vio_posix.h" />
+    <ClInclude Include="..\..\src\io\vio_volume.h" />
     <ClInclude Include="..\..\src\io\vio_win32.h" />
     <ClInclude Include="..\..\src\io\zip.h" />
     <ClInclude Include="..\..\src\io\zip_deflate.h" />
@@ -397,30 +449,50 @@ echo #define VERSION_DATE " ($(BuildDate))"&gt;&gt;$(SolutionDir)version.h</Comm
     <ClInclude Include="..\..\src\io\zip_reduce.h" />
     <ClInclude Include="..\..\src\io\zip_shrink.h" />
     <ClInclude Include="..\..\src\io\zip_stream.h" />
-    <ClInclude Include="..\..\src\keysym.h" />
     <ClInclude Include="..\..\src\legacy_board.h" />
     <ClInclude Include="..\..\src\legacy_rasm.h" />
     <ClInclude Include="..\..\src\legacy_robot.h" />
     <ClInclude Include="..\..\src\legacy_world.h" />
     <ClInclude Include="..\..\src\mzm.h" />
-    <ClInclude Include="..\..\src\platform.h" />
-    <ClInclude Include="..\..\src\platform_endian.h" />
-    <ClInclude Include="..\..\src\pngops.h" />
-    <ClInclude Include="..\..\src\render.h" />
-    <ClInclude Include="..\..\src\renderers.h" />
-    <ClInclude Include="..\..\src\render_gl.h" />
-    <ClInclude Include="..\..\src\render_layer.h" />
-    <ClInclude Include="..\..\src\render_layer_code.hpp" />
-    <ClInclude Include="..\..\src\render_sdl.h" />
+    <ClInclude Include="..\..\src\platform\3ds\thread_3ds.h" />
+    <ClInclude Include="..\..\src\platform\android\log_android.h" />
+    <ClInclude Include="..\..\src\platform\djgpp\thread_djgpp.h" />
+    <ClInclude Include="..\..\src\platform\dreamcast\log_dreamcast.h" />
+    <ClInclude Include="..\..\src\platform\dreamcast\thread_dreamcast.h" />
+    <ClInclude Include="..\..\src\platform\log.h" />
+    <ClInclude Include="..\..\src\platform\platform.h" />
+    <ClInclude Include="..\..\src\platform\platform_clipboard.h" />
+    <ClInclude Include="..\..\src\platform\platform_dso.h" />
+    <ClInclude Include="..\..\src\platform\platform_main.h" />
+    <ClInclude Include="..\..\src\platform\platform_thread.h" />
+    <ClInclude Include="..\..\src\platform\platform_time.h" />
+    <ClInclude Include="..\..\src\platform\sdl\SDLmzx.h" />
+    <ClInclude Include="..\..\src\platform\sdl\thread_sdl.h" />
+    <ClInclude Include="..\..\src\platform\thread_debug.h" />
+    <ClInclude Include="..\..\src\platform\thread_dummy.h" />
+    <ClInclude Include="..\..\src\platform\thread_pthread.h" />
+    <ClInclude Include="..\..\src\platform\wii\thread_wii.h" />
+    <ClInclude Include="..\..\src\platform\win32\thread_win32.h" />
+    <ClInclude Include="..\..\src\rasm.h" />
+    <ClInclude Include="..\..\src\render\opengl\render_egl.h" />
+    <ClInclude Include="..\..\src\render\opengl\render_gl.h" />
+    <ClInclude Include="..\..\src\render\render.h" />
+    <ClInclude Include="..\..\src\render\renderers.h" />
+    <ClInclude Include="..\..\src\render\render_layer.h" />
+    <ClInclude Include="..\..\src\render\render_layer_code.hpp" />
+    <ClInclude Include="..\..\src\render\render_layer_common.hpp" />
+    <ClInclude Include="..\..\src\render\render_layer_reference.h" />
+    <ClInclude Include="..\..\src\render\sdl\render_sdl.h" />
+    <ClInclude Include="..\..\src\render\yuv.h" />
+    <ClInclude Include="..\..\src\resource.h" />
     <ClInclude Include="..\..\src\robot.h" />
     <ClInclude Include="..\..\src\robot_struct.h" />
     <ClInclude Include="..\..\src\scrdisp.h" />
-    <ClInclude Include="..\..\src\SDLmzx.h" />
     <ClInclude Include="..\..\src\settings.h" />
+    <ClInclude Include="..\..\src\sfx.h" />
     <ClInclude Include="..\..\src\sprite.h" />
     <ClInclude Include="..\..\src\sprite_struct.h" />
     <ClInclude Include="..\..\src\str.h" />
-    <ClInclude Include="..\..\src\util.h" />
     <ClInclude Include="..\..\src\window.h" />
     <ClInclude Include="..\..\src\world.h" />
     <ClInclude Include="..\..\src\world_format.h" />
@@ -428,7 +500,7 @@ echo #define VERSION_DATE " ($(BuildDate))"&gt;&gt;$(SolutionDir)version.h</Comm
     <ClInclude Include="config.h" />
     <ClInclude Include="dirent.h" />
     <ClInclude Include="msvc.h" />
-    <ClInclude Include="win32time.h" />
+    <ClInclude Include="version.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

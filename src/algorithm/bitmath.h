@@ -25,6 +25,7 @@
 MEGAZEUX_BEGIN_DECLS
 
 #include <stdint.h>
+#include <string.h>
 
 #include "arch.h"
 
