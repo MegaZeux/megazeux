@@ -1,11 +1,10 @@
 name: Regression tests
 
 env:
-  MZXDEPS_DEBIAN_SDL2:  "zlib1g-dev libpng-dev libogg-dev libvorbis-dev libsdl2-dev"
-  MZXDEPS_DEBIAN_MISC:  "libsdl1.2-dev libegl1-mesa-dev libmikmod-dev libopenmpt-dev"
-  MZXDEPS_MACOS:        "libpng libogg libvorbis sdl2"
-  MZX_MAKE:             "make -j4"
   MZXDEPS_BASE:         "https://github.com/MegaZeux/megazeux-dependencies/releases/download"
+  MZXDEPS_DEBIAN_PKGS:  "zlib1g-dev libpng-dev libogg-dev libvorbis-dev libsdl3-dev"
+  MZXDEPS_PORT_PKGS:    "zlib libpng libogg libvorbis SDL3"
+  MZX_MAKE:             "make -j4"
 
 on:
   push:
@@ -23,10 +22,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Install dependencies
-        run: sudo apt update && sudo apt install -y --no-install-recommends $MZXDEPS_DEBIAN_SDL2
-      - uses: actions/checkout@v4
+        run: sudo apt update && sudo apt install -y --no-install-recommends $MZXDEPS_DEBIAN_PKGS
+      - uses: actions/checkout@v7
       - name: Configure
-        run: ./config.sh --platform unix --enable-release --enable-sdlaccel
+        run: ./config.sh --platform unix --enable-release --enable-sdl3 --enable-sdlaccel
       - name: Build
         run: $MZX_MAKE
       - name: Run tests
@@ -50,129 +49,85 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Install dependencies
-        run: sudo apt update && sudo apt install -y --no-install-recommends $MZXDEPS_DEBIAN_SDL2
-      - uses: actions/checkout@v4
+        run: sudo apt update && sudo apt install -y --no-install-recommends $MZXDEPS_DEBIAN_PKGS
+      - uses: actions/checkout@v7
       - name: Configure
-        run: ./config.sh --platform unix-devel --enable-release --enable-sdlaccel
+        run: ./config.sh --platform unix-devel --enable-release --enable-sdl3 --enable-sdlaccel
       - name: Build
         run: $MZX_MAKE
       - name: Run tests
         run: $MZX_MAKE test
       - name: Package linux-amd64 .zip
         run: make archive
+      - name: Distclean
+        run: make distclean
 
-  unix-misc:
+  unix-variant:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [
+          { name: "No editor", opts: "--disable-editor", pkgs: "" },
+          { name: "No modular", opts: "--disable-modular", pkgs: "" },
+          { name: "No audio", opts: "--disable-audio", pkgs: "" },
+          { name: "SDL 1.2", opts: "--enable-sdl1", pkgs: "libsdl1.2-dev" },
+          { name: "SDL2", opts: "--enable-sdl2", pkgs: "libsdl2-dev" },
+          { name: "Modplug", opts: "--enable-modplug", pkgs: "" },
+          { name: "MikMod", opts: "--enable-mikmod", pkgs: "libmikmod-dev" },
+          { name: "OpenMPT", opts: "--enable-openmpt", pkgs: "libopenmpt-dev" },
+          { name: "Debug", opts: "--disable-release --enable-trace --enable-fps", pkgs: "" },
+          { name: "EGL/X11", opts: "--disable-sdl --enable-egl", pkgs: "libegl1-mesa-dev" },
+          { name: "NoPlatform", opts: "--disable-sdl", pkgs: "" },
+        ]
     steps:
       - name: Install dependencies
-        run: sudo apt update && sudo apt install -y --no-install-recommends $MZXDEPS_DEBIAN_SDL2 $MZXDEPS_DEBIAN_MISC
-      - uses: actions/checkout@v4
-      - name: Configure (--disable-editor)
-        run: ./config.sh --platform unix-devel --enable-release --disable-editor
-      - name: Build (--disable-editor)
+        run: sudo apt update && sudo apt install -y --no-install-recommends $MZXDEPS_DEBIAN_PKGS ${{ matrix.pkgs }}
+      - uses: actions/checkout@v7
+      - name: Configure
+        run: ./config.sh --platform unix-devel --enable-release --enable-sdl3 ${{ matrix.opts }}
+      - name: Build
         run: $MZX_MAKE
-      - name: Run tests (--disable-editor)
-        run: $MZX_MAKE test
-      - name: Distclean (--disable-editor)
-        run: $MZX_MAKE distclean
-      - name: Configure (--disable-modular)
-        run: ./config.sh --platform unix-devel --enable-release --disable-modular
-      - name: Build (--disable-modular)
-        run: $MZX_MAKE
-      - name: Run tests (--disable-modular)
-        run: $MZX_MAKE test
-      - name: Distclean (--disable-modular)
-        run: $MZX_MAKE distclean
-      - name: Configure (SDL 1.2)
-        run: ./config.sh --platform unix-devel --enable-release --enable-sdl1
-      - name: Build (SDL 1.2)
-        run: $MZX_MAKE
-      - name: Run tests (SDL 1.2)
-        run: $MZX_MAKE test
-      - name: Distclean (SDL 1.2)
-        run: $MZX_MAKE distclean
-      - name: Configure (EGL/X11)
-        run: ./config.sh --platform unix-devel --enable-release --disable-sdl --enable-egl
-      - name: Build (EGL/X11)
-        run: $MZX_MAKE
-      # Note: EGL mzxrun builds can't run headless, unit tests only.
-      - name: Run tests (EGL/X11)
+      - name: Run units
         run: $MZX_MAKE unit
-      - name: Distclean (EGL/X11)
-        run: $MZX_MAKE distclean
-      - name: Configure (debug)
-        run: ./config.sh --platform unix-devel --disable-release --enable-trace --enable-fps
-      - name: Build (debug)
-        run: $MZX_MAKE
-      - name: Run tests (debug)
-        run: $MZX_MAKE test
-      - name: Distclean (debug)
-        run: $MZX_MAKE distclean
-
-  unix-audio:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Install dependencies
-        run: sudo apt update && sudo apt install -y --no-install-recommends $MZXDEPS_DEBIAN_SDL2 $MZXDEPS_DEBIAN_MISC
-      - uses: actions/checkout@v4
-      - name: Configure (--disable-audio)
-        run: ./config.sh --platform unix-devel --enable-release --disable-audio
-      - name: Build (--disable-audio)
-        run: $MZX_MAKE
-      - name: Run tests (--disable-audio)
-        run: $MZX_MAKE test
-      - name: Distclean (--disable-audio)
-        run: $MZX_MAKE distclean
-      - name: Configure (ModPlug)
-        run: ./config.sh --platform unix-devel --enable-release --enable-modplug
-      - name: Build (Modplug)
-        run: $MZX_MAKE
-      - name: Run tests (Modplug)
-        run: $MZX_MAKE test
-      - name: Distclean (Modplug)
-        run: $MZX_MAKE distclean
-      - name: Configure (MikMod)
-        run: ./config.sh --platform unix-devel --enable-release --enable-mikmod
-      - name: Build (MikMod)
-        run: $MZX_MAKE
-      - name: Run tests (MikMod)
-        run: $MZX_MAKE test
-      - name: Distclean (MikMod)
-        run: $MZX_MAKE distclean
-      - name: Configure (OpenMPT)
-        run: ./config.sh --platform unix-devel --enable-release --enable-openmpt
-      - name: Build (OpenMPT)
-        run: $MZX_MAKE
-      - name: Run tests (OpenMPT)
-        run: $MZX_MAKE test
-      - name: Distclean (OpenMPT)
-        run: $MZX_MAKE distclean
+      - name: Run testworlds
+        # EGL mzxrun builds can't run headless currently.
+        if: ${{ matrix.name != 'EGL/X11' }}
+        run: make testworlds
+      - name: Distclean
+        run: make distclean
 
   darwin-arm64:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - uses: melusina-org/setup-macports@v1
       - name: Install dependencies
-        run: brew install $MZXDEPS_MACOS
+        run: port -N install $MZXDEPS_PORT_PKGS
       - name: Configure (darwin-devel)
-        run: ./config.sh --platform darwin-devel --prefix /opt/homebrew --enable-release --enable-sdlaccel
+        run: ./config.sh --platform darwin-devel --prefix /opt/local --enable-release --enable-sdl3 --enable-sdlaccel
       - name: Build (darwin-devel)
         run: $MZX_MAKE
       - name: Run tests (darwin-devel)
         run: $MZX_MAKE test
+      - name: Distclean
+        run: make distclean
 
   darwin-x86_64:
     runs-on: macos-26-intel
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - uses: melusina-org/setup-macports@v1
       - name: Install dependencies
-        run: brew install $MZXDEPS_MACOS
+        run: port -N install $MZXDEPS_PORT_PKGS
       - name: Configure (darwin-devel)
-        run: ./config.sh --platform darwin-devel --prefix /usr/local --enable-release --enable-sdlaccel
+        run: ./config.sh --platform darwin-devel --prefix /opt/local --enable-release --enable-sdl3 --enable-sdlaccel
       - name: Build (darwin-devel)
         run: $MZX_MAKE
       - name: Run tests (darwin-devel)
         run: $MZX_MAKE test
+      - name: Distclean
+        run: make distclean
 
   MSVC:
     runs-on: windows-latest
@@ -190,7 +145,7 @@ jobs:
       MZXDEPS_ARCHIVE: megazeux-dependencies-2.92-r0-msvc.zip
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - name: Setup msbuild
         uses: microsoft/setup-msbuild@v3
 #      - name: Setup v141_xp
@@ -213,104 +168,50 @@ jobs:
           copy arch\msvc\SDL2-${{ matrix.platform }}.dll SDL2.dll
           C:\msys64\usr\bin\bash.exe 'testworlds/msvc.sh'
 
-  MSYS2-MINGW64:
+  MSYS2:
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [
+          { platform: "win64", prefixarch: "x64",
+            environment: "MINGW64", pkgs: "mingw-w64-x86_64-gcc mingw-w64-x86_64-pkgconf" },
+          { platform: "win32", prefixarch: "x86",
+            environment: "MINGW32", pkgs: "mingw-w64-i686-gcc mingw-w64-i686-pkgconf" },
+        ]
     defaults:
       run:
         shell: msys2 {0}
+    env:
+      MZXDEPS_VERSION: v2.93e
+      MZXDEPS_ARCHIVE: megazeux-dependencies-2.93e-r0-mingw.tar.xz
     steps:
       - name: Setup msys2
         uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          msystem: ${{ matrix.environment }}
           update: true
           install: >-
-            base-devel git zip mingw-w64-x86_64-gcc mingw-w64-x86_64-pkgconf
-      - uses: actions/checkout@v4
+            base-devel git zip ${{ matrix.pkgs }}
+      - uses: actions/checkout@v7
       - name: Fetch dependencies
         run: |
           (cd scripts/deps;
-          wget https://github.com/AliceLR/megazeux-dependencies/releases/download/v2.93e/megazeux-dependencies-2.93e-r0-mingw.tar.xz;
-          tar -xJf megazeux-dependencies-*-mingw.tar.xz;
-          cp mingw/x64/bin/SDL3.dll ../..)
-      - name: Configure x64
-        run: ./config.sh --platform win64 --prefix scripts/deps/mingw/x64 --enable-sdl3 --enable-release
-      - name: Build x64
+          wget "$MZXDEPS_BASE"/"$MZXDEPS_VERSION"/"$MZXDEPS_ARCHIVE";
+          tar -xJf "$MZXDEPS_ARCHIVE";
+          cp mingw/${{ matrix.prefixarch }}/bin/SDL3.dll ../..)
+      - name: Configure
+        run: ./config.sh --platform ${{ matrix.platform }} --prefix scripts/deps/mingw/${{ matrix.prefixarch }} --enable-sdl3 --enable-release
+      - name: Build
         run: $MZX_MAKE
-      - name: Test x64
+      - name: Test
         run: $MZX_MAKE test
-      - name: Package x64 .zip
+      - name: Package .zip
         run: make archive
+      - name: Distclean
+        run: make distclean
 
-  MSYS2-MINGW32:
-    runs-on: windows-latest
-    defaults:
-      run:
-        shell: msys2 {0}
-    steps:
-      - name: Setup msys2
-        uses: msys2/setup-msys2@v2
-        with:
-          msystem: MINGW32
-          update: true
-          install: >-
-            base-devel git zip mingw-w64-i686-gcc mingw-w64-i686-pkgconf
-      - uses: actions/checkout@v4
-      - name: Fetch dependencies
-        run: |
-          (cd scripts/deps;
-          wget https://github.com/AliceLR/megazeux-dependencies/releases/download/v2.93e/megazeux-dependencies-2.93e-r0-mingw.tar.xz;
-          tar -xJf megazeux-dependencies-*-mingw.tar.xz;
-          cp mingw/x86/bin/SDL3.dll ../..)
-      - name: Configure x86
-        run: ./config.sh --platform win32 --prefix scripts/deps/mingw/x86 --enable-sdl3 --enable-release
-      - name: Build x86
-        run: $MZX_MAKE
-      - name: Test x86
-        run: $MZX_MAKE test
-      - name: Package x86 .zip
-        run: make archive
-
-  AArch64-Switch:
-    runs-on: ubuntu-latest
-    container: devkitpro/devkita64
-    steps:
-      - run: echo "PATH=$DEVKITPRO/devkitA64/bin:$PATH" >> $GITHUB_ENV
-      - uses: actions/checkout@v4
-      - name: Configure Switch
-        run: arch/switch/CONFIG.SWITCH
-      - name: Build Switch
-        run: $MZX_MAKE
-      - name: Package Switch .zip
-        run: make archive
-
-  ARM-3DS:
-    runs-on: ubuntu-latest
-    container: devkitpro/devkitarm
-    steps:
-      - run: echo "PATH=$DEVKITPRO/devkitARM/bin:$PATH" >> $GITHUB_ENV
-      - uses: actions/checkout@v4
-      - name: Configure 3DS
-        run: arch/3ds/CONFIG.3DS
-      - name: Build 3DS
-        run: $MZX_MAKE
-      - name: Package 3DS .zip
-        run: make archive
-
-  ARM-NDS:
-    runs-on: ubuntu-latest
-    container: devkitpro/devkitarm:20241104
-    steps:
-      - run: echo "PATH=$DEVKITPRO/devkitARM/bin:$PATH" >> $GITHUB_ENV
-      - uses: actions/checkout@v4
-      - name: Configure NDS
-        run: arch/nds/CONFIG.NDS
-      - name: Build NDS
-        run: $MZX_MAKE
-      - name: Package NDS .zip
-        run: make archive
-
-  ARM-NDS-BlocksDS:
+  NDS:
     runs-on: ubuntu-latest
     container: skylyrac/blocksds:slim-latest
     steps:
@@ -318,41 +219,81 @@ jobs:
         run: apt update && apt install -y --no-install-recommends zip
       - name: Install target dependencies
         run: wf-pacman -S --noconfirm toolchain-gcc-arm-none-eabi-zlib
-      - uses: actions/checkout@v4
-      - name: Configure NDS/BlocksDS
+      - uses: actions/checkout@v7
+      - name: Configure
         run: arch/nds-blocksds/CONFIG.NDS
-      - name: Build NDS/BlocksDS
+      - name: Build
         run: $MZX_MAKE
-      - name: Package NDS/BlocksDS .zip
+      - name: Package .zip
         run: make archive
+      - name: Distclean
+        run: make distclean
 
-  PowerPC-Wii:
+  dkA64:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkita64
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [
+          { platform: "Switch", config: "arch/switch/CONFIG.SWITCH" },
+        ]
+    steps:
+      - run: echo "PATH=$DEVKITPRO/devkitA64/bin:$PATH" >> $GITHUB_ENV
+      - uses: actions/checkout@v7
+      - name: Configure
+        run: ${{ matrix.config }}
+      - name: Build
+        run: $MZX_MAKE
+      - name: Package .zip
+        run: make archive
+      - name: Distclean
+        run: make distclean
+
+  dkARM:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [
+          { platform: "3DS", config: "arch/3ds/CONFIG.3DS" },
+        ]
+    steps:
+      - run: echo "PATH=$DEVKITPRO/devkitARM/bin:$PATH" >> $GITHUB_ENV
+      - uses: actions/checkout@v7
+      - name: Configure
+        run: ${{ matrix.config }}
+      - name: Build
+        run: $MZX_MAKE
+      - name: Package .zip
+        run: make archive
+      - name: Distclean
+        run: make distclean
+
+  dkPPC:
     runs-on: ubuntu-latest
     container: devkitpro/devkitppc
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [
+          { platform: "Wii", config: "arch/wii/CONFIG.WII" },
+          { platform: "Wii U", config: "arch/wiiu/CONFIG.WIIU" },
+        ]
     steps:
       - run: echo "PATH=$DEVKITPRO/devkitPPC/bin:$PATH" >> $GITHUB_ENV
-      - uses: actions/checkout@v4
-      - name: Configure Wii
-        run: arch/wii/CONFIG.WII
-      - name: Build Wii
+      - uses: actions/checkout@v7
+      - name: Configure
+        run: ${{ matrix.config }}
+      - name: Build
         run: $MZX_MAKE
-      - name: Package Wii .zip
+      - name: Package .zip
         run: make archive
+      - name: Distclean
+        run: make distclean
 
-  PowerPC-WiiU:
-    runs-on: ubuntu-latest
-    container: devkitpro/devkitppc
-    steps:
-      - run: echo "PATH=$DEVKITPRO/devkitPPC/bin:$PATH" >> $GITHUB_ENV
-      - uses: actions/checkout@v4
-      - name: Configure Wii U
-        run: arch/wiiu/CONFIG.WIIU
-      - name: Build Wii U
-        run: $MZX_MAKE
-      - name: Package Wii U .zip
-        run: make archive
-
-  Emscripten-HTML5:
+  Emscripten:
     runs-on: ubuntu-latest
     steps:
       - name: Install Emscripten
@@ -360,13 +301,15 @@ jobs:
         with:
           version: 4.0.7
 #          actions-cache-folder: 'emsdk-cache'
-      - uses: actions/checkout@v4
-      - name: Configure HTML5
+      - uses: actions/checkout@v7
+      - name: Configure
         run: arch/emscripten/CONFIG.HTML5
-      - name: Build HTML5
+      - name: Build
         run: $MZX_MAKE && make build
-      - name: Package HTML5 .zip
+      - name: Package .zip
         run: make archive
+      - name: Distclean
+        run: make distclean
 
   Vita:
     runs-on: ubuntu-latest
@@ -374,13 +317,15 @@ jobs:
     steps:
       - name: Install dependencies
         run: apt update && apt install -y --no-install-recommends zip
-      - uses: actions/checkout@v4
-      - name: Configure Vita
+      - uses: actions/checkout@v7
+      - name: Configure
         run: arch/psvita/CONFIG.PSVITA --disable-libpng --disable-lto
-      - name: Build Vita
+      - name: Build
         run: $MZX_MAKE
-#      - name: Package Vita
+#      - name: Package
 #        run: make archive
+      - name: Distclean
+        run: make distclean
 
   #
   # Sanitizers.
@@ -392,14 +337,16 @@ jobs:
       CXX: clang++
     steps:
       - name: Install dependencies
-        run: sudo apt update && sudo apt install -y --no-install-recommends $MZXDEPS_DEBIAN_SDL2
-      - uses: actions/checkout@v4
+        run: sudo apt update && sudo apt install -y --no-install-recommends $MZXDEPS_DEBIAN_PKGS
+      - uses: actions/checkout@v7
       - name: Configure
-        run: ./config.sh --platform unix-devel --enable-asan --enable-extram
+        run: ./config.sh --platform unix-devel --enable-sdl3 --enable-asan --enable-extram
       - name: Build
         run: $MZX_MAKE
       - name: Run tests
         run: $MZX_MAKE test
+      - name: Distclean
+        run: make distclean
 
   # Note: requires all non-system/libc calls to be from instrumented libraries.
   # For the regression tests, MZX can get away with just zlib.
@@ -410,19 +357,23 @@ jobs:
     env:
       CC: clang
       CXX: clang++
+      MZXDEPS_VERSION: v2.93e
+      MZXDEPS_ARCHIVE: megazeux-dependencies-2.93e-r0-linux-msan-resolute.tar.xz
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Fetch dependencies
         run: |
           (cd scripts/deps;
-          wget https://github.com/AliceLR/megazeux-dependencies/releases/download/v2.93e/megazeux-dependencies-2.93e-r0-linux-msan-resolute.tar.xz;
-          tar -xJf megazeux-dependencies-*-linux-msan-*.tar.xz)
+          wget "$MZXDEPS_BASE"/"$MZXDEPS_VERSION"/"$MZXDEPS_ARCHIVE";
+          tar -xJf "$MZXDEPS_ARCHIVE")
       - name: Configure
         run: ./config.sh --platform unix-devel --prefix scripts/deps/linux-msan/x86_64 --enable-msan --disable-sdl --disable-libpng --disable-x11 --enable-extram
       - name: Build
         run: $MZX_MAKE V=1
       - name: Run tests
         run: $MZX_MAKE V=1 test
+      - name: Distclean
+        run: make distclean
 
   UndefinedBehaviorSanitizer:
     runs-on: ubuntu-latest
@@ -432,11 +383,13 @@ jobs:
       UBSAN_OPTIONS: print_stacktrace=1
     steps:
       - name: Install dependencies
-        run: sudo apt update && sudo apt install -y --no-install-recommends $MZXDEPS_DEBIAN_SDL2
-      - uses: actions/checkout@v4
+        run: sudo apt update && sudo apt install -y --no-install-recommends $MZXDEPS_DEBIAN_PKGS
+      - uses: actions/checkout@v7
       - name: Configure
-        run: ./config.sh --platform unix-devel --enable-ubsan --enable-extram
+        run: ./config.sh --platform unix-devel --enable-sdl3 --enable-ubsan --enable-extram
       - name: Build
         run: $MZX_MAKE
       - name: Run tests
         run: $MZX_MAKE test
+      - name: Distclean
+        run: make distclean
