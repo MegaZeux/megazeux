@@ -3,7 +3,7 @@ name: Regression tests
 env:
   MZXDEPS_BASE:         "https://github.com/MegaZeux/megazeux-dependencies/releases/download"
   MZXDEPS_DEBIAN_PKGS:  "zlib1g-dev libpng-dev libogg-dev libvorbis-dev libsdl3-dev"
-  MZXDEPS_PORT_PKGS:    "zlib libpng libogg libvorbis SDL3"
+  MZXDEPS_PORT_PKGS:    "zlib libpng libogg libvorbis SDL3 gnutar xz"
   MZX_MAKE:             "make -j4"
 
 on:
@@ -99,6 +99,9 @@ jobs:
 
   darwin-arm64:
     runs-on: macos-latest
+    env:
+      MZXDEPS_VERSION: v2.93e
+      MZXDEPS_ARCHIVE: megazeux-dependencies-2.93e-r0-xcode.tar.xz
     steps:
       - uses: actions/checkout@v7
       - uses: melusina-org/setup-macports@v1
@@ -112,9 +115,21 @@ jobs:
         run: $MZX_MAKE test
       - name: Distclean
         run: make distclean
+      - name: Fetch dependencies (Xcode)
+        run: |
+          (cd arch/xcode;
+          curl -o "$MZXDEPS_ARCHIVE" -L "$MZXDEPS_BASE"/"$MZXDEPS_VERSION"/"$MZXDEPS_ARCHIVE";
+          tar -xJf "$MZXDEPS_ARCHIVE")
+      - name: Build release (Xcode)
+        run: cd arch/xcode && xcodebuild -configuration Release -alltargets
+      - name: Build debug (Xcode)
+        run: cd arch/xcode && xcodebuild -configuration Debug -alltargets
 
   darwin-x86_64:
     runs-on: macos-26-intel
+    env:
+      MZXDEPS_VERSION: v2.93e
+      MZXDEPS_ARCHIVE: megazeux-dependencies-2.93e-r0-xcode.tar.xz
     steps:
       - uses: actions/checkout@v7
       - uses: melusina-org/setup-macports@v1
@@ -128,6 +143,15 @@ jobs:
         run: $MZX_MAKE test
       - name: Distclean
         run: make distclean
+      - name: Fetch dependencies (Xcode)
+        run: |
+          (cd arch/xcode;
+          curl -o "$MZXDEPS_ARCHIVE" -L "$MZXDEPS_BASE"/"$MZXDEPS_VERSION"/"$MZXDEPS_ARCHIVE";
+          tar -xJf "$MZXDEPS_ARCHIVE")
+      - name: Build release (Xcode)
+        run: cd arch/xcode && xcodebuild -configuration Release -alltargets
+      - name: Build debug (Xcode)
+        run: cd arch/xcode && xcodebuild -configuration Debug -alltargets
 
   MSVC:
     runs-on: windows-latest

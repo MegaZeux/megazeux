@@ -38,13 +38,13 @@
 
 namespace std {
   const nothrow_t nothrow
-#ifndef IS_CXX_11
-  /* Shut up GCC 4 compile errors */ = {}
+#if !defined(IS_CXX_11) || \
+ (defined(__apple_build_version__) && __apple_build_version__ < 9000000)
+  /* Shut up GCC 4, old Xcode compile errors */ = {}
 #endif
   ;
 }
 
-extern "C" void __cxa_pure_virtual();
 extern "C" void __cxa_pure_virtual()
 {
   fprintf(mzxerr, "Attempted to call pure virtual function! Aborting!\n");
@@ -52,7 +52,6 @@ extern "C" void __cxa_pure_virtual()
   exit(1);
 }
 
-extern "C" void __cxa_deleted_virtual();
 extern "C" void __cxa_deleted_virtual()
 {
   fprintf(mzxerr, "Attempted to call deleted virtual function! Aborting!\n");

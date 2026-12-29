@@ -21,6 +21,8 @@ icons_psp = ${icons_gen}
 icons_vita = arch/psvita/sce_sys
 icons_emscripten = arch/emscripten/web/res
 icons_android = arch/android/project/app/src/main/res
+icons_xcode_megazeux = arch/xcode/MegaZeux/Assets.xcassets/AppIcon.appiconset
+icons_xcode_mzxrun = arch/xcode/MZXRun/Assets.xcassets/AppIcon.appiconset
 
 icon_svg = ${icons_src}/icon.svg
 icon_name_svg = ${icons_src}/icon-name.svg
@@ -72,6 +74,20 @@ icons_pngs = \
 	${icons_android}/mipmap-xhdpi/ic_launcher_foreground.png \
 	${icons_android}/mipmap-xxhdpi/ic_launcher_foreground.png \
 	${icons_android}/mipmap-xxxhdpi/ic_launcher_foreground.png \
+	${icons_xcode_megazeux}/icon_16.png \
+	${icons_xcode_megazeux}/icon_32.png \
+	${icons_xcode_megazeux}/icon_64.png \
+	${icons_xcode_megazeux}/icon_128.png \
+	${icons_xcode_megazeux}/icon_256.png \
+	${icons_xcode_megazeux}/icon_512.png \
+	${icons_xcode_megazeux}/icon_1024.png \
+	${icons_xcode_mzxrun}/icon_16.png \
+	${icons_xcode_mzxrun}/icon_32.png \
+	${icons_xcode_mzxrun}/icon_64.png \
+	${icons_xcode_mzxrun}/icon_128.png \
+	${icons_xcode_mzxrun}/icon_256.png \
+	${icons_xcode_mzxrun}/icon_512.png \
+	${icons_xcode_mzxrun}/icon_1024.png \
 
 #
 # Rebuild raster icons from SVG.
@@ -384,3 +400,14 @@ ${icons_android}/mipmap-xxxhdpi/ic_launcher_foreground.png: ${icon_svg}
 	$(if ${V},,@echo "  MAGICK  " $@)
 	${MAGICK} -background none -density 90 "$<" \
 	  -gravity center -extent 192x192 png32:"$@"
+
+#
+# Xcode: these are standard, just copy them into the Xcode project.
+#
+${icons_xcode_megazeux}/%.png: ${icons_gen}/%.png
+	$(if ${V},,@echo "  CP      " $< $@)
+	${CP} "$<" "$@"
+
+${icons_xcode_mzxrun}/%.png: ${icons_gen}/%.png
+	$(if ${V},,@echo "  CP      " $< $@)
+	${CP} "$<" "$@"

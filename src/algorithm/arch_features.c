@@ -295,8 +295,9 @@ static int has_altivec_check(void)
   int mib[2] = { CTL_MACHDEP, CPU_ALTIVEC };
 #endif
   int has_ve = 0;
+  size_t has_ve_sz = sizeof(has_ve);
 
-  if(sysctl(mib, MZX_ARRAY_SIZE(mib), &has_ve, sizeof(has_ve), NULL, 0) < 0)
+  if(sysctl(mib, MZX_ARRAY_SIZE(mib), &has_ve, &has_ve_sz, NULL, 0) < 0)
     return 0;
 
   return has_ve != 0;

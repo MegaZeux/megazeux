@@ -27,7 +27,7 @@
 #endif
 
 #if defined(__NetBSD__) || defined(__FreeBSD__) || defined(__OpenBSD__) || \
-    defined(__DragonFly__) || defined(__APPLE__) || defined(__BIONIC__)
+    defined(__DragonFly__) || defined(__BIONIC__)
 #include <sys/endian.h>
 #endif
 
