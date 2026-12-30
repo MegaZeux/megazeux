@@ -3606,6 +3606,8 @@ skip_dir:
             ret[0] = '\0';
             break;
           }
+          /* Copy for the "already exists" dialog. */
+          snprintf(ret_file, sizeof(ret_file), "%s", e->filename);
         }
         else
         {
