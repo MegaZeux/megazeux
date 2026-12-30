@@ -3,7 +3,7 @@
  * Copyright (C) 1996 Alexis Janson
  * Copyright (C) 1999 Charles Goetzman
  * Copyright (C) 2004 Gilead Kutnick <exophase@adelphia.net>
- * Copyright (C) 2017-2025 Alice Rowan <petrifiedrowan@gmail.com>
+ * Copyright (C) 2017-2026 Alice Rowan <petrifiedrowan@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as
@@ -297,7 +297,7 @@ static boolean append_world_legacy(struct world *mzx_world, vfile *vf,
       // Fix exits
       append_world_refactor_board(mzx_world, cur_board, old_num_boards);
 
-      store_board_to_extram(cur_board);
+      store_board_to_extram(mzx_world, cur_board);
     }
   }
 
@@ -405,7 +405,7 @@ static boolean append_world_zip(struct world *mzx_world, struct zip_archive *zp,
           // Fix exits.
           append_world_refactor_board(mzx_world, cur_board, old_num_boards);
 
-          store_board_to_extram(cur_board);
+          store_board_to_extram(mzx_world, cur_board);
         }
         break;
       }

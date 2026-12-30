@@ -2,7 +2,7 @@
  *
  * Copyright (C) 2004 Gilead Kutnick <exophase@adelphia.net>
  * Copyright (C) 2017 Dr Lancer-X <drlancer@megazeux.org>
- * Copyright (C) 2017-2023 Alice Rowan <petrifiedrowan@gmail.com>
+ * Copyright (C) 2017-2026 Alice Rowan <petrifiedrowan@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as
@@ -755,11 +755,8 @@ static int load_mzm_common(struct world *mzx_world, struct memfile *mf,
                 }
                 clear_robot(cur_robot);
               }
-
               else
               {
-                cur_robot->world_version = mzx_world->version;
-
 #ifdef CONFIG_DEBYTECODE
                 // If we're loading source code at runtime, we need to compile it
                 if(mzm.savegame_mode < savegame)

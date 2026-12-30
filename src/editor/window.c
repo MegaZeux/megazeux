@@ -1207,7 +1207,7 @@ int choose_board(struct world *mzx_world, int current, const char *title,
     if(current >= 0)
     {
       // This board is expected to reside in extra memory (if applicable).
-      store_board_to_extram(mzx_world->board_list[current]);
+      store_board_to_extram(mzx_world, mzx_world->board_list[current]);
     }
   }
 

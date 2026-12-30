@@ -1,6 +1,6 @@
 /* MegaZeux
  *
- * Copyright (C) 2021-2024 Alice Rowan <petrifiedrowan@gmail.com>
+ * Copyright (C) 2021-2026 Alice Rowan <petrifiedrowan@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as
@@ -1135,11 +1135,13 @@ err:
 /**
  * Move the board's memory from normal RAM to extra RAM.
  *
+ * @param  world  current world.
  * @param  board  board to send to extra RAM.
  * @param  file   __FILE__ of invoking call (via macro).
  * @param  line   __LINE__ of invoking call (via macro).
  */
-void real_store_board_to_extram(struct board *board, const char *file, int line)
+void real_store_board_to_extram(struct world *mzx_world,
+ struct board *board, const char *file, int line)
 {
   size_t board_size = board->board_width * board->board_height;
   struct robot **robot_list = board->robot_list;
@@ -1237,14 +1239,15 @@ err:
 /**
  * Move the board's memory from extra RAM to normal RAM.
  *
+ * @param  world      current world.
  * @param  board      board to retrieve from extra RAM.
  * @param  free_data  free all buffers and NULL their respective pointers. This
  *                    is faster than retrieving and freeing from normal RAM.
  * @param  file       __FILE__ of invoking call (via macro).
  * @param  line       __LINE__ of invoking call (via macro).
  */
-void real_retrieve_board_from_extram(struct board *board, boolean free_data,
- const char *file, int line)
+void real_retrieve_board_from_extram(struct world *mzx_world,
+ struct board *board, boolean free_data, const char *file, int line)
 {
   size_t board_size = board->board_width * board->board_height;
   struct robot **robot_list = board->robot_list;
@@ -1320,7 +1323,7 @@ void real_retrieve_board_from_extram(struct board *board, boolean free_data,
       // TODO: it would eventually be better to pack and send these to extra
       // memory instead of doing this.
       clear_label_cache(cur_robot);
-      cache_robot_labels(cur_robot);
+      cache_robot_labels(mzx_world, cur_robot);
     }
   }
   extram_inflate_destroy(&data);

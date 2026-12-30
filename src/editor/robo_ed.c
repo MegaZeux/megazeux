@@ -288,7 +288,7 @@ static void delete_current_line(struct robot_editor_context *rstate, int move)
   }
 }
 
-static void delete_robot_lines(struct robot *cur_robot,
+static void delete_robot_lines(struct world *mzx_world, struct robot *cur_robot,
  struct robot_editor_context *rstate)
 {
   struct robot_line *current_rline = rstate->base.next;
@@ -348,7 +348,7 @@ static void delete_robot_lines(struct robot *cur_robot,
     cur_robot->used = 1;
     cur_robot->cur_prog_line = 1;
     clear_label_cache(cur_robot);
-    cache_robot_labels(cur_robot);
+    cache_robot_labels(mzx_world, cur_robot);
   }
 #endif
 }
@@ -4562,7 +4562,7 @@ static void robot_editor_destroy(context *ctx)
   reallocate_robot(rstate->cur_robot, rstate->size);
 #endif
 
-  delete_robot_lines(rstate->cur_robot, rstate);
+  delete_robot_lines(ctx->world, rstate->cur_robot, rstate);
   destruct_undo_history(rstate->h);
 
   restore_screen();

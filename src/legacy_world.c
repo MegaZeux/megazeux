@@ -3,7 +3,7 @@
  * Copyright (C) 1996 Alexis Janson
  * Copyright (C) 1999 Charles Goetzman
  * Copyright (C) 2004 Gilead Kutnick <exophase@adelphia.net>
- * Copyright (C) 2017-2025 Alice Rowan <petrifiedrowan@gmail.com>
+ * Copyright (C) 2017-2026 Alice Rowan <petrifiedrowan@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as
@@ -958,7 +958,7 @@ static void legacy_load_world_boards(struct world *mzx_world, vfile *vf,
       // Also optimize out null objects
       optimize_null_objects(mzx_world->board_list[i]);
 
-      store_board_to_extram(mzx_world->board_list[i]);
+      store_board_to_extram(mzx_world, mzx_world->board_list[i]);
     }
 
     meter_update_screen(&meter_curr, meter_target);

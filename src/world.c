@@ -3,7 +3,7 @@
  * Copyright (C) 1996 Alexis Janson
  * Copyright (C) 1999 Charles Goetzman
  * Copyright (C) 2004 Gilead Kutnick <exophase@adelphia.net>
- * Copyright (C) 2017-2023 Alice Rowan <petrifiedrowan@gmail.com>
+ * Copyright (C) 2017-2026 Alice Rowan <petrifiedrowan@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as
@@ -2274,13 +2274,13 @@ static int save_world_zip(struct world *mzx_world, const char *file,
     if(cur_board)
     {
       if(cur_board != mzx_world->current_board)
-        retrieve_board_from_extram(cur_board);
+        retrieve_board_from_extram(mzx_world, cur_board);
 
       if(save_board(mzx_world, cur_board, zp, savegame, file_version, i))
         goto err_close;
 
       if(cur_board != mzx_world->current_board)
-        store_board_to_extram(cur_board);
+        store_board_to_extram(mzx_world, cur_board);
     }
 
     meter_update_screen(&meter_curr, meter_target);
@@ -2431,7 +2431,7 @@ static int load_world_zip(struct world *mzx_world, struct zip_archive *zp,
           mzx_world->board_list[board_id] =
            load_board_allocate(mzx_world, zp, savegame, file_version, board_id);
 
-          store_board_to_extram(mzx_world->board_list[board_id]);
+          store_board_to_extram(mzx_world, mzx_world->board_list[board_id]);
           meter_update_screen(&meter_curr, meter_target);
         }
         else
@@ -2684,7 +2684,7 @@ void refactor_board_list(struct world *mzx_world,
     board_height = cur_board->board_height;
 
     if(i != new_current_id)
-      retrieve_board_from_extram(cur_board);
+      retrieve_board_from_extram(mzx_world, cur_board);
 
     level_id = cur_board->level_id;
     level_param = cur_board->level_param;
@@ -2716,7 +2716,7 @@ void refactor_board_list(struct world *mzx_world,
     }
 
     if(i != new_current_id)
-      store_board_to_extram(cur_board);
+      store_board_to_extram(mzx_world, cur_board);
   }
 
   // Fix current board
@@ -3231,7 +3231,7 @@ void change_board(struct world *mzx_world, int board_id)
   if(mzx_world->version >= V290 && cur_board->reset_on_entry)
   {
     struct board *dup_board = duplicate_board(mzx_world, cur_board);
-    store_board_to_extram(cur_board);
+    store_board_to_extram(mzx_world, cur_board);
 
     mzx_world->current_board = dup_board;
     mzx_world->temporary_board = 1;
@@ -3527,7 +3527,7 @@ void clear_world(struct world *mzx_world)
   for(i = 0; i < num_boards; i++)
   {
     if(mzx_world->current_board_id != i)
-      clear_board_from_extram(board_list[i]);
+      clear_board_from_extram(mzx_world, board_list[i]);
     clear_board(board_list[i]);
   }
   free(board_list);

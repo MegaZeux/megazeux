@@ -2,7 +2,7 @@
  *
  * Copyright (C) 1996 Alexis Janson
  * Copyright (C) 2004 Gilead Kutnick <exophase@adelphia.net>
- * Copyright (C) 2017-2025 Alice Rowan <petrifiedrowan@gmail.com>
+ * Copyright (C) 2017-2026 Alice Rowan <petrifiedrowan@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as
@@ -412,7 +412,7 @@ static int load_robot_from_memory(struct world *mzx_world, struct robot *cur_rob
   fix_robot_stack_offsets(cur_robot);
 
   // Create the label cache for this robot
-  cache_robot_labels(cur_robot);
+  cache_robot_labels(mzx_world, cur_robot);
 
 #endif
 
@@ -451,8 +451,6 @@ void load_robot(struct world *mzx_world, struct robot *cur_robot,
   zip_get_next_mzx_file_id(zp, NULL, &board_id, &id);
   zip_get_next_method(zp, &method);
 
-  // We aren't saving or loading null robots.
-  cur_robot->world_version = mzx_world->version;
   cur_robot->used = 1;
 
   // If this is an uncompressed memory zip, we can read the memory directly.
@@ -884,7 +882,7 @@ static int cmp_labels(const void *dest, const void *src)
 // really be done when robots are assembled, rather than when they're loaded.
 // So it's bundled with the function for that.
 
-void cache_robot_labels(struct robot *cur_robot)
+void cache_robot_labels(struct world *mzx_world, struct robot *cur_robot)
 {
   int labels_allocated = 16;
   int labels_found = 0;
@@ -922,7 +920,7 @@ void cache_robot_labels(struct robot *cur_robot)
       else
       {
         //compatibility fix for 2.80 to 2.83
-        if(cur_robot->world_version >= V280 && cur_robot->world_version <= V283)
+        if(mzx_world->version >= V280 && mzx_world->version <= V283)
           current_label->position = next + 1;
         else
           current_label->position = i;
@@ -1107,11 +1105,12 @@ void reallocate_scroll(struct scroll *scroll, size_t size)
  * will return compatibility positions for the affected versions or
  * the robot's real board position otherwise.
  */
-void get_robot_position(struct robot *cur_robot, int *xpos, int *ypos)
+void get_robot_position(struct world *mzx_world,
+ struct robot *cur_robot, int *xpos, int *ypos)
 {
   if(cur_robot)
   {
-    if(cur_robot->world_version >= V292)
+    if(mzx_world->version >= V292)
     {
       *xpos = cur_robot->xpos;
       *ypos = cur_robot->ypos;
@@ -1124,7 +1123,8 @@ void get_robot_position(struct robot *cur_robot, int *xpos, int *ypos)
   }
 }
 
-int get_robot_id(struct board *src_board, const char *name)
+int get_robot_id(struct world *mzx_world, struct board *src_board,
+ const char *name)
 {
   int first, last;
 
@@ -1137,7 +1137,7 @@ int get_robot_id(struct board *src_board, const char *name)
     int offset;
     int thisx = 0;
     int thisy = 0;
-    get_robot_position(cur_robot, &thisx, &thisy);
+    get_robot_position(mzx_world, cur_robot, &thisx, &thisy);
 
     offset = thisx + (thisy * src_board->board_width);
     d_id = (enum thing)src_board->level_id[offset];
@@ -1892,12 +1892,12 @@ static int send_robot_direct(struct world *mzx_world, struct robot *cur_robot,
           return_position = robot_position;
 
           // 2.90+: we want the pos_within_line too.
-          if(cur_robot->world_version >= V290)
+          if(mzx_world->version >= V290)
             return_position_in_line = cur_robot->pos_within_line;
 
           // In DOS versions, ALL subroutine sends returned to the next command.
           // Self sends in any version should also return to the next command.
-          if(send_self || cur_robot->world_version < VERSION_PORT)
+          if(send_self || mzx_world->version < VERSION_PORT)
             return_position += robot_program[robot_position] + 2;
         }
         else
@@ -2339,14 +2339,14 @@ void prefix_mid_xy_ext(struct world *mzx_world, struct board *dest_board,
   if(cur_board != dest_board)
   {
     mzx_world->current_board = dest_board;
-    retrieve_board_from_extram(dest_board);
+    retrieve_board_from_extram(mzx_world, dest_board);
   }
 
   prefix_mid_xy(mzx_world, mx, my, x, y);
 
   if(cur_board != dest_board)
   {
-    store_board_to_extram(dest_board);
+    store_board_to_extram(mzx_world, dest_board);
     mzx_world->current_board = cur_board;
     find_player(mzx_world);
   }
@@ -3543,7 +3543,7 @@ void prepare_robot_bytecode(struct world *mzx_world, struct robot *cur_robot)
     // This was moved here from load robot - only build up the labels once the
     // robot's actually used. But eventually this should be combined with
     // assemble_program.
-    cache_robot_labels(cur_robot);
+    cache_robot_labels(mzx_world, cur_robot);
   }
 }
 

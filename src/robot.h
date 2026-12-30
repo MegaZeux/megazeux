@@ -1,6 +1,7 @@
 /* MegaZeux
  *
  * Copyright (C) 2004 Gilead Kutnick <exophase@adelphia.net>
+ * Copyright (C) 2017-2026 Alice Rowan <petrifiedrowan@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as
@@ -97,7 +98,7 @@ void fix_robot_stack_offsets(struct robot *cur_robot);
 
 #endif /* !CONFIG_DEBYTECODE */
 
-MZX_LIBCORE void cache_robot_labels(struct robot *robot);
+MZX_LIBCORE void cache_robot_labels(struct world *mzx_world, struct robot *robot);
 MZX_LIBCORE void clear_label_cache(struct robot *cur_robot);
 
 MZX_LIBCORE void clear_robot_contents(struct robot *cur_robot);
@@ -192,10 +193,11 @@ void robot_box_display(struct world *mzx_world, char *program,
  char *label_storage, int id);
 void push_sensor(struct world *mzx_world, int id);
 void step_sensor(struct world *mzx_world, int id);
-int get_robot_id(struct board *src_board, const char *name);
+int get_robot_id(struct world *mzx_world, struct board *src_board,
+ const char *name);
 
-MZX_LIBCORE void get_robot_position(struct robot *cur_robot, int *xpos,
- int *ypos);
+MZX_LIBCORE void get_robot_position(struct world *mzx_world,
+ struct robot *cur_robot, int *xpos, int *ypos);
 
 void run_robot(context *ctx, int id, int x, int y);
 

@@ -31,6 +31,7 @@
 #include "io/fsafeopen.h"
 #include "io/memfile.h"
 #include "io/vio.h"
+#include "platform/log.h"
 
 #ifdef CONFIG_DEBYTECODE
 

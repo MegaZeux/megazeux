@@ -432,7 +432,7 @@ void do_block_command(struct world *mzx_world, struct block_info *block,
       if(block->src_board == NULL) break;
       if(block->src_board != mzx_world->current_board)
       {
-        retrieve_board_from_extram(block->src_board);
+        retrieve_board_from_extram(mzx_world, block->src_board);
         loaded_src_board = true;
       }
       src_board = block->src_board;
@@ -755,7 +755,7 @@ void do_block_command(struct world *mzx_world, struct block_info *block,
 
   // TODO: it might be better to keep it in regular memory for repeat copies.
   if(loaded_src_board)
-    store_board_to_extram(src_board);
+    store_board_to_extram(mzx_world, src_board);
 }
 
 //--------------------------

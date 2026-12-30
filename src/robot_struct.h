@@ -60,7 +60,6 @@ struct sensor
 
 struct robot
 {
-  int world_version;
   int program_source_length;
   char *program_source;
   int program_bytecode_length;

@@ -577,7 +577,7 @@ static int check_dir_xy(struct world *mzx_world, enum thing id, int color,
 
     if((direction & 0x1F) == SEEK)
     {
-      get_robot_position(cur_robot, &x, &y);
+      get_robot_position(mzx_world, cur_robot, &x, &y);
     }
 
     direction = parsedir(direction, x, y, cur_robot->walk_dir);
@@ -5741,7 +5741,7 @@ void run_robot(context *ctx, int id, int x, int y)
           while(first <= last)
           {
             dest_robot = src_board->robot_list_name_sorted[first];
-            get_robot_position(dest_robot, &dest_x, &dest_y);
+            get_robot_position(mzx_world, dest_robot, &dest_x, &dest_y);
 
             if(dest_robot && ((dest_x == x) || (dest_y == y)))
             {
