@@ -2578,6 +2578,8 @@ static void display_robot_line(struct world *mzx_world, char *program,
   char *next;
   int scroll_base_color = mzx_world->scroll_base_color;
   int scroll_arrow_color = mzx_world->scroll_arrow_color;
+  boolean color_escape_match =
+   (mzx_world->version >= V280 && mzx_world->version < V293);
   mzx_world->command_cache = 0;
 
   switch(program[1])
@@ -2602,7 +2604,8 @@ static void display_robot_line(struct world *mzx_world, char *program,
       next = next_param_pos(program + 2);
       tr_msg(mzx_world, next + 1, id, ibuff);
       clip_color_string(ibuff, ROBOT_MAX_TR, 62); // Clip
-      color_string_ext(ibuff, 10, y, scroll_base_color, false, 0, 0);
+      color_string_ext(ibuff, 10, y, scroll_base_color,
+       false, color_escape_match, 0, 0);
       draw_char_ext('\x10', scroll_arrow_color, 8, y, 0, 0);
       break;
     }
@@ -2619,7 +2622,8 @@ static void display_robot_line(struct world *mzx_world, char *program,
         next = next_param_pos(next);
         tr_msg(mzx_world, next + 1, id, ibuff);
         clip_color_string(ibuff, ROBOT_MAX_TR, 62); // Clip
-        color_string_ext(ibuff, 10, y, scroll_base_color, false, 0, 0);
+        color_string_ext(ibuff, 10, y, scroll_base_color,
+         false, color_escape_match, 0, 0);
         draw_char_ext('\x10', scroll_arrow_color, 8, y, 0, 0);
       }
       break;
@@ -2629,7 +2633,8 @@ static void display_robot_line(struct world *mzx_world, char *program,
     {
       tr_msg(mzx_world, program + 3, id, ibuff);
       clip_color_string(ibuff, ROBOT_MAX_TR, 64); // Clip
-      color_string_ext(ibuff, 8, y, scroll_base_color, false, 0, 0);
+      color_string_ext(ibuff, 8, y, scroll_base_color,
+       false, color_escape_match, 0, 0);
       break;
     }
 
@@ -2641,7 +2646,8 @@ static void display_robot_line(struct world *mzx_world, char *program,
       length = color_string_length(ibuff, ROBOT_MAX_TR);
       x_position = 40 - (length / 2);
       assert(x_position >= 0);
-      color_string_ext(ibuff, x_position, y, scroll_base_color, false, 0, 0);
+      color_string_ext(ibuff, x_position, y, scroll_base_color,
+       false, color_escape_match, 0, 0);
       break;
     }
   }
