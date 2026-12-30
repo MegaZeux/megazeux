@@ -99,6 +99,8 @@ USERS
 + Both Alt and Amiga keys now act as Alt modifiers on Amiga.
 + Fixed palette editor conversion of RGB(0,0,0) to HSL sometimes
   resulting in an invalid saturation.
++ Fixed editor robot label caching bugs when testing (or saving,
+  then testing) worlds from versions 2.80 through 2.83.
 
 DEVELOPERS
 

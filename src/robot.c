@@ -919,7 +919,16 @@ void cache_robot_labels(struct world *mzx_world, struct robot *cur_robot)
         current_label->position = 0;
       else
       {
-        //compatibility fix for 2.80 to 2.83
+        /* 2.80 through 2.83 cached the location of the next command instead of
+         * the location of the label command itself. This works most of the
+         * time, but if the label is followed immediately by the send command
+         * that sent that label, the robot will mistakenly think it did not
+         * receive a label and will skip the send command. Versions from 2.84
+         * onward currently cache the label command position to avoid this bug.
+         *
+         * Pre-2.80 versions have an obscure busyloop detection check in the
+         * label command and their robots absolutely must run label commands.
+         */
         if(mzx_world->version >= V280 && mzx_world->version <= V283)
           current_label->position = next + 1;
         else

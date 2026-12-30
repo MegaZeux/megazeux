@@ -2633,16 +2633,7 @@ void set_update_done(struct world *mzx_world)
 
   if(max_size > mzx_world->update_done_size)
   {
-    if(mzx_world->update_done == NULL)
-    {
-      mzx_world->update_done = cmalloc(max_size);
-    }
-    else
-    {
-      mzx_world->update_done =
-       crealloc(mzx_world->update_done, max_size);
-    }
-
+    mzx_world->update_done = (char *)crealloc(mzx_world->update_done, max_size);
     mzx_world->update_done_size = max_size;
   }
 }

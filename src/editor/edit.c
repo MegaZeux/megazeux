@@ -3426,7 +3426,7 @@ static boolean editor_key(context *ctx, int *key)
             debug("Save path: %s\n", world_name);
 
             // It's now officially the current MZX version
-            mzx_world->version = MZX_VERSION;
+            set_world_version(mzx_world, MZX_VERSION);
 
             // Save entire game
             strcpy(editor->current_world, world_name);
@@ -3809,7 +3809,7 @@ static void editor_resume(context *ctx)
     else
     {
       // Set it back to the original version.
-      mzx_world->version = editor->test_reload_version;
+      set_world_version(mzx_world, editor->test_reload_version);
     }
 
     scroll_color = 15;

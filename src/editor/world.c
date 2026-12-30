@@ -523,17 +523,52 @@ void set_update_done_current(struct world *mzx_world)
 
   if(size > mzx_world->update_done_size)
   {
-    if(mzx_world->update_done == NULL)
-    {
-     mzx_world->update_done = cmalloc(size);
-    }
-    else
-    {
-      mzx_world->update_done =
-       crealloc(mzx_world->update_done, size);
-    }
-
+    mzx_world->update_done = (char *)crealloc(mzx_world->update_done, size);
     mzx_world->update_done_size = size;
+  }
+}
+
+/**
+ * Change the version of a currently loaded NON-running world. This is not
+ * guaranteed to function correctly on running worlds, so don't try it.
+ *
+ * @param mzx_world       current world.
+ * @param world_version   value to set the world version to. Should be, but may
+ *                        not necessarily be, a value in enum mzx_version.
+ */
+void set_world_version(struct world *mzx_world, int world_version)
+{
+  struct board *cur_board;
+  struct robot *cur_robot;
+  int i;
+  int j;
+
+  mzx_world->version = world_version;
+
+  /* Robot label caching varies between different world versions and needs
+   * to be reinitialized. Only do this if a label cache exists: robots with
+   * no label cache are in extra memory or may not have bytecode yet. */
+  if(mzx_world->global_robot.label_list)
+  {
+    clear_label_cache(&(mzx_world->global_robot));
+    cache_robot_labels(mzx_world, &(mzx_world->global_robot));
+  }
+
+  for(i = 0; i < mzx_world->num_boards; i++)
+  {
+    cur_board = mzx_world->board_list[i];
+    if(!cur_board)
+      continue;
+
+    for(j = 1; j <= cur_board->num_robots; j++)
+    {
+      cur_robot = cur_board->robot_list[j];
+      if(!cur_robot || !cur_robot->label_list)
+        continue;
+
+      clear_label_cache(cur_robot);
+      cache_robot_labels(mzx_world, cur_robot);
+    }
   }
 }
 
