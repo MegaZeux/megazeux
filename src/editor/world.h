@@ -29,6 +29,7 @@ MEGAZEUX_BEGIN_DECLS
 boolean append_world(struct world *mzx_world, const char *file);
 void create_blank_world(struct world *mzx_world);
 void set_update_done_current(struct world *mzx_world);
+void set_world_version(struct world *mzx_world, int world_version);
 
 void move_current_board(struct world *mzx_world, int new_position);
 
