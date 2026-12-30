@@ -1,7 +1,7 @@
 /* MegaZeux
  *
  * Copyright (C) 1996 Alexis Janson
- * Copyright (C) 2018-2021 Alice Rowan <petrifiedrowan@gmail.com>
+ * Copyright (C) 2018-2026 Alice Rowan <petrifiedrowan@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as
@@ -524,6 +524,28 @@ static int pe_mine(struct world *mzx_world, int param)
     return -1;
 
   return (param - 1) << 4;
+}
+
+static int pe_seeker(struct world *mzx_world, int param)
+{
+  struct dialog di;
+  struct element *elements[3];
+  int dialog_result;
+
+  set_confirm_buttons(elements);
+  elements[2] = construct_number_box(15, 6, "Duration: ",
+   0, 255, NUMBER_BOX, &param);
+
+  construct_dialog(&di, "Set Seeker", 10, 5, 60, 18,
+   elements, MZX_ARRAY_SIZE(elements), 2);
+
+  dialog_result = run_dialog(mzx_world, &di);
+  destruct_dialog(&di);
+
+  if(dialog_result)
+    return -1;
+
+  return param;
 }
 
 static int pe_snake(struct world *mzx_world, int param)
@@ -1190,6 +1212,12 @@ int edit_param(struct world *mzx_world, int id, int param)
     case MINE:
     {
       param = pe_mine(mzx_world, param);
+      break;
+    }
+
+    case SEEKER:
+    {
+      param = pe_seeker(mzx_world, param);
       break;
     }
 
