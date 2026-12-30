@@ -769,6 +769,8 @@ void update_world(context *ctx, boolean is_title)
 static void draw_message(struct world *mzx_world)
 {
   struct board *cur_board = mzx_world->current_board;
+  boolean color_escape_match =
+   (mzx_world->version >= V280 && mzx_world->version < V293);
   int mesg_y = cur_board->b_mesg_row;
   unsigned char tmp_color = scroll_color;
   char *lines[25];
@@ -826,7 +828,8 @@ static void draw_message(struct world *mzx_world)
     if(mesg_x == -1)
       mesg_x = 40 - (mesg_length / 2);
 
-    color_string_ext_special(lines[j], mesg_x, mesg_y, &tmp_color, false, 0, 0);
+    tmp_color = color_string_ext(lines[j], mesg_x, mesg_y, tmp_color,
+     false, color_escape_match, 0, 0);
 
     if((mesg_x > 0) && (mesg_edges))
       draw_char_ext(' ', scroll_color, mesg_x - 1, mesg_y, 0, 0);

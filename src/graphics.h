@@ -317,10 +317,9 @@ MZX_LIBCORE void mouse_size(unsigned int width, unsigned int height);
 
 const char *video_get_default_caption(void);
 
-void color_string_ext(const char *string, unsigned int x, unsigned int y,
- uint8_t color, boolean allow_newline, unsigned int chr_offset, unsigned int color_offset);
-void color_string_ext_special(const char *string, unsigned int x, unsigned int y,
- uint8_t *color, boolean allow_newline, unsigned int chr_offset, unsigned int color_offset);
+uint8_t color_string_ext(const char *string, unsigned int x, unsigned int y,
+ uint8_t color, boolean allow_newline, boolean color_escape_match,
+ unsigned int chr_offset, unsigned int color_offset);
 
 size_t color_string_length(const char *string, size_t max_size);
 size_t color_string_index_of(const char *string, size_t max_size, size_t offset,

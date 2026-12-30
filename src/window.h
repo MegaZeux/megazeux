@@ -88,7 +88,6 @@ struct label_element
 {
   struct element e;
   const char *text;
-  boolean respect_colors;
 };
 
 struct box

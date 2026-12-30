@@ -2035,7 +2035,7 @@ size_t color_string_length(const char *string, size_t max_size)
     {
       // All ~/@ values either escape the next char or display a color code.
       i++;
-      if(i >= max_size && !string[i])
+      if(i >= max_size || !string[i])
         break;
 
       if(isxdigit((uint8_t)string[i]))
@@ -2072,7 +2072,7 @@ size_t color_string_index_of(const char *string, size_t max_size, size_t offset,
     {
       // All ~/@ values either escape the next char or display a color code.
       i++;
-      if(i >= max_size && (!string[i] || string[i] == terminator))
+      if(i >= max_size || !string[i] || string[i] == terminator)
         break;
 
       if(isxdigit((uint8_t)string[i]))
@@ -2107,7 +2107,7 @@ uint8_t color_string_get_final_color(const char *string, size_t max_size,
     {
       // All ~/@ values either escape the next char or display a color code.
       i++;
-      if(i >= max_size && !string[i])
+      if(i >= max_size || !string[i])
         break;
 
       if(isxdigit((uint8_t)string[i]))
@@ -2127,11 +2127,37 @@ uint8_t color_string_get_final_color(const char *string, size_t max_size,
   return (bg_color << 4) | fg_color;
 }
 
-// Note: 2.93 erroneously had sane color escaping behavior here.
-// ~ and @ should always escape the next char regardless of whether it's ~/@.
+/**
+ * Display a string to the current layer (internal common implementation).
+ *
+ * Note: 2.93 had behavior that can't be supported: ~/@ would display normally
+ * if the following character wasn't hex. Reverted to <2.80 behavior in 2.93b.
+ *
+ * @param str                 string to display.
+ * @param x                   x position in chars.
+ * @param y                   y position in chars.
+ * @param color               initial color.
+ * @param allow_tabs          if true, character 9 inserts 5 spaces.
+ * @param allow_newline       if true, character 10 acts as a newline.
+ * @param end_newline         if true, character 10 terminates the string.
+ * @param allow_colors        if true, allow ~/@ color codes. ~/@ can
+ *                            escape the following character, unless...
+ * @param color_escape_match  compatibility hack for games from 2.80 until 2.93:
+ *                            ~/@ are ignored without escaping if the next char
+ *                            isn't hex or a matching ~/@.
+ *                            These versions had broken color string length
+ *                            calculations anyway, so the helper functions
+ *                            do not support this hack.
+ * @param mask_midchars       if true, override chr_offset: chr_offset =
+ *                            (char >= 32 && chr <= 126) ? PRO_CH : 0;
+ * @param chr_offset          offset in character set (PRO_CH for protected).
+ * @param color_offset        0 for game palette, 16 for protected palette.
+ * @return                    the final color code of the string.
+ */
 static int write_string_intl(const char *str, unsigned int x, unsigned int y,
  uint8_t color, boolean allow_tabs, boolean allow_newline, boolean end_newline,
- boolean allow_colors, boolean mask_midchars, int chr_offset, int color_offset)
+ boolean allow_colors, boolean color_escape_match, boolean mask_midchars,
+ int chr_offset, int color_offset)
 {
   int scr_off = (y * SCREEN_W) + x;
   struct char_element *dest = graphics.current_video + offset_adjust(scr_off, x, y);
@@ -2192,6 +2218,13 @@ static int write_string_intl(const char *str, unsigned int x, unsigned int y,
           continue;
         }
         else
+
+        if(color_escape_match && *str != '@')
+        {
+          /* Hack: 2.80 to 2.92X @ only escapes @, is discarded otherwise. */
+          continue;
+        }
+        else
           cur_char = *str++;
       }
       else
@@ -2206,6 +2239,13 @@ static int write_string_intl(const char *str, unsigned int x, unsigned int y,
         {
           fg_color = code + color_offset;
           str++;
+          continue;
+        }
+        else
+
+        if(color_escape_match && *str != '~')
+        {
+          /* Hack: 2.80 to 2.92X ~ only escapes ~, is discarded otherwise. */
           continue;
         }
         else
@@ -2242,20 +2282,16 @@ void write_string_ext(const char *str, unsigned int x, unsigned int y,
   boolean mask_midchars   = (flags & WR_MASK) != 0;
 
   write_string_intl(str, x, y, color, allow_tabs, allow_newlines,
-   end_newline, allow_colors, mask_midchars, chr_offset, color_offset);
+   end_newline, allow_colors, false, mask_midchars, chr_offset, color_offset);
 }
 
-void color_string_ext_special(const char *str, unsigned int x, unsigned int y,
- uint8_t *color, boolean allow_newline, unsigned int chr_offset, unsigned int color_offset)
+uint8_t color_string_ext(const char *str, unsigned int x, unsigned int y,
+ uint8_t color, boolean allow_newline, boolean color_escape_match,
+ unsigned int chr_offset, unsigned int color_offset)
 {
-  *color = write_string_intl(str, x, y, *color,
-   false, allow_newline, false, true, false, chr_offset, color_offset);
-}
-
-void color_string_ext(const char *str, unsigned int x, unsigned int y,
- uint8_t color, boolean allow_newline, unsigned int chr_offset, unsigned int color_offset)
-{
-  color_string_ext_special(str, x, y, &color, allow_newline, chr_offset, color_offset);
+  return write_string_intl(str, x, y, color,
+   false, allow_newline, false, true, color_escape_match,
+   false, chr_offset, color_offset);
 }
 
 // Set rightalign to print the rightmost char at xy and proceed to the left
@@ -2284,7 +2320,7 @@ void write_number(int number, uint8_t color, unsigned int x, unsigned int y,
   }
 
   write_string_intl(temp, x, y, color,
-   false, false, false, false, false, PRO_CH, 16);
+   false, false, false, false, false, false, PRO_CH, 16);
 }
 
 static void color_line_ext(unsigned int length, unsigned int x, unsigned int y,
@@ -2410,7 +2446,7 @@ void draw_char_to_layer(uint8_t chr, uint8_t color,
 
 void color_string(const char *string, unsigned int x, unsigned int y, uint8_t color)
 {
-  color_string_ext(string, x, y, color, false, PRO_CH, 16);
+  color_string_ext(string, x, y, color, false, false, PRO_CH, 16);
 }
 
 void write_string(const char *string, unsigned int x, unsigned int y,

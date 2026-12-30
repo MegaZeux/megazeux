@@ -101,6 +101,9 @@ USERS
   resulting in an invalid saturation.
 + Fixed editor robot label caching bugs when testing (or saving,
   then testing) worlds from versions 2.80 through 2.83.
++ Fixed clipping of board message/scroll lines ending in ~ or @.
++ Added compatibility for 2.80 through 2.92f escaping ~ and @ in
+  the board message and robot message box (fixes Weirdland 9).
 
 DEVELOPERS
 
