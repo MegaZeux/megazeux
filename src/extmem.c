@@ -430,7 +430,7 @@ static size_t RLE3_pack(uint8_t * RESTRICT data, size_t data_len,
         if(j + block_len > data_len)
           return 0;
 
-        while(block[k] <= RLE3_MAX_CHAR && k < block_len)
+        while(k < block_len && block[k] <= RLE3_MAX_CHAR)
         {
           RLE3_PACK_CHAR(block[k]);
           k++;
