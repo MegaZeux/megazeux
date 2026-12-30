@@ -2,6 +2,7 @@
 
 [ -z "$DJGPP" ] && { echo "DJGPP not defined! Aborting."; exit 1; }
 
-./config.sh --platform djgpp --prefix "$DJGPP" --enable-release --enable-lto \
+# LTO would be nice but DJGPP GCC 12 doesn't support it, spams warnings.
+./config.sh --platform djgpp --prefix "$DJGPP" --enable-release --disable-lto \
 	--enable-stb-vorbis --disable-libpng \
 	--enable-stdio-redirect --enable-meter --enable-extram "$@"
