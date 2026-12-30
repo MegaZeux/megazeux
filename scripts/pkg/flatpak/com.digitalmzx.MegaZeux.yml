@@ -1,6 +1,6 @@
 app-id: com.digitalmzx.MegaZeux
 runtime: org.freedesktop.Platform
-runtime-version: '25.08'
+runtime-version: '26.08'
 sdk: org.freedesktop.Sdk
 command: megazeux
 rename-desktop-file: megazeux.desktop
@@ -44,4 +44,4 @@ modules:
     sources:
        - type: git
          url: https://github.com/MegaZeux/megazeux.git
-         tag: v2.93d
+         tag: v2.93e

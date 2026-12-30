@@ -12201,6 +12201,159 @@ updated.
 :1st:
 $~9NEW in MegaZeux!
 
+December 31st, 2026 - MZX 2.93e
+
+This release mostly consists of a large amount of behind the
+scenes work, but it also includes a large number of bugfixes.
+
+DOS users in particular should find things to be more usable
+than past releases. Included are fixes for Sound Blaster 16 DMA,
+SVGA page faults, and other misc. bugs, plus added support for
+PC speaker sound effects, PC speaker PCM, and LPT DAC PCM.
+
+The utilities are now prefixed with "megazeux-" for installing.
+Linux/BSD/etc. packages should now use PREFIX/bin as --bindir.
+Non-Windows/DOS platforms now reject filenames that contain DOS
+reserved characters and devices during gameplay. The Amiga port
+is also no longer defunct and now supports m68k and MorphOS.
+
+Gameplay features which rely on text events (key labels, the
+KEY counter for pre-2.80 games) are now based on US keyboard
+layout values rather than the current OS keyboard layout. This
+is due to KDE Plasma enabling by default an IME that breaks key
+detection when text events are enabled.
+
+As a final note, no LLM or "agent" or "AI" was used in this
+(or any) MegaZeux release. They are banned from contributions.
+
+USERS
+
++ Text values for :KEY# labels and the KEY counter <2.80 are now
+  based on the US layout rather than the OS keyboard layout.
+  This should mostly only affect shifted/symbol keys.
++ Improved the performance of COPY (OVERLAY) BLOCK from the
+  overlay to the overlay and from the vlayer to the vlayer.
++ The about dialog now displays detected architecture info.
++ Added seeker parameter editing dialog to the editor.
++ Numerous help file updates including clarifications for
+  editing, commands, counters, the title screen, standalone
+  mode, and more. (Terryn)
++ Unix/Darwin: installed utilities are now prefixed with
+  "megazeux-" so they can be installed to PATH. Package
+  maintainers should move --bindir from LIBDIR/bin to the normal
+  system bin directory.
++ DOS: added new LPT DAC and PC speaker pulse width modulation
+  audio drivers. See config.txt for more information.
++ DOS: added hardware PC speaker support for PC speaker sound
+  effects. This can be enabled with the config setting
+  audio_pc_speaker_use_hardware, and is disabled by default.
++ DOS: Sound Blaster configuration can now be provided from the
+  command line/config.txt with the audio_config_sb option. If
+  used, this option overrides the BLASTER environment variable.
++ DOS: fixed crashes when starting with the SVGA renderer
+  selected and a Sound Blaster present.
++ DOS: SVGA renderer should now correctly detect when a card
+  doesn't have enough memory to page flip.
++ DOS: fixed SVGA renderer not restoring old video mode on exit.
++ DOS: only set SMZX mode in the EGA renderer if it changed.
++ DOS: added detection for Oak Technology SMZX quirks.
++ DOS: fixed EGA renderer init failure when using PMODE/DJ.
++ DOS: fixed nearptr optimizations for Sound Blaster DMA under
+  CWSDPMI, PMODE/DJ, 386MAX/DPMIONE, possibly other DPMI hosts.
++ DOS: fixed 16-bit DMA for the Sound Blaster 16.
++ DOS: fixed FPEs caused by incorrect audio FSAVE/FRSTOR usage.
++ DOS: fixed various key combinations involving Alt/Control
+  including Alt+arrows, Control+number/symbols, etc. that were
+  erroneously filtered due to having no equivalent BIOS press.
++ DOS: fixed numpad return/slash keys, which were erroneously
+  filtered due to different BIOS handling from other text keys.
++ DOS: fixed reversed left/right control and alt keys.
++ NDS: fixed PC speaker playback of rests (e.g. game over SFX).
++ The key located between left shift and Z/Y/W on ISO keyboards
+  now returns key_pressed 60 and key_code 86 for layouts which
+  map this key to <.
++ fsafetranslate now rejects paths containing invalid characters
+  for NTFS/VFAT/exFAT filenames and paths containing reserved
+  DOS/Windows devices. There is no compatibility check for this,
+  as this has always been very broken in DOS/Windows, and no
+  known games made in Linux/macOS rely on this.
++ The file manager rejects invalid NTFS/VFAT/exFAT characters
+  and reserved DOS and Windows devices when selecting asset file
+  paths (or when selecting any file on DOS/Windows).
++ Invalid NTFS/VFAT/exFAT characters and DOS/Windows reserved
+  devices are now rejected from manifest files on all platforms.
++ DOS/Windows reserved devices are now rejected from startup
+  files, default save names, config includes, and char editor
+  partial charset wildcards on DOS/Windows.
++ Fixed out-of-memory error on some platforms when attempting to
+  flood fill the player in the editor.
++ Fixed checkres testing of 2.90X through 2.92X worlds with
+  custom sound effects tables.
++ checkres now exits with an error if a dependency relative path
+  provided by -in fails MegaZeux's path safety checks.
++ Added file manager support for handling Amiga paths.
++ Added file manager support for listing volumes on Amiga.
++ The file manager now correctly ignores rename/delete when used
+  on volumes in the directory list for Wii, PS Vita, and Amiga.
++ Fixed file manager crashes with world filenames over 56 chars.
++ Fixed file manager deleting files with names over 56 chars.
++ Fixed WAV smpl chunk end point off-by-one (the loop end value
+  stored in the chunk is inclusive).
++ WAV files loaded by the SDL fallback now load the smpl chunk.
++ Fixed program and SFX corruption when playing a string or SFX
+  with an unterminated sample name.
++ Fixed bugs/performance issues in string wildcard comparison.
++ Fixed PIXEL counter performance regression added in 2.82b.
++ Fixed help system crashes caused by malformed help files.
++ Fixed MOD SAM 0 # crash.
++ .cnf/.editor.cnf/.cne files are now loaded case-insensitively.
++ Both Alt and Amiga keys now act as Alt modifiers on Amiga.
++ Fixed palette editor conversion of RGB(0,0,0) to HSL sometimes
+  resulting in an invalid saturation.
++ Fixed editor robot label caching bugs when testing (or saving,
+  then testing) worlds from versions 2.80 through 2.83.
++ Fixed clipping of board message/scroll lines ending in ~ or @.
++ Added compatibility for 2.80 through 2.92f escaping ~ and @ in
+  the board message and robot message box (fixes Weirdland 9).
+
+DEVELOPERS
+
++ Object/dependency files are now compiled to a mirror tree in
+  the directory ".build" instead of individual ".build" dirs in
+  each source directory.
++ Utilities and the unit tests are now compiled to the source
+  root instead of to src/utils/ and unit .build dirs.
++ Reorganized most platform-specific C/C++ code to subdirs of
+  the src/ tree. (Some parts of the NDS port remain in arch/.)
++ Reorganized architecture/algorithm code to src/algorithm/.
++ Reorganized event code to src/event/.
++ Reorganized platform misc. code to src/platform/.
++ Reorganized renderers to src/render/.
++ Added mzx_io_*alloc functions, which attempt to free VFS data
+  upon allocation failure, returning NULL if this fails (rather
+  than a fatal error). nostdc++ new/delete (and new std::nothrow
+  variants) now use these functions. Most code in the algorithm/
+  audio/event/io/network/platform/render dirs has been switched
+  to these functions, and now properly handles NULL.
++ Added --optimize-none (-O0) and --optimize-partial (-Og). If
+  any --optimize option is provided, it overrides the default
+  for both release and debug builds. --enable-lto now also works
+  for debug builds.
++ Renamed enum thing __TEXT to TEXT_ID to fix conflicts with
+  libnix BSD sockets headers.
++ Fixed vfwrite return value for size 0 on DragonFly BSD.
++ Replace various instances of audio and editor single-precision
+  floating point with doubles or 64-bit integers.
++ Added incremental rebuild support for Android.
++ Fixed txt2hlp endianness bugs.
++ Added a main wrapper for Amiga and Amiga-likes to increase the
+  stack size to 64k for MegaZeux, the utilities, and mzxunit.
++ Updated libxmp to 4.7.4.
++ Updated dependency builder scripts: SDL3 3.4.22, SDL2 2.32.10,
+  libpng 1.6.59, libogg 1.3.6.
+
+>#MAIN.HLP:072:Table of Contents
+
 June 9th, 2025 - MZX 2.93d
 
 This release includes several features and bugfixes to help with

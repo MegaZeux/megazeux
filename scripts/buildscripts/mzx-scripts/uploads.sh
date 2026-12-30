@@ -38,8 +38,22 @@ upload_curl()
 }
 
 # $1 - SSH login.
+# $2 - directory to install to (if unset, install to login dir)
+# $3 - port (if unset, use default)
 upload_ssh()
 {
-	scp "$MZX_TARGET/uploads/updates.tar" "$1:updates.tar"
-	ssh "$1" "tar -xvf updates.tar && rm -f updates.tar"
+	SSH_OPT=""
+	SCP_OPT=""
+	if [ -n "$3" ]; then
+		SSH_OPT="-p$3"
+		SCP_OPT="-P$3"
+	fi
+
+	if [ -n "$2" ]; then
+		scp $SCP_OPT "$MZX_TARGET/uploads/updates.tar" "$1:$2/updates.tar"
+		ssh $SSH_OPT "$1" "cd '$2' && tar -xvf updates.tar && rm -f updates.tar"
+	else
+		scp $SCP_OPT "$MZX_TARGET/uploads/updates.tar" "$1:updates.tar"
+		ssh $SSH_OPT "$1" "tar -xvf updates.tar && rm -f updates.tar"
+	fi
 }

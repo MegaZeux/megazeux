@@ -38,7 +38,7 @@ platform_config_release()
 
 platform_check_build()
 {
-	[ -f "mzxrun" ] || ERRNO=25;
+	[ -f "mzxrun.elf" ] || ERRNO=25;
 }
 
 platform_setup_environment()

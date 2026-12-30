@@ -1,5 +1,5 @@
 Name:		megazeux
-Version:	2.93d
+Version:	2.93e
 Release:	1%{?dist}
 
 Summary:	A simple game creation system (GCS)
@@ -7,7 +7,7 @@ Summary:	A simple game creation system (GCS)
 Group:		Amusements/Games
 License:	GPL-2.0-or-later
 URL:		https://www.digitalmzx.com/
-Source:		megazeux-2.93d.tar.xz
+Source:		megazeux-2.93e.tar.xz
 BuildRoot:	%{_tmppath}/%{name}-%{version}-%{release}-root
 
 BuildRequires:	SDL3-devel
@@ -31,17 +31,17 @@ Android, Haiku, and numerous games consoles and handhelds.
 See https://www.digitalmzx.com/ for more information.
 
 %prep
-%setup -q -n mzx293d
+%setup -q -n mzx293e
 
 %build
 ./config.sh --platform unix --enable-release --enable-lto --as-needed-hack \
             --enable-sdl3 \
             --libdir %{_libdir} \
             --gamesdir %{_bindir} \
+            --bindir %{_bindir} \
             --sharedir %{_datadir} \
             --licensedir %{_datadir}/licenses \
             --metainfodir %{_metainfodir} \
-            --bindir %{_libdir}/megazeux/bin \
             --sysconfdir %{_sysconfdir}
 %make_build
 
@@ -60,6 +60,13 @@ rm -rf "$RPM_BUILD_ROOT"
 %defattr(-,root,root,-)
 %doc docs/changelog.txt docs/macro.txt
 %{_bindir}/megazeux
+%{_bindir}/megazeux-ccv
+%{_bindir}/megazeux-checkres
+%{_bindir}/megazeux-downver
+%{_bindir}/megazeux-hlp2txt
+%{_bindir}/megazeux-png2smzx
+%{_bindir}/megazeux-txt2hlp
+%{_bindir}/megazeux-y4m2smzx
 %{_bindir}/mzxrun
 %{_libdir}/megazeux
 %{_datadir}/megazeux
@@ -80,10 +87,12 @@ rm -rf "$RPM_BUILD_ROOT"
 %{_sysconfdir}/megazeux-config
 
 %changelog
-# TODO
-# - add 16, 22, 24, 32, 48, 64, 256, SVG icons
-# - update package description to match metainfo.xml
-# - correct license tag
+* Thu Sep 31 2026 Alice Rowan <petrifiedrowan@gmail.com> 2.93e-1
+- new upstream version
+- utilities are now installed to _bindir
+- add 16, 22, 24, 32, 48, 64, 256, SVG icons
+- update package description to match metainfo.xml
+- correct license tag
 
 * Mon Jun 09 2025 Alice Rowan <petrifiedrowan@gmail.com> 2.93d-1
 - new upstream version

@@ -1,5 +1,5 @@
-# Configuration file for MegaZeux 2.93d
-# June 9th, 2025
+# Configuration file for MegaZeux 2.93e
+# December 31st, 2026
 
 # Comments begin with #. Whitespace is ignored. Empty lines are
 # ignored as well.

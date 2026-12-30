@@ -35,7 +35,7 @@
   <content_rating type="oars-1.1" />
 
   <url type="homepage">https://www.digitalmzx.com</url>
-  <url type="bugtracker">https://github.com/AliceLR/megazeux</url>
+  <url type="bugtracker">https://github.com/MegaZeux/megazeux</url>
   <url type="help">https://www.digitalmzx.com/mzx_help.html</url>
 
   <screenshots>
@@ -86,10 +86,19 @@
   </recommends>
   <supports>
     <control>pointing</control>
-    <control>touch</control>
   </supports>
 
   <releases>
+    <release version="2.93e" date="2026-12-31">
+      <description>
+        <p>
+          Includes numerous bugfixes and portability improvements. Fixes input
+          bugs caused by KDE Plasma by disabling text events during gameplay.
+          Utilities are now prefixed with "megazeux-" on Linux/BSD/etc. installs
+          and should now be installed to PREFIX/bin.
+        </p>
+      </description>
+    </release>
     <release version="2.93d" date="2025-06-09">
       <description>
         <p>
