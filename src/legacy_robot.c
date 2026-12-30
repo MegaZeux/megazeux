@@ -2,7 +2,7 @@
  *
  * Copyright (C) 1996 Alexis Janson
  * Copyright (C) 2004 Gilead Kutnick <exophase@adelphia.net>
- * Copyright (C) 2017-2024 Alice Rowan <petrifiedrowan@gmail.com>
+ * Copyright (C) 2017-2026 Alice Rowan <petrifiedrowan@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as
@@ -51,7 +51,6 @@ static boolean legacy_load_robot_v1(struct world *mzx_world, struct robot *cur_r
   int program_v2_length;
 
   create_blank_robot(cur_robot);
-  cur_robot->world_version = mzx_world->version;
 
   program_v1_length = vfgetw(vf);
   vfgetw(vf); // Unused high bytes
@@ -127,7 +126,7 @@ static boolean legacy_load_robot_v1(struct world *mzx_world, struct robot *cur_r
 
   cur_robot->program_bytecode = program_v2;
   cur_robot->program_bytecode_length = program_v2_length;
-  cache_robot_labels(cur_robot);
+  cache_robot_labels(mzx_world, cur_robot);
 
 #endif
 
@@ -174,8 +173,6 @@ void legacy_load_robot_from_memory(struct world *mzx_world,
   int program_length;
   int xpos, ypos;
   int i;
-
-  cur_robot->world_version = mzx_world->version;
 
   cur_robot->stack = NULL;
   cur_robot->label_list = NULL;
@@ -353,7 +350,7 @@ void legacy_load_robot_from_memory(struct world *mzx_world,
 
     // Now create a label cache IF the robot is in use
     if(cur_robot->used)
-      cache_robot_labels(cur_robot);
+      cache_robot_labels(mzx_world, cur_robot);
   }
 #endif /* !CONFIG_DEBYTECODE */
 

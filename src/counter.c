@@ -1,6 +1,7 @@
 /* MegaZeux
  *
  * Copyright (C) 2004 Gilead Kutnick <exophase@adelphia.net>
+ * Copyright (C) 2012-2026 Alice Rowan <petrifiedrowan@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as
@@ -201,7 +202,7 @@ static int playerdist_read(struct world *mzx_world,
   int player_x = mzx_world->player_x;
   int player_y = mzx_world->player_y;
   int thisx, thisy;
-  get_robot_position(cur_robot, &thisx, &thisy);
+  get_robot_position(mzx_world, cur_robot, &thisx, &thisy);
 
   return abs(player_x - thisx) + abs(player_y - thisy);
 }
@@ -304,7 +305,7 @@ static int thisx_read(struct world *mzx_world,
 {
   struct robot *cur_robot = mzx_world->current_board->robot_list[id];
   int thisx, thisy;
-  get_robot_position(cur_robot, &thisx, &thisy);
+  get_robot_position(mzx_world, cur_robot, &thisx, &thisy);
 
   if(mzx_world->mid_prefix == REL_TO_PLAYER)
     return thisx - mzx_world->player_x;
@@ -317,7 +318,7 @@ static int thisy_read(struct world *mzx_world,
 {
   struct robot *cur_robot = mzx_world->current_board->robot_list[id];
   int thisx, thisy;
-  get_robot_position(cur_robot, &thisx, &thisy);
+  get_robot_position(mzx_world, cur_robot, &thisx, &thisy);
 
   if(mzx_world->mid_prefix == REL_TO_PLAYER)
     return thisy - mzx_world->player_y;
@@ -350,7 +351,7 @@ static int this_color_read(struct world *mzx_world,
   struct robot *cur_robot = src_board->robot_list[id];
   int thisx, thisy;
   int offset;
-  get_robot_position(cur_robot, &thisx, &thisy);
+  get_robot_position(mzx_world, cur_robot, &thisx, &thisy);
   offset = thisx + (thisy * src_board->board_width);
 
   // No global
@@ -445,7 +446,7 @@ static int horizpld_read(struct world *mzx_world,
 {
   struct robot *cur_robot = mzx_world->current_board->robot_list[id];
   int thisx, thisy;
-  get_robot_position(cur_robot, &thisx, &thisy);
+  get_robot_position(mzx_world, cur_robot, &thisx, &thisy);
 
   return abs(mzx_world->player_x - thisx);
 }
@@ -455,7 +456,7 @@ static int vertpld_read(struct world *mzx_world,
 {
   struct robot *cur_robot = mzx_world->current_board->robot_list[id];
   int thisx, thisy;
-  get_robot_position(cur_robot, &thisx, &thisy);
+  get_robot_position(mzx_world, cur_robot, &thisx, &thisy);
 
   return abs(mzx_world->player_y - thisy);
 }
@@ -2194,13 +2195,13 @@ static int robot_id_read(struct world *mzx_world,
 static int robot_id_n_read(struct world *mzx_world,
  const struct function_counter *counter, const char *name, int id)
 {
-  return get_robot_id(mzx_world->current_board, name + 9);
+  return get_robot_id(mzx_world, mzx_world->current_board, name + 9);
 }
 
 static int rid_read(struct world *mzx_world,
  const struct function_counter *counter, const char *name, int id)
 {
-  return get_robot_id(mzx_world->current_board, name + 3);
+  return get_robot_id(mzx_world, mzx_world->current_board, name + 3);
 }
 
 static int r_read(struct world *mzx_world,
@@ -3397,7 +3398,7 @@ int set_counter_special(struct world *mzx_world, char *char_value,
           memcpy(cur_robot->program_bytecode, new_program, new_size);
           cur_robot->stack_pointer = 0;
           cur_robot->cur_prog_line = 1;
-          cache_robot_labels(cur_robot);
+          cache_robot_labels(mzx_world, cur_robot);
 
           // Free the robot's source and command map
           free(cur_robot->program_source);
@@ -3465,7 +3466,7 @@ int set_counter_special(struct world *mzx_world, char *char_value,
           cur_robot->program_bytecode_length = new_size;
           cur_robot->cur_prog_line = 1;
           cur_robot->stack_pointer = 0;
-          cache_robot_labels(cur_robot);
+          cache_robot_labels(mzx_world, cur_robot);
 
           // Free the robot's source and command map
           free(cur_robot->program_source);

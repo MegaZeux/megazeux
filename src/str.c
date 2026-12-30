@@ -1,7 +1,7 @@
 /* MegaZeux
  *
  * Copyright (C) 2004 Gilead Kutnick <exophase@adelphia.net>
- * Copyright (C) 2017-2024 Alice Rowan <petrifiedrowan@gmail.com>
+ * Copyright (C) 2017-2026 Alice Rowan <petrifiedrowan@gmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as
@@ -1279,7 +1279,7 @@ int set_string(struct world *mzx_world, char *name, struct string *src,
         memcpy(cur_robot->program_bytecode, new_program, new_size);
         cur_robot->stack_pointer = 0;
         cur_robot->cur_prog_line = 1;
-        cache_robot_labels(cur_robot);
+        cache_robot_labels(mzx_world, cur_robot);
 
         // Free the robot's source and command map
         free(cur_robot->program_source);
