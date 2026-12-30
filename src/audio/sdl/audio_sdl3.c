@@ -56,6 +56,7 @@ static boolean init_audio_driver_sdl3(struct config_info *conf)
   int frames = 0;
   char hint[16];
   void *tmp;
+  size_t sz;
   // TODO: 8-bit?
 
   debug("--AUDIO_SDL3-- init_audio_driver_sdl3\n");
@@ -91,13 +92,14 @@ static boolean init_audio_driver_sdl3(struct config_info *conf)
 
   audio_settings.freq = audio.output_frequency;
 
-  tmp = mzx_io_realloc(audio_buffer,
-   audio.buffer_frames * audio.buffer_channels * sizeof(int16_t));
+  sz = audio.buffer_frames * audio.buffer_channels * sizeof(int16_t);
+  tmp = mzx_io_realloc(audio_buffer, sz);
   if(!tmp)
   {
     warn("--AUDIO_SDL3-- failed to allocate buffer\n");
     return false;
   }
+  memset(tmp, 0, sz);
 
   // The buffer frames need to be configured with this hack.
   // This value may be ignored or modified by some platforms.
