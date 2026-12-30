@@ -22,6 +22,7 @@
 #include "window.h"
 #include "algorithm/arch.h"
 #include "algorithm/arch_features.h"
+#include "algorithm/bitmath.h"
 #include "algorithm/string_compare.h"
 #include "io/path.h"
 #include "io/vio.h"
@@ -55,7 +56,7 @@
 #endif
 
 #ifdef VERSION_HEAD
-#define VERSION_HEAD_STR " \xf9 " VERSION_HEAD ""
+#define VERSION_HEAD_STR " ~9\xf9 ~f" VERSION_HEAD ""
 #else
 #define VERSION_HEAD_STR
 #endif
@@ -64,9 +65,19 @@
 #define ABOUT_Y       1
 #define ABOUT_WIDTH   80
 #define ABOUT_HEIGHT  23
-#define MAX_FILES     32
-#define MAX_VERSIONS  32
+#define MAX_FILES     8
 #define MAX_LICENSE   (1 << 18) /* 256k should be enough for a license... */
+
+#define PATRON_TITLE "~bStolen Airship Club"
+#define BG_COLOR "@1"
+#define RESET_COLOR "~9@1"
+#define NO_CHAR "    "
+static const char * const patrons[] =
+{
+  "~e@0 \xf7 " BG_COLOR " Dr. Lancer-X",
+  "~9@0 a ~f" BG_COLOR " asgromo",
+  NO_CHAR "<1 anonymous patron>"
+};
 
 #ifdef CONFIG_LIBPNG
 static char *png_version_string(char version_str[16], png_uint_32 version)
@@ -78,49 +89,12 @@ static char *png_version_string(char version_str[16], png_uint_32 version)
 }
 #endif
 
-#if ARCH_BYTE_ORDER == ARCH_LIL_ENDIAN
-#define ENDIAN_STR "le"
-#elif ARCH_BYTE_ORDER == ARCH_BIG_ENDIAN
-#define ENDIAN_STR "be"
-#else
-#define ENDIAN_STR "?e"
-#endif
-#define APPEND(s) do { \
-  size_t num = snprintf(dest, dest_len, (s)); \
-  if(num >= dest_len) \
-    return; \
-  dest += num, dest_len -= num; \
-} while(0)
-
-static void get_features(char *dest, size_t dest_len)
+struct about_label
 {
-  APPEND(ARCHITECTURE_NAME " " ENDIAN_STR);
-
-  if(mzx_architecture_has_sse2())
-    APPEND(" sse2");
-  if(mzx_architecture_has_avx())
-    APPEND(" avx");
-  if(mzx_architecture_has_avx2())
-    APPEND(" avx2");
-
-  if(mzx_architecture_has_neon())
-    APPEND(" neon");
-  if(mzx_architecture_has_sve())
-    APPEND(" sve");
-
-  if(mzx_architecture_has_rvv())
-    APPEND(" rvv");
-
-  if(mzx_architecture_has_altivec())
-    APPEND(" vmx");
-  if(mzx_architecture_has_altivec_vsx())
-    APPEND(" vsx");
-
-  if(mzx_architecture_has_lsx())
-    APPEND(" lsx");
-  if(mzx_architecture_has_lasx())
-    APPEND(" lasx");
-}
+  char *buffer;
+  size_t len;
+  size_t alloc;
+};
 
 MZX_ATTRIBUTE_PRINTF(1, 2)
 static char *about_line(const char *fmt, ...)
@@ -135,32 +109,131 @@ static char *about_line(const char *fmt, ...)
   va_end(args);
 
   len = strlen(buf) + 1;
-  str = (char *)malloc(len);
+  str = (char *)mzx_io_malloc(len);
   if(str)
     memcpy(str, buf, len);
 
   return str;
 }
 
+MZX_ATTRIBUTE_PRINTF(2, 3)
+static boolean about_label_append(struct about_label *txt, const char *fmt, ...)
+{
+  va_list args;
+  char buf[256];
+  size_t len;
+
+  va_start(args, fmt);
+  len = (size_t)vsnprintf(buf, sizeof(buf), fmt, args);
+  va_end(args);
+
+  if(len > sizeof(buf))
+  {
+    len = sizeof(buf) - 1;
+    buf[len] = '\0';
+  }
+
+  if(len >= txt->alloc - txt->len)
+  {
+    size_t new_alloc;
+    void *tmp;
+
+    new_alloc = mzx_round_to_power_of_two(txt->len + len + 1);
+    new_alloc = MZX_MAX(new_alloc, 64);
+    if(new_alloc < txt->alloc)
+      return false;
+
+    tmp = mzx_io_realloc(txt->buffer, new_alloc);
+    if(!tmp)
+      return false;
+
+    txt->buffer = (char *)tmp;
+    txt->alloc = new_alloc;
+  }
+
+  memcpy(txt->buffer + txt->len, buf, len + 1);
+  txt->len += len;
+  return true;
+}
+
+static void about_label_shrink(struct about_label *txt)
+{
+  void *tmp;
+  if(!txt->alloc || txt->len >= txt->alloc - 1)
+    return;
+
+  tmp = mzx_io_realloc(txt->buffer, txt->len + 1);
+  if(tmp)
+  {
+    txt->buffer = (char *)tmp;
+    txt->alloc = txt->len + 1;
+  }
+}
+
+static void about_label_destroy(struct about_label *txt)
+{
+  free(txt->buffer);
+  txt->buffer = NULL;
+}
+
+#if ARCH_BYTE_ORDER == ARCH_LIL_ENDIAN
+#define ENDIAN_STR "le"
+#elif ARCH_BYTE_ORDER == ARCH_BIG_ENDIAN
+#define ENDIAN_STR "be"
+#else
+#define ENDIAN_STR "?e"
+#endif
+
+static void get_features(struct about_label *txt)
+{
+  about_label_append(txt, ARCHITECTURE_NAME " " ENDIAN_STR);
+
+  if(mzx_architecture_has_sse2())
+    about_label_append(txt, " sse2");
+  if(mzx_architecture_has_avx())
+    about_label_append(txt, " avx");
+  if(mzx_architecture_has_avx2())
+    about_label_append(txt, " avx2");
+
+  if(mzx_architecture_has_neon())
+    about_label_append(txt, " neon");
+  if(mzx_architecture_has_sve())
+    about_label_append(txt, " sve");
+
+  if(mzx_architecture_has_rvv())
+    about_label_append(txt, " rvv");
+
+  if(mzx_architecture_has_altivec())
+    about_label_append(txt, " vmx");
+  if(mzx_architecture_has_altivec_vsx())
+    about_label_append(txt, " vsx");
+
+  if(mzx_architecture_has_lsx())
+    about_label_append(txt, " lsx");
+  if(mzx_architecture_has_lasx())
+    about_label_append(txt, " lasx");
+}
+
 /**
  * Build the "About MegaZeux" list text, including all version information.
  */
-static char **about_text(int *num_lines)
+static boolean about_info_label(struct about_label *txt)
 {
-  char **lines = (char  **)malloc(sizeof(char *) * MAX_VERSIONS);
-  char features[ABOUT_WIDTH];
-  int i = 0;
-  if(!lines)
-    return NULL;
+  boolean ret;
 
-  get_features(features, sizeof(features));
+  if(!about_label_append(txt,
+   "~fMegaZeux " VERSION VERSION_DATE VERSION_HEAD_STR "\n"
+   "~c" PLATFORM " ~9\xf9 "))
+    return false;
+  get_features(txt);
 
-  lines[i++] = about_line("MegaZeux " VERSION VERSION_DATE VERSION_HEAD_STR);
-  lines[i++] = about_line("Platform: " PLATFORM " \xf9 %s", features);
-  lines[i++] = about_line(" ");
-  lines[i++] = about_line("MegaZeux is free software licensed under the GNU GPL version 2 and");
-  lines[i++] = about_line("comes with NO WARRANTY. See \"License\" for more information.");
-  lines[i++] = about_line(" ");
+  if(!about_label_append(txt, "\n\n"))
+    return false;
+
+  if(!about_label_append(txt, RESET_COLOR
+   "MegaZeux is free software licensed under the\n"
+   "GNU GPL version 2 and comes with NO WARRANTY.\n\n"))
+    return false;
 
 #ifdef CONFIG_SDL
   {
@@ -169,7 +242,8 @@ static char **about_text(int *num_lines)
 
     if(ver_compiled != ver_linked)
     {
-      lines[i++] = about_line("SDL: %u.%u.%u (compiled: %u.%u.%u)",
+      ret = about_label_append(txt,
+       RESET_COLOR "SDL: ~7%u.%u.%u ~9(compiled: %u.%u.%u)\n",
        SDL_VERSIONNUM_MAJOR(ver_linked),
        SDL_VERSIONNUM_MINOR(ver_linked),
        SDL_VERSIONNUM_MICRO(ver_linked),
@@ -177,17 +251,25 @@ static char **about_text(int *num_lines)
     }
     else
     {
-      lines[i++] = about_line("SDL: %u.%u.%u",
+      ret = about_label_append(txt, RESET_COLOR "SDL: ~7%u.%u.%u\n",
        SDL_MAJOR_VERSION, SDL_MINOR_VERSION, SDL_MICRO_VERSION);
     }
+    if(!ret)
+      return false;
   }
 #endif
 
 #ifdef CONFIG_XMP
   if(strcmp(XMP_VERSION, xmp_version))
-    lines[i++] = about_line("libxmp: %s (compiled: " XMP_VERSION ")", xmp_version);
+  {
+    ret = about_label_append(txt,
+     RESET_COLOR "libxmp: ~7%s ~9(compiled: " XMP_VERSION ")\n", xmp_version);
+  }
   else
-    lines[i++] = about_line("libxmp: %s", xmp_version);
+    ret = about_label_append(txt, RESET_COLOR "libxmp: ~7%s\n", xmp_version);
+
+  if(!ret)
+    return false;
 #endif
 
 #ifdef CONFIG_MIKMOD
@@ -197,17 +279,24 @@ static char **about_text(int *num_lines)
 
     if(compiled != ver)
     {
-      lines[i++] = about_line("MikMod: %ld.%ld.%ld (compiled: %ld.%ld.%ld)",
+      ret = about_label_append(txt,
+       RESET_COLOR "MikMod: ~7%ld.%ld.%ld ~9(compiled: %ld.%ld.%ld)\n",
        ver >> 16, (ver >> 8) & 0xff, ver & 0xff,
        compiled >> 16, (compiled >> 8) & 0xff, compiled & 0xff);
     }
     else
-      lines[i++] = about_line("MikMod: %ld.%ld.%ld", ver >> 16, (ver >> 8) & 0xff, ver & 0xff);
+    {
+      ret = about_label_append(txt, RESET_COLOR "MikMod: ~7%ld.%ld.%ld\n",
+       ver >> 16, (ver >> 8) & 0xff, ver & 0xff);
+    }
+    if(!ret)
+      return false;
   }
 #endif
 
 #ifdef CONFIG_MODPLUG
-  lines[i++] = about_line("libmodplug");
+  if(!about_label_append(txt, RESET_COLOR "libmodplug\n"))
+    return false;
 #endif
 
 #ifdef CONFIG_OPENMPT
@@ -216,16 +305,28 @@ static char **about_text(int *num_lines)
     const char *ver = openmpt_get_string("library_version");
 
     if(strcmp(ver, compiled))
-      lines[i++] = about_line("libopenmpt: %s (compiled: %s)", ver, compiled);
+    {
+      ret = about_label_append(txt,
+       RESET_COLOR "libopenmpt: ~7%s ~9(compiled: %s)\n", ver, compiled);
+    }
     else
-      lines[i++] = about_line("libopenmpt: %s", ver);
+      ret = about_label_append(txt, RESET_COLOR "libopenmpt: ~7%s\n", ver);
+
+    if(!ret)
+      return false;
   }
 #endif
 
   if(strcmp(ZLIB_VERSION, zlibVersion()))
-    lines[i++] = about_line("zlib: %s (compiled: " ZLIB_VERSION ")", zlibVersion());
+  {
+    ret = about_label_append(txt,
+     RESET_COLOR "zlib: ~7%s ~9(compiled: " ZLIB_VERSION ")\n", zlibVersion());
+  }
   else
-    lines[i++] = about_line("zlib: " ZLIB_VERSION);
+    ret = about_label_append(txt, RESET_COLOR "zlib: ~7" ZLIB_VERSION "\n");
+
+  if(!ret)
+    return false;
 
 #ifdef CONFIG_LIBPNG
   {
@@ -238,30 +339,59 @@ static char **about_text(int *num_lines)
     png_version_string(version_b, version_comp);
 
     if(version_link != version_comp)
-      lines[i++] = about_line("libpng: %s (compiled: %s)", version_a, version_b);
+    {
+      ret = about_label_append(txt,
+       RESET_COLOR "libpng: ~7%s ~9(compiled: %s)\n", version_a, version_b);
+    }
     else
-      lines[i++] = about_line("libpng: %s", version_a);
+      ret = about_label_append(txt, RESET_COLOR "libpng: ~7%s\n", version_a);
+
+    if(!ret)
+      return false;
   }
 #endif
 
 #ifdef CONFIG_VORBIS
 #if defined(CONFIG_STB_VORBIS)
-  lines[i++] = about_line("stb_vorbis");
+  ret = about_label_append(txt, RESET_COLOR "stb_vorbis\n");
 #elif defined(CONFIG_TREMOR)
-  lines[i++] = about_line("libtremor");
+  ret = about_label_append(txt, RESET_COLOR "libtremor\n");
 #else
-  lines[i++] = about_line("libvorbis: %s", vorbis_version_string());
+  ret = about_label_append(txt, RESET_COLOR  "libvorbis: ~7%s\n",
+   vorbis_version_string());
 #endif
 #endif
+  if(!ret)
+    return false;
 
-  lines[i++] = about_line(" ");
-  lines[i++] = about_line("CONFDIR: " CONFDIR);
-  lines[i++] = about_line("CONFFILE: " CONFFILE);
-  lines[i++] = about_line("SHAREDIR: " SHAREDIR);
-  lines[i++] = about_line("LICENSEDIR: " LICENSEDIR);
+  if(!about_label_append(txt, "\n"
+   RESET_COLOR "CONFDIR: ~7" CONFDIR "\n"
+   RESET_COLOR "CONFFILE: ~7" CONFFILE "\n"
+   RESET_COLOR "SHAREDIR: ~7" SHAREDIR "\n"
+   RESET_COLOR "LICENSEDIR: ~7" LICENSEDIR "\n"))
+    return false;
 
-  *num_lines = i;
-  return lines;
+  about_label_shrink(txt);
+  return true;
+}
+
+/**
+ * Build the "About MegaZeux" patron list text.
+ */
+static boolean about_patron_label(struct about_label *txt)
+{
+  size_t i;
+  if(!about_label_append(txt,
+   PATRON_TITLE "\n" RESET_COLOR "patreon.com/LachesisMZX\n\n"))
+    return false;
+
+  for(i = 0; i < MZX_ARRAY_SIZE(patrons); i++)
+  {
+    if(!about_label_append(txt, RESET_COLOR "%s\n", patrons[i]))
+      return false;
+  }
+  about_label_shrink(txt);
+  return true;
 }
 
 /**
@@ -378,7 +508,7 @@ static void destroy_license_list(char *names[MAX_FILES], char *files[MAX_FILES])
 static char **load_license(const char *filename, int *_lines)
 {
   vfile *fp;
-  char **arr = (char **)malloc(32 * sizeof(char *));
+  char **arr = (char **)mzx_io_malloc(32 * sizeof(char *));
   char **tmp;
   boolean tab;
   size_t lines_alloc = 32;
@@ -402,7 +532,7 @@ static char **load_license(const char *filename, int *_lines)
       if(lines >= lines_alloc)
       {
         lines_alloc *= 2;
-        tmp = (char **)realloc(arr, lines_alloc * sizeof(char *));
+        tmp = (char **)mzx_io_realloc(arr, lines_alloc * sizeof(char *));
         if(!tmp)
           break;
         arr = tmp;
@@ -422,7 +552,7 @@ static char **load_license(const char *filename, int *_lines)
       if(total > MAX_LICENSE)
         break;
 
-      arr[lines] = (char *)malloc(sz);
+      arr[lines] = (char *)mzx_io_malloc(sz);
       if(!arr[lines])
         break;
 
@@ -468,15 +598,18 @@ static void destroy_lines(char **list, int lines)
 void about_megazeux(context *parent)
 {
   struct dialog src;
-  struct element *elements[MAX_FILES + 3];
+  struct element *elements[MAX_FILES + 4];
   char **current = NULL;
   char *names[MAX_FILES];
   char *files[MAX_FILES];
+  struct about_label about_info;
+  struct about_label about_patron;
   const char *license_dir;
   char tmp[MAX_PATH];
   char path[MAX_PATH];
   int current_lines = 0;
   int num_elements;
+  int start;
   int list_pos = 0;
   int list_scroll = 0;
   int show = 1;
@@ -491,6 +624,14 @@ void about_megazeux(context *parent)
   memset(files, 0, sizeof(files));
   load_license_list(names, files, license_dir);
 
+  memset(&about_info, 0, sizeof(about_info));
+  if(!about_info_label(&about_info))
+    about_label_destroy(&about_info);
+
+  memset(&about_patron, 0, sizeof(about_patron));
+  if(!about_patron_label(&about_patron))
+    about_label_destroy(&about_patron);
+
   while(show > 0)
   {
     if(show != prev)
@@ -502,7 +643,13 @@ void about_megazeux(context *parent)
 
     if(show == 1)
     {
-      current = about_text(&current_lines);
+      const char *info = about_info.buffer ? about_info.buffer : "(error)";
+      const char *patron = about_patron.buffer ? about_patron.buffer : "(error)";
+
+      elements[1] = construct_label(2, 3, info);
+      elements[2] = construct_label(50, 3, patron);
+      current = NULL;
+      start = 3;
     }
     else
     {
@@ -515,17 +662,19 @@ void about_megazeux(context *parent)
         path_clean_copy(path, sizeof(path), files[show - 2]);
 
       current = load_license(path, &current_lines);
+      if(!current)
+        current_lines = 0;
+
+      elements[1] = construct_list_box(1, 3, (const char **)current, current_lines,
+       19, ABOUT_WIDTH - 2, show, &list_pos, &list_scroll, false);
+      elements[2] = construct_label(1, 2, "");
+      start = 1;
     }
 
-    if(!current)
-      current_lines = 0;
-
     elements[0] = construct_button(74, 1, "OK", 0);
-    elements[1] = construct_list_box(1, 3, (const char **)current, current_lines, 19,
-     ABOUT_WIDTH - 2, show, &list_pos, &list_scroll, false);
-    elements[2] = construct_button(2, 1, "About", 1);
+    elements[3] = construct_button(2, 1, "About", 1);
 
-    num_elements = 3;
+    num_elements = 4;
     x = 11;
     y = 1;
 
@@ -547,7 +696,7 @@ void about_megazeux(context *parent)
     }
 
     construct_dialog(&src, "About MegaZeux",
-     ABOUT_X, ABOUT_Y, ABOUT_WIDTH, ABOUT_HEIGHT, elements, num_elements, 1);
+     ABOUT_X, ABOUT_Y, ABOUT_WIDTH, ABOUT_HEIGHT, elements, num_elements, start);
 
     show = run_dialog(parent->world, &src);
     destruct_dialog(&src);
@@ -555,4 +704,6 @@ void about_megazeux(context *parent)
     destroy_lines(current, current_lines);
   }
   destroy_license_list(names, files);
+  about_label_destroy(&about_info);
+  about_label_destroy(&about_patron);
 }
