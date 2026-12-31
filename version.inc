@@ -9,7 +9,7 @@
 # NOTE: TARGET must NOT be kept in quotes, and spaces CANNOT be used.
 #
 
-VERSION="2.93d-GIT"
+VERSION="2.93e-GIT"
 TARGET=mzxgit
 
 PRERELEASE=0

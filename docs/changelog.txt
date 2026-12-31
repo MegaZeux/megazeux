@@ -8,13 +8,30 @@ FIXES
 + TODO: 2.94 version lock legacy GDM/SAM translate compat 2.80-2.82b.
 
 
-GIT - MZX 2.93e
+December 31st, 2026 - MZX 2.93e
 
-NOTE: gameplay features which rely on text events (key labels,
-the KEY counter for pre-2.80 games) are now based on US keyboard
+This release mostly consists of a large amount of behind the
+scenes work, but it also includes a large number of bugfixes.
+
+DOS users in particular should find things to be more usable
+than past releases. Included are fixes for Sound Blaster 16 DMA,
+SVGA page faults, and other misc. bugs, plus added support for
+PC speaker sound effects, PC speaker PCM, and LPT DAC PCM.
+
+The utilities are now prefixed with "megazeux-" for installing.
+Linux/BSD/etc. packages should now use PREFIX/bin as --bindir.
+Non-Windows/DOS platforms now reject filenames that contain DOS
+reserved characters and devices during gameplay. The Amiga port
+is also no longer defunct and now supports m68k and MorphOS.
+
+Gameplay features which rely on text events (key labels, the
+KEY counter for pre-2.80 games) are now based on US keyboard
 layout values rather than the current OS keyboard layout. This
 is due to KDE Plasma enabling by default an IME that breaks key
 detection when text events are enabled.
+
+As a final note, no LLM or "agent" or "AI" was used in this
+(or any) MegaZeux release. They are banned from contributions.
 
 USERS
 
@@ -25,6 +42,13 @@ USERS
   overlay to the overlay and from the vlayer to the vlayer.
 + The about dialog now displays detected architecture info.
 + Added seeker parameter editing dialog to the editor.
++ Numerous help file updates including clarifications for
+  editing, commands, counters, the title screen, standalone
+  mode, and more. (Terryn)
++ Unix/Darwin: installed utilities are now prefixed with
+  "megazeux-" so they can be installed to PATH. Package
+  maintainers should move --bindir from LIBDIR/bin to the normal
+  system bin directory.
 + DOS: added new LPT DAC and PC speaker pulse width modulation
   audio drivers. See config.txt for more information.
 + DOS: added hardware PC speaker support for PC speaker sound
@@ -52,10 +76,6 @@ USERS
   filtered due to different BIOS handling from other text keys.
 + DOS: fixed reversed left/right control and alt keys.
 + NDS: fixed PC speaker playback of rests (e.g. game over SFX).
-+ Unix/Darwin: installed utilities are now prefixed with
-  "megazeux-" so they can be installed to PATH. Package
-  maintainers should move --bindir from LIBDIR/bin to the normal
-  system bin directory.
 + The key located between left shift and Z/Y/W on ISO keyboards
   now returns key_pressed 60 and key_code 86 for layouts which
   map this key to <.
@@ -74,9 +94,6 @@ USERS
   partial charset wildcards on DOS/Windows.
 + Fixed out-of-memory error on some platforms when attempting to
   flood fill the player in the editor.
-+ Numerous help file updates including clarifications for
-  editing, commands, counters, the title screen, standalone
-  mode, and more. (Terryn)
 + Fixed checkres testing of 2.90X through 2.92X worlds with
   custom sound effects tables.
 + checkres now exits with an error if a dependency relative path

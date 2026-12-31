@@ -55,7 +55,7 @@ editor_target := ${bin_base}${DSOPRE}editor${DSOPOST}
 ${editor_target}: ${editor_objs}
 	$(if ${V},,@echo "  LINK    " $@)
 	${CC} ${DSOLDFLAGS} -o $@ ${editor_objs} ${editor_ldflags} \
-	  ${LDFLAGS} ${DSOSONAME}$@ ${DSORPATH} $(LINK_DYNAMIC_IF_MIXED) -L. -lcore ${ARCH_LIBS}
+	  ${LDFLAGS} ${DSOSONAME}$@ ${DSORPATH} $(LINK_DYNAMIC_IF_MIXED) -L. -lcore -lm ${ARCH_LIBS}
 
 editor_target_clean:
 	$(if ${V},,@echo "  RM      " ${editor_target} ${editor_target}.debug)
