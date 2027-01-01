@@ -627,9 +627,13 @@ static void test_render_cursor(unsigned x_ch, unsigned y_ch, uint32_t flatcolor,
 
   render_cursor(buffer, pitch, bpp, x_ch, y_ch, flatcolor, lines, offset);
 
-  T *pos = reinterpret_cast<T *>(buffer);
   for(unsigned y = 0; y < height_px; y++)
   {
+    /* work around LTO strict aliasing "optimizations" */
+    T line[pitch];
+    T *pos = line;
+    memcpy(line, buffer + y * pitch / sizeof(uint32_t), pitch);
+
     for(unsigned x = 0; x < width_px; x++, pos++)
     {
       if(x >= x_ch * CHAR_W && x < (x_ch + 1) * CHAR_W &&
